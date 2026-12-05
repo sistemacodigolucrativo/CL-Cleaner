@@ -12,3 +12,7 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 [`app/src/main/java/com/example/ui/KernelXViewModel.kt`](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/832e183c85e0d44ea134ed48e994c2e14d4fe1cc/app/src/main/java/com/example/ui/KernelXViewModel.kt), [`app/src/main/java/com/example/data/collector/SystemTelemetryRepository.kt`](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/832e183c85e0d44ea134ed48e994c2e14d4fe1cc/app/src/main/java/com/example/data/collector/SystemTelemetryRepository.kt), [`app/src/main/java/com/example/data/preferences/KernelPreferencesRepository.kt`](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/832e183c85e0d44ea134ed48e994c2e14d4fe1cc/app/src/main/java/com/example/data/preferences/KernelPreferencesRepository.kt), [`app/src/main/java/com/example/data/update/UpdateChecker.kt`](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/832e183c85e0d44ea134ed48e994c2e14d4fe1cc/app/src/main/java/com/example/data/update/UpdateChecker.kt).
 
 [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)
+
+
+## Regras vigentes após lote 02
+Update somente HTTPS (URL sem esquema recebe https://); rejeita HTTP, credenciais, fragmentos e downgrade; limite de 5 redirecionamentos e 300 caracteres; sem mudança de propósito. Erros sanitizados; URL atual editada. Diagnóstico mantém limiares, cálculo e score; descrições informam dados indisponíveis e ausência de atestação. Backup continua habilitado. Aviso de privacidade interno não substitui política aprovada.

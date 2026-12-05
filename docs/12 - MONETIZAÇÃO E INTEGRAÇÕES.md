@@ -10,3 +10,7 @@ Sem AdMob/Billing/assinaturas/Firebase SDK ativo ou backend próprio identificad
 
 ## Lote 01
 M05: referências Firebase/Gemini conferidas em app/build.gradle.kts e metadata.json; nenhuma implementação Kotlin ativa identificada. Plugins ativos não equivalem a SDK runtime. Resolver releaseRuntimeClasspath/AAB no B11. Sem alteração de integração.
+
+
+## SDKs e integração no lote 02
+Relatório releaseRuntimeClasspath do candidato não mostrou Firebase/GMS/Billing; nenhuma alteração de SDK/monetização. UpdateChecker apenas HTTPS e aviso explícito para não inserir dados pessoais/credenciais na URL. Depende de dados reais de tráfego/servidor para declaração final. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.

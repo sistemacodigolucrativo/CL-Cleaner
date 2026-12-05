@@ -12,3 +12,6 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 - [11 — CONFORMIDADE GOOGLE PLAY](docs/11%20-%20CONFORMIDADE%20GOOGLE%20PLAY.md)
 - [18 — PLANO DE IMPLEMENTAÇÃO](docs/18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md)
 - [30 — HANDOFF DE DESENVOLVIMENTO](docs/30%20-%20HANDOFF%20DE%20DESENVOLVIMENTO.md)
+
+## Ciclo 01
+HTTPS, aviso de privacidade, precisão de diagnóstico, licenças e CI de auditoria adicionados na branch de trabalho. [Evidências](docs/34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Sem merge/publicação.

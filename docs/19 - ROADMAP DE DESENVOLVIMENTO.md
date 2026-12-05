@@ -10,3 +10,7 @@ Ciclo 0: diagnóstico, requisitos, planejamento, documentos, validação e entre
 
 ## Atualização
 Ciclo 1 iniciado por autorização do responsável. Lote 01: inventário e minuta interna, sem alterações do aplicativo. Próximo: evidências externas, testes e aprovação da minuta; então B02/B03 conforme dependências.
+
+
+## Estado corrente
+Ciclo 00 executado (homologação formal separada). Ciclo 01: implementações e auditoria do candidato avançaram; bloqueios de titular/contato, política, servidor, direitos, chave oficial, Console, dispositivo e 16 KB permanecem. Ciclo 02 indefinido. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.

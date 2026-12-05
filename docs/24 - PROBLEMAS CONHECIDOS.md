@@ -22,3 +22,7 @@ Riscos não reproduzidos: exceção diagnóstico/benchmark, /proc e /sys restrit
 
 ## Lote 01
 PK-01 permanece aberto, minuta 32 não é política aprovada. PK-03 permanece aberto (GET sem telemetria explícita, endpoint/logs desconhecidos). PK-05 regras de backup confirmadas por leitura, restauração não testada. Ambiente atual sem Gradle/ADB; nenhum teste Android executado.
+
+
+## Lote 02 — revisão
+PK-01 parcialmente mitigado por aviso, política final ausente; PK-02 candidato AAB comprovado, assinatura final pendente; PK-03 HTTP recusado, logs/endpoint pendentes; PK-08 avisos OFL incluídos, autoria imagens/titularidade não confirmadas. Nativos transitivos identificados; teste 16 KB necessário. Lint 70 avisos, zero erros; sem regressão conhecida nos 18 testes, não extrapolar para dispositivo. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.

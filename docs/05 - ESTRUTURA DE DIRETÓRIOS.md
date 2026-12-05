@@ -112,3 +112,7 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 | `settings.gradle.kts` | blob | 2e8c1b166731864d0303fc07f74599dc9a4600a5 | 548 |
 
 [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)
+
+
+## Delta após baseline
+Modificados UpdateChecker.kt, SettingsScreen.kt, KernelXViewModel.kt, DiagnosticsScreen.kt, SystemTelemetryRepository.kt, AndroidManifest.xml, KernelXTestSuite.kt, ExampleRobolectricTest.kt. Adicionados UpdateCheckerTest.kt, workflow conformidade.yml, assets/licenses/{NOTICE,inter-OFL,jetbrainsmono-OFL,spacegrotesk-OFL}.txt e docs/32–34. Inventário original permanece histórico; consultar árvore HEAD.

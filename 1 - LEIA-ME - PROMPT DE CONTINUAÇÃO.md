@@ -82,3 +82,7 @@ Ciclo 1 autorizado pelo responsável; começar pelo inventário/privacidade e cr
 
 ## Lote 02 — estado corrente
 Ciclo 1 autorizado, em andamento. Leia [33 — CHECKLIST PLAY CONSOLE E EVIDÊNCIAS](docs/33%20-%20CHECKLIST%20PLAY%20CONSOLE%20E%20EVID%C3%8ANCIAS.md). HTTPS, aviso de privacidade, clareza de diagnóstico, licenças e CI implementados; não encerrar sem evidências externas. Sem merge/publicação.
+
+
+## Lote 02 — continuidade
+Leia [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](docs/34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md) e o último handoff; a documentação 00 está executada, homologação formal separada. Ciclo 01 em andamento, ciclo 02 não iniciado.
