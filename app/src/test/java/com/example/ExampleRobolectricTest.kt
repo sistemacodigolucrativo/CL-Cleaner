@@ -23,6 +23,8 @@ class ExampleRobolectricTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val appName = context.getString(R.string.app_name)
         assertEquals("CL-Cleaner", appName)
+        assertEquals("com.sistemacodigolucrativo.clcleaner", BuildConfig.APPLICATION_ID)
+        assertEquals(BuildConfig.APPLICATION_ID, context.packageName)
     }
 
     @Test

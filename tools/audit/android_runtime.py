@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 APK, directory = sys.argv[1:3]
 OUT = pathlib.Path(directory)
 OUT.mkdir(parents=True, exist_ok=True)
-PKG = "com.kernelx.app"
+PKG = "com.sistemacodigolucrativo.clcleaner"
 SERIAL = os.environ.get("ANDROID_SERIAL")
 assert SERIAL == "emulator-5554", "Only the isolated CI emulator is allowed"
 results = []
