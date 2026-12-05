@@ -11,10 +11,10 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 | GOV-04 Documentação | IMPLEMENTADO | 32 documentos confirmados na branch de entrega |
 | GOV-05 Validação documental | AGUARDANDO HOMOLOGAÇÃO | Links/diff/árvore validados; revisão semântica pendente |
 | GOV-06 Versionamento | AGUARDANDO HOMOLOGAÇÃO | Commit e PR confirmados; não mergear |
-| Ciclo 1 | PLANEJADO | 47 pontos; nenhum código alterado |
+| Ciclo 1 | EM DESENVOLVIMENTO | Lote 01: inventário e minuta, sem código alterado |
 | Produção | BLOQUEADO | Sem AAB/Console/homologação |
 
-27 PLANEJADO, 20 BLOQUEADO, 0 HOMOLOGADO. GOV-06: existência remota comprovada; homologação e merge pendentes. Próxima atividade recomendada: aprovar docs e autorizar inventário A02,A04–A07,M01,M02,M05. [21 — BACKLOG DE TAREFAS](21%20-%20BACKLOG%20DE%20TAREFAS.md).
+Estado inicial histórico: 27 PLANEJADO, 20 BLOQUEADO, 0 HOMOLOGADO. Estado atual: 16 PLANEJADO, 20 BLOQUEADO, 4 AGUARDANDO HOMOLOGAÇÃO, 3 EM TESTES, 3 EM ANÁLISE, 1 EM DESENVOLVIMENTO, 0 HOMOLOGADO. GOV-06: existência remota comprovada; homologação e merge pendentes. Próxima atividade recomendada: aprovar docs e autorizar inventário A02,A04–A07,M01,M02,M05. [21 — BACKLOG DE TAREFAS](21%20-%20BACKLOG%20DE%20TAREFAS.md).
 
 [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)
 
@@ -24,3 +24,7 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 - Validação da árvore remota: 65 blobs originais preservados byte a byte (mesmos SHAs Git), 32 arquivos Markdown adicionados, 97 blobs no total, árvore não truncada. Diff com main confirma somente adições Markdown. Main permaneceu em `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`.
 - Verificação pré-commit: 47 IDs únicos, 16 grupos funcionais, 94 links relativos com destinos existentes; leitura remota do prompt mestre, plano e matriz confirmada. Revisão semântica completa por terceiro e homologação ainda pendentes; nenhum teste Android executado nesta sessão.
 - A versão documental final deve ser recuperada pelo HEAD da branch/PR, pois o SHA do próprio commit não pode constar no seu conteúdo. Próxima ação autorizada: nenhuma alteração de aplicativo; aguardar aprovação da documentação e autorização expressa do ciclo.
+
+
+## Lote 01
+A04/A05/A06/A07 aguardam revisão; A08/M01/M02 em testes (testes reais ainda pendentes); A02/M05/B12 em análise; B01 minuta em desenvolvimento. Próxima atividade: confirmar titular/contato, endpoint e retenção, viabilizar Gradle/dispositivo. Sem merge, release ou código alterado.

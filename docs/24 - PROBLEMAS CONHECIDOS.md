@@ -18,3 +18,7 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 Riscos não reproduzidos: exceção diagnóstico/benchmark, /proc e /sys restritos, links sem handler. Testar; não chamar de bug comprovado.
 
 [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)
+
+
+## Lote 01
+PK-01 permanece aberto, minuta 32 não é política aprovada. PK-03 permanece aberto (GET sem telemetria explícita, endpoint/logs desconhecidos). PK-05 regras de backup confirmadas por leitura, restauração não testada. Ambiente atual sem Gradle/ADB; nenhum teste Android executado.

@@ -14,3 +14,6 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 Não inventar motivação histórica. Novas ADRs incluem contexto, alternativas, decisão, justificativa, impactos, riscos e aprovação.
 
 [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)
+
+
+ADR-006 / 05/12/2026 — privacidade: alternativas publicar texto genérico ou redigir minuta condicionada a evidências. Decisão: minuta interna com lacunas explícitas; não declarar titular/retenção nem alterar app antes de confirmar práticas reais. Risco: atraso na homologação, mitigado com rastreabilidade; decisão operacional, aprovação do texto pendente.

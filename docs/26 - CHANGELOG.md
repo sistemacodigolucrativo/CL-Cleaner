@@ -16,3 +16,7 @@ Prompt mestre, README e docs 02–31; diagnóstico, inventário, 47 tarefas, tes
 - Validação da árvore remota: 65 blobs originais preservados byte a byte (mesmos SHAs Git), 32 arquivos Markdown adicionados, 97 blobs no total, árvore não truncada. Diff com main confirma somente adições Markdown. Main permaneceu em `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`.
 - Verificação pré-commit: 47 IDs únicos, 16 grupos funcionais, 94 links relativos com destinos existentes; leitura remota do prompt mestre, plano e matriz confirmada. Revisão semântica completa por terceiro e homologação ainda pendentes; nenhum teste Android executado nesta sessão.
 - A versão documental final deve ser recuperada pelo HEAD da branch/PR, pois o SHA do próprio commit não pode constar no seu conteúdo. Próxima ação autorizada: nenhuma alteração de aplicativo; aguardar aprovação da documentação e autorização expressa do ciclo.
+
+
+### 05/12/2026 — Ciclo 1 lote 01
+Inventário estático detalhado, correção da descrição de fingerprint, minuta interna de privacidade e atualização de estados/rastreabilidade. Nenhuma alteração no aplicativo; sem teste Android, merge ou publicação.

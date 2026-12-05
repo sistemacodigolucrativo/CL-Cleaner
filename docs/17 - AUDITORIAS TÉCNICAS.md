@@ -16,3 +16,7 @@ GitHub main única, um commit sem pai, árvore não truncada 65 blobs, sem Markd
 - Validação da árvore remota: 65 blobs originais preservados byte a byte (mesmos SHAs Git), 32 arquivos Markdown adicionados, 97 blobs no total, árvore não truncada. Diff com main confirma somente adições Markdown. Main permaneceu em `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`.
 - Verificação pré-commit: 47 IDs únicos, 16 grupos funcionais, 94 links relativos com destinos existentes; leitura remota do prompt mestre, plano e matriz confirmada. Revisão semântica completa por terceiro e homologação ainda pendentes; nenhum teste Android executado nesta sessão.
 - A versão documental final deve ser recuperada pelo HEAD da branch/PR, pois o SHA do próprio commit não pode constar no seu conteúdo. Próxima ação autorizada: nenhuma alteração de aplicativo; aguardar aprovação da documentação e autorização expressa do ciclo.
+
+
+## AUD-003 — ciclo 1, lote 01
+Inventário estático detalhado no 09, minuta interna 32, correção factual sobre fingerprint. ZIP revalidado via Git; ambiente sem Gradle/ADB. Google User Data, Data Safety, Auto Backup e Build API consultados 05/12/2026. Sem testes Android, tráfego, logs de servidor ou licenças comprovados.

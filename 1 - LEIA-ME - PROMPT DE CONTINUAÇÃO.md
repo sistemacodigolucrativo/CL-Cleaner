@@ -77,5 +77,5 @@ Escopo e critérios atendidos; testes executados e registrados; sem regressões 
 - [30 — HANDOFF DE DESENVOLVIMENTO](docs/30%20-%20HANDOFF%20DE%20DESENVOLVIMENTO.md)
 - [31 — MATRIZ DE RASTREABILIDADE](docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md)
 
-## Limites desta sessão
-Apenas documentação/planejamento. Nenhuma implementação, merge, deploy de política, submissão ou release autorizada. Próxima atividade recomendada: inventário/privacidade após aprovação. Consultar SHA documental via Git; não autorreferenciar commit.
+## Estado e limites atuais
+Ciclo 1 autorizado pelo responsável; começar pelo inventário/privacidade e critérios do plano. Não realizar merge, publicação, deploy de política ou submissão sem autorização expressa. Minuta interna [32](docs/32%20-%20MINUTA%20DE%20POL%C3%8DTICA%20DE%20PRIVACIDADE.md) não é política publicada. Consulte o handoff mais recente e SHA no Git; não autorreferenciar commit.
