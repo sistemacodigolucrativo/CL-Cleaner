@@ -1,0 +1,14 @@
+# CL-CLEANER
+
+Repositório de continuidade do Android importado como KERNEL X, monitor e diagnóstico, pacote `com.kernelx.app`, versão `1.0.0 FINAL`. Não homologado para publicação. A identidade futura depende de decisão formal.
+
+**Entrada obrigatória:** [1 - LEIA-ME - PROMPT DE CONTINUAÇÃO.md](1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md).
+
+Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
+
+- [2 — VISÃO GERAL DO PROJETO](docs/02%20-%20VIS%C3%83O%20GERAL%20DO%20PROJETO.md)
+- [4 — MAPEAMENTO DE FUNCIONALIDADES](docs/04%20-%20MAPEAMENTO%20DE%20FUNCIONALIDADES.md)
+- [8 — BUILD E COMPILAÇÃO](docs/08%20-%20BUILD%20E%20COMPILA%C3%87%C3%83O.md)
+- [11 — CONFORMIDADE GOOGLE PLAY](docs/11%20-%20CONFORMIDADE%20GOOGLE%20PLAY.md)
+- [18 — PLANO DE IMPLEMENTAÇÃO](docs/18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md)
+- [30 — HANDOFF DE DESENVOLVIMENTO](docs/30%20-%20HANDOFF%20DE%20DESENVOLVIMENTO.md)

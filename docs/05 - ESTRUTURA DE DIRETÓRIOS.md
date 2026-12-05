@@ -1,0 +1,114 @@
+# 05 — ESTRUTURA DE DIRETÓRIOS
+
+Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
+
+## Inventário integral
+Árvore não truncada, 65 blobs. Hashes permitem revalidar. Não havia README/docs nem scripts gradlew/JAR wrapper.
+
+| Caminho | Tipo | SHA Git | Bytes |
+| --- | --- | --- | --- |
+| `.env.example` | blob | 8609a88b1c3a806fd8a82a9d119b7f40d6fe0cba | 388 |
+| `.github` | tree | f82c93e72b18419a21ab4d1b21de4862adbb03cb | — |
+| `.github/workflows` | tree | 2e57c6db9e1ba0fe14dbc50a57b671acf3785b3d | — |
+| `.github/workflows/build.yml` | blob | 90578cd589995846c4af0a555e8cb23d28c4323e | 890 |
+| `.gitignore` | blob | 2cbead96443141841569282794b6230b99022fba | 253 |
+| `app` | tree | de4455e2face0ce2d44df382048d4274de068e81 | — |
+| `app/.gitignore` | blob | 796b96d1c402326528b4ba3c12ee9d92d0e212e9 | 7 |
+| `app/build.gradle.kts` | blob | ffc2eef367fc5db7bd0ed66e1f8d489b3ceb015d | 5459 |
+| `app/proguard-rules.pro` | blob | f1b424510da51fd82143bc74a0a801ae5a1e2fcd | 751 |
+| `app/src` | tree | d046d8efab0923d9514aa941bc844110b14883bc | — |
+| `app/src/androidTest` | tree | 0ddd5158e62428734b267b266568e83c7741db55 | — |
+| `app/src/androidTest/java` | tree | 27c5562c8ae73bb193a5a70307cb82874a72f0fe | — |
+| `app/src/androidTest/java/com` | tree | 205d035707a919eb2abccbf52c5319976b4ba88c | — |
+| `app/src/androidTest/java/com/example` | tree | 941b6a545986cfd2ecd91abbd0ccbf1445c49bd8 | — |
+| `app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt` | blob | 5e4660ceb7b7bfb2039aa32b62265ec955b4d63c | 643 |
+| `app/src/main` | tree | cca13f10dc6981fbeb92021ea9b826429efbaf62 | — |
+| `app/src/main/AndroidManifest.xml` | blob | 93597d1724a45ac1a4604eec45c0aa2e70b5f6fb | 1156 |
+| `app/src/main/java` | tree | d4ac6210c432d247391dae3642b8869576c3a03c | — |
+| `app/src/main/java/com` | tree | e30ea18974d42f49aeb6e59e1fee855c8b08996b | — |
+| `app/src/main/java/com/example` | tree | ef46a5c269ff7ceca623995d73fb34eeeed3a4b4 | — |
+| `app/src/main/java/com/example/MainActivity.kt` | blob | f80d27640a1bd1c94fc8583012f047f342a9ae72 | 929 |
+| `app/src/main/java/com/example/data` | tree | 23a0243a3c3f0366ec08dfbd22a5179513b3c25a | — |
+| `app/src/main/java/com/example/data/collector` | tree | 3b1e9163fcc7c8be0270b367c1250d17b8837486 | — |
+| `app/src/main/java/com/example/data/collector/GpuInfoCollector.kt` | blob | 924e1ba7d3f67e5953416ed0af36dee5190d14dd | 4046 |
+| `app/src/main/java/com/example/data/collector/SystemTelemetryRepository.kt` | blob | 223ea2577a6e9a6fafc583e9577f22280ef23a11 | 55602 |
+| `app/src/main/java/com/example/data/model` | tree | 55eccd9f0a502ae735b2d085b90b2f5c4fe18961 | — |
+| `app/src/main/java/com/example/data/model/SystemTelemetryModels.kt` | blob | 9d105e5eb998b781a490b8b25315802c16d6a1b5 | 6610 |
+| `app/src/main/java/com/example/data/preferences` | tree | 842407ba2fbc989346f365affb70eca196bb4efd | — |
+| `app/src/main/java/com/example/data/preferences/KernelPreferencesRepository.kt` | blob | 608a13af1c59c4ccedb1e7ef5b69e4d30f1f6df5 | 1852 |
+| `app/src/main/java/com/example/data/update` | tree | 25c215171f12b657bfba27a64f8e0d55f0a3e449 | — |
+| `app/src/main/java/com/example/data/update/UpdateChecker.kt` | blob | c31f8354023460cfad2e8c1bdc82448b0610f63f | 1860 |
+| `app/src/main/java/com/example/ui` | tree | a006acbb0f33926857e452e2f000c516c69d0b56 | — |
+| `app/src/main/java/com/example/ui/KernelXApp.kt` | blob | 2df40134dbdfd7c5bc43d11ae1c910b83463b12e | 28104 |
+| `app/src/main/java/com/example/ui/KernelXViewModel.kt` | blob | 7c5c66c15f2326764cd682d7ad916265ed1d3f1c | 8324 |
+| `app/src/main/java/com/example/ui/components` | tree | fa6f3473ddd47cb08f302413cac56012ad278485 | — |
+| `app/src/main/java/com/example/ui/components/KernelCards.kt` | blob | bd80f3096ffffb0205591cbbf77440e220c9762c | 8383 |
+| `app/src/main/java/com/example/ui/components/SocialIcons.kt` | blob | df3e270071bc5de223786a911aa12ff11a292175 | 5365 |
+| `app/src/main/java/com/example/ui/components/TelemetryCharts.kt` | blob | e6e382b56d99ead41a0de7f2f5bc58e4cecedc99 | 17354 |
+| `app/src/main/java/com/example/ui/screens` | tree | 8035305a1259e1375800ab414d6b958eaf108970 | — |
+| `app/src/main/java/com/example/ui/screens/AndroidSystemScreen.kt` | blob | 628644ac3ff30b22741d40afb2cb97dd2c6b121c | 8771 |
+| `app/src/main/java/com/example/ui/screens/BatteryScreen.kt` | blob | e952bb738e663cc99b13c9402c09ef50111d1b43 | 8261 |
+| `app/src/main/java/com/example/ui/screens/CpuScreen.kt` | blob | 25d77a6434380f3de2920fbd9b53a4274283107e | 9719 |
+| `app/src/main/java/com/example/ui/screens/CreatorDashboardScreen.kt` | blob | 9fdcfa51f9b9a1f22ce4458690c77d9e755321a2 | 25574 |
+| `app/src/main/java/com/example/ui/screens/DashboardScreen.kt` | blob | 5dac43ec376a850af18f8713684671c6f82dea40 | 23631 |
+| `app/src/main/java/com/example/ui/screens/DiagnosticsScreen.kt` | blob | 7c10f7736e6f01d8661e8fee11a910a46fcd721c | 21777 |
+| `app/src/main/java/com/example/ui/screens/RamScreen.kt` | blob | 6c903b05960a5846bb7373abb2bbffdf698b853f | 8835 |
+| `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` | blob | b4562e1319d6902715d2c0a19cf1509ea7f42655 | 15554 |
+| `app/src/main/java/com/example/ui/screens/StorageScreen.kt` | blob | ff6245e093dbcef42b849e44b34564e9d813b9e4 | 6685 |
+| `app/src/main/java/com/example/ui/theme` | tree | 4a17e32295ab255dda89a5ebe3fa2c40dd387b46 | — |
+| `app/src/main/java/com/example/ui/theme/Color.kt` | blob | 6c575b0f4ce1c26a9180094daa16c8232021ba5e | 1210 |
+| `app/src/main/java/com/example/ui/theme/Theme.kt` | blob | cc7b7eb0a17e74b5d41668315730be44220e9f90 | 4804 |
+| `app/src/main/java/com/example/ui/theme/Type.kt` | blob | 9bc3567a4a01d175c2ade1eba3b30dcd2deedcbd | 3462 |
+| `app/src/main/res` | tree | 5ab009158d8f7b2a0aa3dd1ec88670c8d1029535 | — |
+| `app/src/main/res/drawable` | tree | ab7dd333a90ebb59bb4d1a9e0c6e0d639e5bb9d2 | — |
+| `app/src/main/res/drawable/ic_launcher_art.jpg` | blob | bdc7fc7b2086b9be87d64b50cda30276f8968553 | 51803 |
+| `app/src/main/res/drawable/ic_launcher_background.xml` | blob | 25a658aeef0975e8c61ee0cf391e04ec58e0dca8 | 183 |
+| `app/src/main/res/drawable/ic_launcher_foreground.xml` | blob | 673c47989e76c41dba6532e92d792618a8dff19f | 283 |
+| `app/src/main/res/drawable/img_creator_banner.jpg` | blob | 8758f57d6f399218d56de7cea009f21fd3a3f00a | 80304 |
+| `app/src/main/res/drawable/img_kernelx_logo.jpg` | blob | 38f20029c49b8e9b5d7c13b312b005475f114e05 | 31438 |
+| `app/src/main/res/font` | tree | aaf0ff9d86fcdae4b717bbf224cbc9612a298ea0 | — |
+| `app/src/main/res/font/inter.ttf` | blob | c6678a668b8da1eeecb02e34e745ae5cba3a0fb4 | 66592 |
+| `app/src/main/res/font/jetbrains_mono.ttf` | blob | 782d62044b89a4c85489948200b30b8edc00e3e1 | 57404 |
+| `app/src/main/res/font/space_grotesk.ttf` | blob | c057ee6d30a1b11d30f3dbdf52c871bb14ad4949 | 31964 |
+| `app/src/main/res/mipmap-anydpi-v26` | tree | fc34925d020d290269175d9c925b588d6948104f | — |
+| `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | blob | b3e26b4c60c27edeec7775191674317dd7a9f652 | 344 |
+| `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml` | blob | b3e26b4c60c27edeec7775191674317dd7a9f652 | 344 |
+| `app/src/main/res/mipmap-hdpi` | tree | 267f95bb9dd2c3d126158a843242bff72a616c8f | — |
+| `app/src/main/res/mipmap-hdpi/ic_launcher.png` | blob | 3d2385b34cf622a4ebcbd9826844e359944b98f6 | 12986 |
+| `app/src/main/res/mipmap-hdpi/ic_launcher_round.png` | blob | 573b4829e1695997872e8a1f521eae77e64dd6e3 | 13413 |
+| `app/src/main/res/mipmap-mdpi` | tree | b1415b647894ee5b0cd95073d3fbe675dca122d9 | — |
+| `app/src/main/res/mipmap-mdpi/ic_launcher.png` | blob | 7d0a51d7aec6f30150a6e2c073a79ab1715f072b | 8547 |
+| `app/src/main/res/mipmap-mdpi/ic_launcher_round.png` | blob | 5507c421fb3ed49a692626457e47748d266f5869 | 8885 |
+| `app/src/main/res/mipmap-xhdpi` | tree | 778d77ce74cf2dac60f5fb876e19ed4e3bbdc12e | — |
+| `app/src/main/res/mipmap-xhdpi/ic_launcher.png` | blob | 0c99ec95e759786b669a8bdc4a1bf57b47fbc0aa | 19030 |
+| `app/src/main/res/mipmap-xhdpi/ic_launcher_round.png` | blob | 42d6b87ad05554b3cfa6d96cc2b9fa49b27ae9e1 | 19376 |
+| `app/src/main/res/mipmap-xxhdpi` | tree | 99e6ea240205034d07f5a563e49cf906f6a48406 | — |
+| `app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | blob | 95bb722c1dca697a674e032837ca63f6907071ba | 36177 |
+| `app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png` | blob | c696de166af388c7ba448e59a5a28c0c3f775d9f | 35917 |
+| `app/src/main/res/mipmap-xxxhdpi` | tree | dd881d0ba410748ab975684d5c9677d1bc802dd2 | — |
+| `app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | blob | d169e8aedec2ce8428d34f18f6519b69dfb23af4 | 60678 |
+| `app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` | blob | adff87b1d7ee4b30fe300362a89bee55cbf6bd56 | 58586 |
+| `app/src/main/res/values` | tree | 59831756e801cdd06564b2f685e8c5b31af4cc10 | — |
+| `app/src/main/res/values/colors.xml` | blob | ca1931bca99e3b8a4c753ae1a1c41428e5622484 | 379 |
+| `app/src/main/res/values/strings.xml` | blob | 18473109e735ddc3348cdf19a27ac818922a4a8e | 899 |
+| `app/src/main/res/values/themes.xml` | blob | 3e01dd0a7fdc37348dd62c55c4ce1336a0df05cb | 348 |
+| `app/src/main/res/xml` | tree | 98c7888aded275c1da417e980d92ddf9f13b658d | — |
+| `app/src/main/res/xml/backup_rules.xml` | blob | 90529f8308df85b28292e3fbe783198efe9f8dfc | 479 |
+| `app/src/main/res/xml/data_extraction_rules.xml` | blob | 0c4f95cab912665e8bfd0f0856471908c4d10d5b | 552 |
+| `app/src/test` | tree | 9bd47f753ded388fd69f58810dea0dafa052975d | — |
+| `app/src/test/java` | tree | 79d60dfd5d60ab4a8ab0026fbca518b70bd1a02d | — |
+| `app/src/test/java/com` | tree | 4023e263a17f540c7f08e5f4a9070311b03e8fff | — |
+| `app/src/test/java/com/example` | tree | a533655ad21c5ecd08e8aacd2330ce787d231354 | — |
+| `app/src/test/java/com/example/ExampleRobolectricTest.kt` | blob | e55871725bea142a2a5612b736b8c79f07433d48 | 1521 |
+| `app/src/test/java/com/example/ExampleUnitTest.kt` | blob | e8edd2c5ce97e52b2aec4264020ba783c24e451d | 325 |
+| `app/src/test/java/com/example/KernelXTestSuite.kt` | blob | b32219e4d58a7bee2e2ad0d3785c3b2e6eb7cd98 | 12826 |
+| `build.gradle.kts` | blob | a0be215ded5e16d0df2d57ded20f8f2fbec65583 | 361 |
+| `gradle.properties` | blob | bf26ee594cd72b1b12305714ccc42eed92e58f73 | 1546 |
+| `gradle` | tree | 617c8eaa5d3d8e1f6f4a054eb734f46a4a3682ac | — |
+| `gradle/libs.versions.toml` | blob | ab356f2bb8392c4523cacc68c9510c780af0c3e1 | 6979 |
+| `gradle/wrapper` | tree | c951373fb09e801c6c7e5d6bcf2c3cd00432995d | — |
+| `gradle/wrapper/gradle-wrapper.properties` | blob | 37f78a6af8379e9ac907b8527c9c68807bf42d20 | 252 |
+| `metadata.json` | blob | 04bfe678ea916671a635e64f0950e394161d59a6 | 234 |
+| `settings.gradle.kts` | blob | 2e8c1b166731864d0303fc07f74599dc9a4600a5 | 548 |
+
+[Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)

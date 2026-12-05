@@ -1,0 +1,11 @@
+# 17 — AUDITORIAS TÉCNICAS
+
+Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
+
+## AUD-001 — auditoria anterior recuperada
+Objeto KERNEL-X-main.zip, árvore idêntica ao CL-Cleaner. 47 ações (13 B, 13 A, 6 M, 15 P) no [18 — PLANO DE IMPLEMENTAÇÃO](18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md), não 47 violações. Não conformidade comprovada: política interna ausente. Validações pendentes: release, assinatura, SDKs/permissões transitivas, endpoint, dados, direitos, ficha/Console. Target 36 e permissões explícitas conformes na leitura; consulta update não instala APK.
+
+## AUD-002 — diagnóstico documental
+GitHub main única, um commit sem pai, árvore não truncada 65 blobs, sem Markdown, releases vazios, refs/tags 404 (ausência de tags não comprovada), workflow ativo e run 47542465842 success com artifact KERNEL-X-debug. Regrasets vazios, main protected=false, nenhuma PR aberta na consulta inicial. Metadado size=0 contradiz conteúdo; usar árvore. Sem build/teste próprio, acesso Console/servidor, inspeção AAB ou licenças.
+
+[Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)

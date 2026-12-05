@@ -1,0 +1,81 @@
+# 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
+
+Você é a IA/desenvolvedor responsável pelo CL-CLEANER. Leia antes de agir. Repositório oficial https://github.com/sistemacodigolucrativo/CL-Cleaner. Documentação PT-BR, Markdown, versionada no próprio Git. Objetivo: continuidade independente de histórico de chats, preservação e evolução rastreável.
+
+Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
+
+O código importado ainda se chama KERNEL X / Android System Monitor, pacote `com.kernelx.app`, utilitário de telemetria/diagnóstico, não limpador de terceiros comprovado. Kotlin/Compose, AndroidX, ViewModel/StateFlow, coletores e DataStore. Não renomeie sem aprovação.
+
+## Procedimento obrigatório de início
+1. Leia este arquivo, verifique branch/HEAD/status/remoto, alterações locais/remotas, regras de proteção; use `git status --short --branch`, `git rev-parse HEAD`, `git remote -v` e fetch autorizado. Não sobrescreva terceiros.
+2. Leia [30 — HANDOFF DE DESENVOLVIMENTO](docs/30%20-%20HANDOFF%20DE%20DESENVOLVIMENTO.md), [20 — PROGRESSO DO PROJETO](docs/20%20-%20PROGRESSO%20DO%20PROJETO.md), [18 — PLANO DE IMPLEMENTAÇÃO](docs/18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md), [21 — BACKLOG DE TAREFAS](docs/21%20-%20BACKLOG%20DE%20TAREFAS.md), [31 — MATRIZ DE RASTREABILIDADE](docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md), depois 02–06 e 09–11; demais documentos pertinentes. Confronte com código. Identifique andamento, bloqueios, alterações não homologadas, dependências e próxima atividade autorizada. Apresente resumo com evidências antes de alterar.
+3. Para cada tarefa, associe ID, arquivos, critérios, testes, riscos e autorização. Trabalhe em branch própria. Preserve baseline. Execute testes aplicáveis e registre comandos/ambiente/resultado; não simule resultados. Homologação separada da implementação.
+4. Encerre atualizando progresso, plano, backlog, histórico, funcionalidades, testes, problemas, débitos, ADRs, changelog, matriz, handoff e demais afetados. Registre solicitado, realizado, arquivos criados/modificados/removidos, testes, evidências, falhas, pendências, limitações, riscos, commits, homologação, próxima tarefa recomendada e autorizada. Transfira via branch/commit/documentos. Não dependa de memória de IA.
+
+## Regras invioláveis
+1. Ler o prompt mestre.
+2. Consultar documentação relacionada.
+3. Verificar estado atual do repositório.
+4. Identificar alterações locais/remotas não incorporadas.
+5. Compreender código antes de modificar.
+6. Respeitar escopo autorizado.
+7. Preservar funcionalidades.
+8. Preservar regras de negócio.
+9. Evitar refatoração desnecessária.
+10. Não remover funções sem autorização.
+11. Não introduzir dependências desnecessárias.
+12. Priorizar segurança, desempenho, estabilidade e manutenção.
+13. Analisar impactos e regressões.
+14. Executar testes aplicáveis.
+15. Não declarar teste sem evidência.
+16. Não declarar conclusão sem comprovação.
+17. Não ocultar erros, falhas ou limitações.
+18. Não sobrescrever terceiros.
+19. Não expor segredos.
+20. Não executar operação destrutiva sem autorização.
+21. Não publicar releases/produção sem autorização expressa.
+22. Atualizar documentação afetada.
+23. Registrar decisões e justificativas.
+24. Comunicar inconsistências código/documentação.
+25. Não atuar fora do escopo.
+26. Não substituir decisão aprovada sem justificativa e autorização.
+27. Build bem-sucedido não prova funcionamento.
+28. Não inventar informações.
+
+## Definition of Done
+Escopo e critérios atendidos; testes executados e registrados; sem regressões conhecidas introduzidas; riscos/limites documentados; docs atualizados; rastreabilidade e versionamento. HOMOLOGADO exige aprovação e evidência. Estados: NÃO INICIADO; EM ANÁLISE; PLANEJADO; EM DESENVOLVIMENTO; IMPLEMENTADO; EM TESTES; AGUARDANDO HOMOLOGAÇÃO; HOMOLOGADO; BLOQUEADO; REPROVADO; CANCELADO.
+
+## Índice operacional
+- [2 — VISÃO GERAL DO PROJETO](docs/02%20-%20VIS%C3%83O%20GERAL%20DO%20PROJETO.md)
+- [3 — ARQUITETURA TÉCNICA](docs/03%20-%20ARQUITETURA%20T%C3%89CNICA.md)
+- [4 — MAPEAMENTO DE FUNCIONALIDADES](docs/04%20-%20MAPEAMENTO%20DE%20FUNCIONALIDADES.md)
+- [5 — ESTRUTURA DE DIRETÓRIOS](docs/05%20-%20ESTRUTURA%20DE%20DIRET%C3%93RIOS.md)
+- [6 — TECNOLOGIAS E DEPENDÊNCIAS](docs/06%20-%20TECNOLOGIAS%20E%20DEPEND%C3%8ANCIAS.md)
+- [7 — AMBIENTE DE DESENVOLVIMENTO](docs/07%20-%20AMBIENTE%20DE%20DESENVOLVIMENTO.md)
+- [8 — BUILD E COMPILAÇÃO](docs/08%20-%20BUILD%20E%20COMPILA%C3%87%C3%83O.md)
+- [9 — SEGURANÇA E PRIVACIDADE](docs/09%20-%20SEGURAN%C3%87A%20E%20PRIVACIDADE.md)
+- [10 — PERMISSÕES ANDROID](docs/10%20-%20PERMISS%C3%95ES%20ANDROID.md)
+- [11 — CONFORMIDADE GOOGLE PLAY](docs/11%20-%20CONFORMIDADE%20GOOGLE%20PLAY.md)
+- [12 — MONETIZAÇÃO E INTEGRAÇÕES](docs/12%20-%20MONETIZA%C3%87%C3%83O%20E%20INTEGRA%C3%87%C3%95ES.md)
+- [13 — PADRÕES DE DESENVOLVIMENTO](docs/13%20-%20PADR%C3%95ES%20DE%20DESENVOLVIMENTO.md)
+- [14 — REGRAS DE NEGÓCIO](docs/14%20-%20REGRAS%20DE%20NEG%C3%93CIO.md)
+- [15 — INTERFACE E EXPERIÊNCIA DO USUÁRIO](docs/15%20-%20INTERFACE%20E%20EXPERI%C3%8ANCIA%20DO%20USU%C3%81RIO.md)
+- [16 — TESTES E HOMOLOGAÇÃO](docs/16%20-%20TESTES%20E%20HOMOLOGA%C3%87%C3%83O.md)
+- [17 — AUDITORIAS TÉCNICAS](docs/17%20-%20AUDITORIAS%20T%C3%89CNICAS.md)
+- [18 — PLANO DE IMPLEMENTAÇÃO](docs/18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md)
+- [19 — ROADMAP DE DESENVOLVIMENTO](docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md)
+- [20 — PROGRESSO DO PROJETO](docs/20%20-%20PROGRESSO%20DO%20PROJETO.md)
+- [21 — BACKLOG DE TAREFAS](docs/21%20-%20BACKLOG%20DE%20TAREFAS.md)
+- [22 — HISTÓRICO DE IMPLEMENTAÇÕES](docs/22%20-%20HIST%C3%93RICO%20DE%20IMPLEMENTA%C3%87%C3%95ES.md)
+- [23 — DECISÕES ARQUITETURAIS](docs/23%20-%20DECIS%C3%95ES%20ARQUITETURAIS.md)
+- [24 — PROBLEMAS CONHECIDOS](docs/24%20-%20PROBLEMAS%20CONHECIDOS.md)
+- [25 — DÉBITOS TÉCNICOS](docs/25%20-%20D%C3%89BITOS%20T%C3%89CNICOS.md)
+- [26 — CHANGELOG](docs/26%20-%20CHANGELOG.md)
+- [27 — VERSIONAMENTO E RELEASES](docs/27%20-%20VERSIONAMENTO%20E%20RELEASES.md)
+- [28 — CI-CD E GITHUB ACTIONS](docs/28%20-%20CI-CD%20E%20GITHUB%20ACTIONS.md)
+- [29 — RECUPERAÇÃO E ROLLBACK](docs/29%20-%20RECUPERA%C3%87%C3%83O%20E%20ROLLBACK.md)
+- [30 — HANDOFF DE DESENVOLVIMENTO](docs/30%20-%20HANDOFF%20DE%20DESENVOLVIMENTO.md)
+- [31 — MATRIZ DE RASTREABILIDADE](docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md)
+
+## Limites desta sessão
+Apenas documentação/planejamento. Nenhuma implementação, merge, deploy de política, submissão ou release autorizada. Próxima atividade recomendada: inventário/privacidade após aprovação. Consultar SHA documental via Git; não autorreferenciar commit.
