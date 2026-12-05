@@ -107,7 +107,7 @@ fun DiagnosticsScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Verifica memória RAM, carga de processamento, espaço interno, saúde térmica, bateria, GPU e integridade da plataforma.",
+                        text = "Verifica memória RAM, carga de processamento, espaço interno, condições térmicas, bateria, GPU e informações da plataforma. A pontuação é um indicador local baseado nas métricas disponíveis; não verifica malware, root ou a integridade de segurança do Android.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

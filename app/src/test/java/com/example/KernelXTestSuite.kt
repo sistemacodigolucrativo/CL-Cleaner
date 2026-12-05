@@ -20,6 +20,9 @@ import com.example.data.preferences.KernelPreferencesRepository
 import com.example.ui.KernelXApp
 import com.example.ui.KernelXViewModel
 import com.example.ui.screens.CreatorDashboardScreen
+import com.example.ui.screens.SettingsScreen
+import com.example.data.model.AppPreferences
+import com.example.data.model.UpdateCheckResult
 import com.example.ui.theme.KernelXTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -145,6 +148,30 @@ class KernelXTestSuite {
             assertEquals(Intent.ACTION_VIEW, socialIntent.action)
             assertEquals(platform.officialUrl, socialIntent.data.toString())
         }
+    }
+
+    @Test
+    fun `settings provides privacy information without leaving the application`() {
+        composeRule.setContent {
+            KernelXTheme(darkTheme = true) {
+                SettingsScreen(
+                    preferences = AppPreferences(),
+                    updateCheckResult = UpdateCheckResult.Idle,
+                    onToggleDarkMode = {},
+                    onSelectSamplingInterval = {},
+                    onSaveUpdateServiceUrl = {},
+                    onCheckUpdates = {},
+                    onClearPreferences = {},
+                    onNavigateToCreator = {},
+                    onShowMessage = {}
+                )
+            }
+        }
+        composeRule.onNodeWithTag("settings_lazy_list")
+            .performScrollToNode(hasTestTag("btn_privacy_information"))
+        composeRule.onNodeWithTag("btn_privacy_information").performClick()
+        composeRule.onNodeWithText("Fechar").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("btn_privacy_information").assertIsDisplayed()
     }
 
     @Test

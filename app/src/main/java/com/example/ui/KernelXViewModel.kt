@@ -12,6 +12,7 @@ import com.example.data.model.TelemetryScope
 import com.example.data.model.UpdateCheckResult
 import com.example.data.preferences.KernelPreferencesRepository
 import com.example.data.update.UpdateChecker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -209,8 +210,16 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         _updateCheckResult.value = UpdateCheckResult.Checking
         viewModelScope.launch {
             val url = serviceUrl.trim()
-            prefsRepo.setUpdateServiceUrl(url)
-            _updateCheckResult.value = UpdateChecker.check(url)
+            try {
+                if (url.isEmpty() || runCatching { UpdateChecker.normalizeHttpsUrl(url) }.isSuccess) {
+                    prefsRepo.setUpdateServiceUrl(url)
+                }
+                _updateCheckResult.value = UpdateChecker.check(url)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _updateCheckResult.value = UpdateCheckResult.Error("Não foi possível guardar o endereço de atualização.")
+            }
         }
     }
 

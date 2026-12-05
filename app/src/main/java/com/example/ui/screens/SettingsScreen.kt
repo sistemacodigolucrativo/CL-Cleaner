@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.data.model.AppPreferences
 import com.example.data.model.UpdateCheckResult
+import com.example.data.update.UpdateChecker
 import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.TelemetrySpecRow
@@ -78,7 +79,8 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 920.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .testTag("settings_lazy_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -177,9 +179,17 @@ fun SettingsScreen(
                     ) {
                         OutlinedButton(
                             onClick = {
-                                onSaveUpdateServiceUrl(updateUrlDraft)
-                                onShowMessage("Endereço de atualização guardado.")
+                                val candidate = updateUrlDraft.trim()
+                                if (candidate.isEmpty() || runCatching {
+                                        UpdateChecker.normalizeHttpsUrl(candidate)
+                                    }.isSuccess) {
+                                    onSaveUpdateServiceUrl(candidate)
+                                    onShowMessage("Endereço de atualização guardado.")
+                                } else {
+                                    onShowMessage("Informe uma URL HTTPS válida, sem credenciais ou fragmentos.")
+                                }
                             },
+                            enabled = updateCheckResult !is UpdateCheckResult.Checking,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)

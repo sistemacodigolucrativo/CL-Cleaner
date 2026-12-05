@@ -929,9 +929,14 @@ class SystemTelemetryRepository(private val context: Context) {
                 id = "ram_check",
                 category = "Memória RAM",
                 title = "Disponibilidade e Pressão de Memória",
-                detail = if (state.ram.lowMemory) "Sinalizador lowMemory ativo pelo sistema."
-                else "Memória livre suficiente para execução multitarefa.",
-                measuredValue = "${state.ram.usagePercent.roundToInt()}% utilizada",
+                detail = when (ramStatus) {
+                    DiagnosticStatus.UNAVAILABLE -> "Leitura da memória indisponível."
+                    DiagnosticStatus.CRITICAL -> "Pressão ou utilização elevada de memória."
+                    DiagnosticStatus.WARNING -> "Utilização de memória acima do limiar de aviso."
+                    DiagnosticStatus.PASS -> "Utilização abaixo do limiar de aviso."
+                },
+                measuredValue = if (ramStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
+                    else "${state.ram.usagePercent.roundToInt()}% utilizada",
                 status = ramStatus
             )
         )
@@ -963,10 +968,14 @@ class SystemTelemetryRepository(private val context: Context) {
             DiagnosticCheckItem(
                 id = "storage_check",
                 category = "Armazenamento",
-                title = "Integridade de Capacidade Interna",
-                detail = if (storageStatus == DiagnosticStatus.PASS) "Margem saudável para cache e atualizações do sistema."
-                else "Recomenda-se libertar espaço de armazenamento.",
-                measuredValue = "${state.storage.internalUsedPercent.roundToInt()}% ocupado",
+                title = "Capacidade de Armazenamento Interno",
+                detail = when (storageStatus) {
+                    DiagnosticStatus.UNAVAILABLE -> "Leitura do armazenamento indisponível."
+                    DiagnosticStatus.PASS -> "Utilização abaixo do limiar de aviso."
+                    else -> "Recomenda-se libertar espaço de armazenamento."
+                },
+                measuredValue = if (storageStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
+                    else "${state.storage.internalUsedPercent.roundToInt()}% ocupado",
                 status = storageStatus
             )
         )
@@ -1017,7 +1026,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 id = "security_check",
                 category = "Sistema",
                 title = "Plataforma Android & Kernel",
-                detail = "Android ${state.systemInfo.androidVersion} (API ${state.systemInfo.apiLevel}) • Kernel ${state.systemInfo.kernelVersion}",
+                detail = "Android ${state.systemInfo.androidVersion} (API ${state.systemInfo.apiLevel}) • Kernel ${state.systemInfo.kernelVersion} • Verificação apenas de versão; não é uma atestação de segurança.",
                 measuredValue = state.systemInfo.securityPatch ?: "Patch N/D",
                 status = if (apiOk) DiagnosticStatus.PASS else DiagnosticStatus.WARNING
             )
