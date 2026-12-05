@@ -14,3 +14,7 @@ Evidência histórica: [run 47542465842](https://github.com/sistemacodigolucrati
 
 ## CI de auditoria
 Workflow conformidade.yml executa testes unitários/debug, lint release, releaseRuntimeClasspath, processReleaseMainManifest, bundleRelease, hash, jarsigner, inventário de manifestos, entradas AAB e bibliotecas nativas. Chave efêmera não é chave de upload. Novo passo bundletool oficial 1.18.3 pinado com SHA256, validate/dump, ELF e zipalign -c -P 16. Produção: titular e versionCode verificados, chave de upload em ambiente seguro e certificado correto, bundleRelease e validação final; nunca publicar candidato. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.
+
+
+## Lote 03 — 05/12/2026
+Para versão real com política aprovada, usar -PPRIVACY_POLICY_URL=<URL HTTPS pública real> ou variável de ambiente PRIVACY_POLICY_URL. Valor vazio no candidato, não atende publicação. Formato validado no build, disponibilidade pública deve ser verificada separadamente. Assinatura oficial ainda exige chave/certificado autorizados. Não compartilhar keystore ou senha no Git. CI emulador usa somente candidato descartável.

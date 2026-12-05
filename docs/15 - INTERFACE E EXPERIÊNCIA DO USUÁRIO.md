@@ -10,3 +10,7 @@ Nove rotas overview (inicial/fallback), ram, cpu, storage, battery, system, diag
 
 ## Interface no lote 02
 Definições: card Privacidade e dados, diálogo informativo, sem rota nova. Consulta update exige HTTPS e explica não inserir tokens. Diagnósticos descrevem métricas/limites, sem prometer integridade de segurança. Preservadas nove rotas e marca. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.
+
+
+## Lote 03 — 05/12/2026
+Perfil do criador sem selo de verificação não comprovado; créditos preservados. Definições: botão Política de privacidade somente quando URL HTTPS válida configurada, com erro de abertura tratado. Aviso factual preservado. Tags de testes não alteram regra de negócio.

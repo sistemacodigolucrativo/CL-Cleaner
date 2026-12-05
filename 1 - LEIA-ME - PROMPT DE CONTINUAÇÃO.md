@@ -86,3 +86,7 @@ Ciclo 1 autorizado, em andamento. Leia [33 — CHECKLIST PLAY CONSOLE E EVIDÊNC
 
 ## Lote 02 — continuidade
 Leia [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](docs/34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md) e o último handoff; a documentação 00 está executada, homologação formal separada. Ciclo 01 em andamento, ciclo 02 não iniciado.
+
+
+## Lote 03 — 05/12/2026
+Ciclo 01 lote 03: siga o handoff 30, backlog 21 e evidências 34. Novos testes runtime/TLS, exportação e política configurável; verificar CI do código 5be5e833123e175a9f07a23e708dd24964f612b0. Não concluir sem evidências externas do 33.

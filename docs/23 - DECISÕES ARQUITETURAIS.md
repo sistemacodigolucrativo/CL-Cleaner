@@ -21,3 +21,7 @@ ADR-006 / 05/12/2026 — privacidade: alternativas publicar texto genérico ou r
 
 ## ADR-007–011 — 05/12/2026
 ADR-007: restringir consulta a HTTPS, preservar função; HTTP legado deixa de funcionar (mudança deliberada). ADR-008: candidato CI com chave descartável, sem segredos de produção; nunca distribuir. ADR-009: aviso factual de privacidade, não incluir minuta sem aprovação. ADR-010: incluir avisos OFL verificados, sem presumir direitos dos demais assets. ADR-011: auditar 16 KB com bundletool oficial 1.18.3 pinado e verificação ELF/zipalign; evitar atualizar dependências sem falha comprovada. Alternativas: manter comportamento inseguro, publicar minuta, usar chave de produção ou atualizar dependências indiscriminadamente; rejeitadas por riscos. Aprovação de execução pelo ciclo, homologação pendente.
+
+
+## Lote 03 — 05/12/2026
+ADR-012: testar candidato em emulador 16 KB, transporte local e dados sintéticos sem contas reais. ADR-013: TLS loopback JVM com confiança temporária apenas no teste, sem alteração do TLS de produção. ADR-014: retirar selo sem comprovação, manter créditos e permitir configurar URL oficial no build, sem publicar minuta. Alternativas manter selo, publicar minuta, usar conta/chave real ou presumir execução pelo alinhamento foram descartadas. Implementações autorizadas no ciclo, homologação pendente.

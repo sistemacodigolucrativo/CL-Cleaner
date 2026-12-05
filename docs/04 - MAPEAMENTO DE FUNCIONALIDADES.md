@@ -31,3 +31,7 @@ Fontes [`app/src/main/java/com/example/ui/KernelXApp.kt`](https://github.com/sis
 
 ## Atualização F08/F14/F17
 F08: texto de diagnóstico distingue leitura indisponível de valor 0, sem atestação de segurança ou alteração de score. F14: somente HTTPS, host sem esquema, rejeição de credenciais/fragmento/HTTP, até 5 redirects e 300 caracteres; usa URL editada, sem salvar novas inválidas. F17: Definições → Privacidade e dados, diálogo informativo abre/fecha; sem nova rota, sem permissão nova; não substitui política oficial. Teste Robolectric aprovado; dispositivos e política final pendentes. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.
+
+
+## Lote 03 — 05/12/2026
+F10: teste de conteúdo clipboard/chooser por ação explícita; F11: selo de verificação sem prova retirado, créditos/contatos mantidos; F17: link oficial condicional por PRIVACY_POLICY_URL, vazio por padrão; não confundir com política publicada. Novos testes em CI.

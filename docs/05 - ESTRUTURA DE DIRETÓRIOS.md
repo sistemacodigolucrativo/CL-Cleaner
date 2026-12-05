@@ -116,3 +116,7 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 
 ## Delta após baseline
 Modificados UpdateChecker.kt, SettingsScreen.kt, KernelXViewModel.kt, DiagnosticsScreen.kt, SystemTelemetryRepository.kt, AndroidManifest.xml, KernelXTestSuite.kt, ExampleRobolectricTest.kt. Adicionados UpdateCheckerTest.kt, workflow conformidade.yml, assets/licenses/{NOTICE,inter-OFL,jetbrainsmono-OFL,spacegrotesk-OFL}.txt e docs/32–34. Inventário original permanece histórico; consultar árvore HEAD.
+
+
+## Lote 03 — 05/12/2026
+Adicionados tools/audit/android_runtime.py, TlsAudit.kt e test_tls.sh. Modificados conformidade.yml, CreatorDashboardScreen.kt, SettingsScreen.kt, DiagnosticsScreen.kt, app/build.gradle.kts, KernelXTestSuite.kt. Sem arquivos originais removidos.

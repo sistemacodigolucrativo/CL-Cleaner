@@ -23,3 +23,7 @@ Novas entradas: data, ID, escopo, arquivos, teste/resultado, SHA, evidência, ho
 
 ## 05/12/2026 — ciclo 01, lote 02
 Commits: ed7b8d9fd244b94c93b3cdbfa1b85b47133b6f9b (HTTPS/CI), 2ae7d978d6acdfe133d2f22267ef6c7d8374178e (diagnóstico/URL), becf4ad47b837edb1a60ad7deb6754e400e69aa5 (OFL/teste), 0f8cbf8f9b8bd5a5e9ba5dfa0dda3ad5298a3c47 (documentação/Console), df902074134813a84858149e109cf340324098a9 (CI 16 KB). Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.
+
+
+## Lote 03 — 05/12/2026
+Commits lote 03: a3c017d896173e0c8b802366d860edabd2b0a9f8 (CI emulador), b0cd06bfc40a425f94ab863860fc34b20751ab62 (TLS/exportação), 5be5e833123e175a9f07a23e708dd24964f612b0 (selo/URL), 2b09615b6b1993767ef28b3ac9031a6d965f49a9 (documentação e rastreabilidade). Resultados no 34. Sem homologação ou merge.

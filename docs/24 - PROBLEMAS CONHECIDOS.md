@@ -26,3 +26,7 @@ PK-01 permanece aberto, minuta 32 não é política aprovada. PK-03 permanece ab
 
 ## Lote 02 — revisão
 PK-01 parcialmente mitigado por aviso, política final ausente; PK-02 candidato AAB comprovado, assinatura final pendente; PK-03 HTTP recusado, logs/endpoint pendentes; PK-08 avisos OFL incluídos, autoria imagens/titularidade não confirmadas. Nativos transitivos identificados; teste 16 KB necessário. Lint 70 avisos, zero erros; sem regressão conhecida nos 18 testes, não extrapolar para dispositivo. Evidências: [34 — EVIDÊNCIAS DE VALIDAÇÃO DO CICLO 01](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158) success; candidato de auditoria, 18 testes PASS, lint 0 erros/70 avisos. Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098) valida 16 KB, pendente na consulta. Não homologar produção.
+
+
+## Lote 03 — 05/12/2026
+PK-01: link de política preparado, URL oficial e aprovação pendentes; PK-03: TLS real JVM loopback comprovado, logs/endpoint real pendentes. Selo de verificação sem comprovação removido, identidade/titularidade continuam pendentes. Runtime e backup local em CI, não homologados.
