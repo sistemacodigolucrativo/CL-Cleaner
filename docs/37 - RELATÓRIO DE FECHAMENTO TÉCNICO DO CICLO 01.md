@@ -1,6 +1,6 @@
 # 37 — Relatório de fechamento técnico do Ciclo 01
 
-05/12/2026 — **Lote final de implementação entregue; aceite técnico e encerramento formal pendentes.** Não é autorização de publicação.
+05/12/2026 — **Lote final de implementação entregue; bateria automatizada aprovada em 05/12/2026 (24/24 e 5/5); homologação do candidato e encerramento integral pendentes.** Não é autorização de publicação.
 
 ## 1. Identificação e escopo
 - Projeto CL-Cleaner; responsável e proprietário declarado Marcelo R. Souza; código candidato 464ea0602b94e93473934aa9e57f0acb0d69e01e, branch docs/governanca-continuacao, PR [#1](https://github.com/sistemacodigolucrativo/CL-Cleaner/pull/1) em rascunho. Main preservada em 832e183c85e0d44ea134ed48e994c2e14d4fe1cc.
@@ -39,8 +39,9 @@ Fonte: app/build/reports/lint-results-release.xml do artefato 15950034251 (run 4
 - [x] Candidato de auditoria anterior compilado; manifesto, dependências, 64 bits e alinhamento estático examinados.
 - [x] Execução anterior em emulador x86_64 Android 35 16 KB: instalação/abertura e nove rotas.
 - [x] Implementação da identidade, canais e suporte local; execução nova ainda não comprovada.
-- [ ] Inspecionar resultados de 47562118456 e 47562673364, incluindo hashes, lint e todos testes; corrigir falhas confirmadas, sem ocultar critérios.
-- [ ] Diagnóstico/benchmark, cópia/compartilhamento e cancelamento, privacidade, backup/restauração/reset local, prévia de erro e e-mail, comunidades, validação de rede no Android, aparência e regressão. Registrar PASS/FAIL/BLOQUEADO por critério; ausência de backend não comprova tráfego. Teste físico disponibilizado pelo titular quando houver candidato aprovado, sem envio real de e-mail.
+- [x] Resultados anteriores analisados; falhas confirmadas da automação corrigidas; execução substituta 47565342851 aprovada e artefato inspecionado.
+- [x] Diagnóstico/benchmark, cópia/compartilhamento e cancelamento, privacidade, backup/restauração/reset local: PASS no emulador; prévia/Intent de erro e comunidades sintéticas: PASS nos testes unitários.
+- [ ] Validação física/visual, cliente de e-mail real sem envio, links definitivos (adiados), tráfego Android e revisão dos resultados no artefato final. Ausência de backend não comprova tráfego.
 - [ ] Revisão final de inventário e texto de privacidade à luz da versão candidata; reportar riscos residuais e diferenças entre candidato e versão final.
 - [ ] Apresentar evidências finais e obter homologação expressa (não confundir aprovação do texto com aprovação do app).
 
@@ -84,26 +85,26 @@ Além disso, links das comunidades ao final, revisão do backup em nuvem posteri
 | CL-B07 | AGUARDANDO HOMOLOGAÇÃO | Manifestos do candidato auditados; revalidar artefato final |
 | CL-B08 | AGUARDANDO HOMOLOGAÇÃO | Permissão transitiva signature identificada e justificada; revalidar final |
 | CL-B09 | AGUARDANDO HOMOLOGAÇÃO | arm64-v8a/x86_64 presentes, 32 bits correspondentes; revalidar final |
-| CL-B10 | AGUARDANDO HOMOLOGAÇÃO | PASS alinhamento estático, instalação/abertura em Android 35 x86_64 com getconf PAGE_SIZE=16384 e nove rotas; homologação e final pendentes |
+| CL-B10 | AGUARDANDO HOMOLOGAÇÃO | Run 47565342851 PASS PAGE_SIZE=16384, ELF, zipalign, instalação e 5 grupos funcionais no emulador x86_64; revalidar release oficial |
 | CL-B11 | AGUARDANDO HOMOLOGAÇÃO | Relatório releaseRuntimeClasspath e entradas AAB analisados; revalidar final |
-| CL-B12 | EM ANÁLISE | Inventário documentado com suporte e backup; validação por tráfego Android e artefato final permanece pendente |
+| CL-B12 | EM ANÁLISE | Inventário documentado; testes candidatos PASS; confronto de tráfego Android e artefato final ainda pendente |
 | CL-B13 | BLOQUEADO | Inventário inclui erro local e e-mail por ação voluntária; avaliar Data Safety no artefato final |
 | CL-A01 | AGUARDANDO HOMOLOGAÇÃO | HTTPS real JVM isolado PASS; rede Android e serviço real pendentes |
-| CL-A02 | EM TESTES | TLS local JVM 5 grupos PASS; sem servidor próprio declarado; tráfego Android ainda em teste |
+| CL-A02 | EM TESTES | TLS local JVM PASS; verificação dinâmica de rede em Android ainda não comprovada |
 | CL-A03 | AGUARDANDO HOMOLOGAÇÃO | Proprietário confirma inexistência de backend próprio; retenção em servidor próprio não aplicável; terceiros escolhidos pelo usuário não controlados |
 | CL-A04 | AGUARDANDO HOMOLOGAÇÃO | Inventário de hardware no 09; revisão |
 | CL-A05 | AGUARDANDO HOMOLOGAÇÃO | Inventário de processos no 09; revisão |
 | CL-A06 | AGUARDANDO HOMOLOGAÇÃO | Inventário de diagnóstico no 09; revisão |
 | CL-A07 | AGUARDANDO HOMOLOGAÇÃO | Fingerprint ausente nos textos exportáveis; revisão |
-| CL-A08 | EM TESTES | Run 47563225888: diagnóstico/benchmark/cópia/compartilhamento/cancelamento PASS na nova identidade; testes unitários do fluxo de e-mail PASS; homologação pendente |
+| CL-A08 | AGUARDANDO HOMOLOGAÇÃO | Run 47565342851 PASS: diagnóstico, benchmark, cópia, compartilhamento e cancelamento; teste JVM de prévia e Intent e-mail aprovado; teste físico/cliente externo real pendente |
 | CL-A09 | AGUARDANDO HOMOLOGAÇÃO | Proprietário declara possuir direito de utilização de todos os recursos do código-fonte, incluindo nome, ícones e fontes, em resposta à questão sobre uso comercial; avisos OFL incluídos. Evidência declaratória, não verificação documental independente. |
 | CL-A10 | AGUARDANDO HOMOLOGAÇÃO | Rótulos corrigidos, teste de ausência/pressão aprovado; revisão funcional |
 | CL-A11 | AGUARDANDO HOMOLOGAÇÃO | Independência Google confirmada; selo não comprovado removido e testes/lint candidato aprovados; revisão ficha pendente |
-| CL-A12 | EM TESTES | Run 47563225888: 4/5 grupos PASS; backup/restauração comprovados, verificação final reset falhou por posição de rolagem; correção em 214f6c0, novo CI pendente |
+| CL-A12 | AGUARDANDO HOMOLOGAÇÃO | Run 47565342851 PASS 24 testes unitários e 5 grupos funcionais em candidato 16 KB; escopo automatizado aprovado; homologação física e release oficial separados |
 | CL-A13 | BLOQUEADO | Sem backend próprio declarado; runtime e artefato final ainda pendentes |
-| CL-M01 | EM TESTES | Backup local bmgr Success e 3.0s restaurado após reinstalação (ui-083/084/085); confirmação de reset 1.5s não realizada por rolagem preservada; correção 214f6c0; nuvem adiada |
+| CL-M01 | AGUARDANDO HOMOLOGAÇÃO | Run 47565342851 PASS backup transporte local, restauração 3.0s após reinstalação e reset 1.5s; não comprova nuvem ou D2D; decisão sobre nuvem adiada |
 | CL-M02 | AGUARDANDO HOMOLOGAÇÃO | Persistência/reset DataStore Robolectric aprovado; homologação |
-| CL-M03 | EM TESTES | Identidade visual implementada; 24 testes unitários PASS e navegação nove rotas PASS na revisão atual; homologação visual e links finais pendentes |
+| CL-M03 | AGUARDANDO HOMOLOGAÇÃO | Nova marca e três comunidades configuráveis: testes unitários e nove rotas PASS no candidato; revisão visual humana e links reais ao final |
 | CL-M04 | BLOQUEADO | Titular declara que CL-Cleaner nunca foi cadastrado; versionCode 1 mantido; confirmar no Console |
 | CL-M05 | AGUARDANDO HOMOLOGAÇÃO | Sem Firebase/GMS/Billing na árvore release examinada; repetir final |
 | CL-M06 | AGUARDANDO HOMOLOGAÇÃO | CI de candidato com testes/lint/AAB/relatórios executado; assinatura oficial separada |
@@ -134,3 +135,10 @@ Inspeção da árvore remota confirmou somente dois workflows no repositório: .
 
 ## Evidência de backup/restauração e correção pontual — 05/12/2026
 Run [47563225888](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47563225888), commit a08bd92, job 145809050832, finalizado com falha somente no quinto grupo runtime. Artefato 15951446062 baixado e SHA-256 conferido localmente: 9ce7aab524fbd06f12609dbd32877d5c0636b058981e6af039e47760a9bd1984. AAB candidato SHA-256 75c87ae617a2cceb3bcb94fe5b9323eb2e2fefe227787aa47481e12b1cddf56a. HTML de testes: 24 testes, 0 falhas, 0 ignorados; lint release XML: 78 avisos, 0 erros. Compatibilidade estática 16 KB, instalação/inicialização em PAGE_SIZE=16384, nove rotas, diagnóstico/benchmark/compartilhamento/cancelamento e privacidade PASS. O arquivo backup-local.txt confirma bmgr backupnow com resultado Success para o pacote; após reinstalação, XML ui-083 a ui-085 comprovam chip 3.0s checked=true no ancestral. ui-089 confirma diálogo de reset e ui-090 mostra mensagem de sucesso, mas isso não comprova o valor efetivamente persistido. ui-097 a ui-111 mostram Definições reaberta ainda na área inferior do LazyColumn, sem chip 1.5s visível. O teste falhou por não procurar acima da região visível. Commit [214f6c0](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/214f6c03fb545ba70434595b480e5373a96fc71e) acrescenta rolagem inversa limitada pelos bounds reais e preserva a verificação de seleção do chip 1.5s após reset; registra evidências separadas de restauração/reset somente após verificações reais. Nenhuma alteração no aplicativo, permissões ou backup; nenhum critério relaxado. Nova execução CI requerida para comprovar reset. Não declarar ciclo ou homologação concluídos. Manter 47 IDs e estados atuais. Nenhuma hospedagem, merge ou publicação.
+
+
+## Resultado final da execução automatizada — 05/12/2026
+**SUCESSO:** run [47565342851](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47565342851), job 145815710216, código testado 214f6c03fb545ba70434595b480e5373a96fc71e. Todas as etapas do workflow concluídas com success. Titular confirmou "Execução aprovada.", referente à execução CI; não interpretar como autorização de merge, hospedagem, publicação ou homologação de todos os controles.
+Artefato 15952376065 (expira 19/12/2026) baixado; SHA-256 calculado localmente coincide com digest do GitHub: 8bef9fd20f0e0ce5f425c24b612d66bc77f656c3c2194f6996b2504a756d021d. AAB de auditoria assinado com chave descartável; SHA-256 informado no relatório do CI: 80b4a04f37dc9c91439faaef531ff189f8f8e7d4bf653f18aabef1142884fe84 (AAB não disponibilizado para distribuição). Manifesto, inventário de dependências e duas bibliotecas nativas nas quatro ABIs; PAGE_ALIGNMENT_16K, ELF PASS, zipalign Verification successful; emulador x86_64 PAGE_SIZE=16384. HTML testDebugUnitTest: 24 testes, 0 falhas, 0 ignorados. Lint: 0 erros, 78 warnings (UnusedResources 27, GradleDependency 23, NewerVersionAvailable 9, IconLauncherShape 6, UseKtx 5, IconLocation 3, AndroidGradlePluginVersion 2, OldTargetApi 1, VectorRaster 1, ObsoleteSdkInt 1). A nova marca eliminou RedundantLabel, mas o total de avisos aumentou; não afirmar ausência de riscos. Logcat contém SIGABRT no processo identificado como ogle.android.as, não identificado como processo CL-Cleaner; não afirmar ausência absoluta de crashes.
+Runtime-results.json: install_launch_16kb PASS; nine_routes PASS; diagnostics_benchmark_share_cancel PASS; privacy_dialog PASS; local_backup_restore_reset PASS. backup-local.txt: resultado Success. backup-restoration.txt: chip 3.0s selecionado após desinstalar/reinstalar/reabrir. backup-reset.txt: 1.5s selecionado após reset e navegação. Evidências conferidas no ZIP. Não estender a comprovação de backup local a nuvem/D2D. Correção pontual do teste comprovada.
+Estado corrente dos 47 controles: 22 AGUARDANDO HOMOLOGAÇÃO; 23 BLOQUEADO; 1 EM ANÁLISE; 1 EM TESTES; 0 HOMOLOGADO. A08/A12/M01/M03 avançam para AGUARDANDO HOMOLOGAÇÃO no escopo do candidato testado; B10 permanece nesse estado. A02 em testes (rede Android não demonstrada), B12 em análise (inventário/tráfego/final); S01/S02 permanecem com validação física/cliente real e links definitivos pendentes. Nenhum controle foi removido. **Encerrada a bateria automatizada de CI desta revisão, não o escopo integral do ciclo 01.** Próximo passo: homologação do candidato pelo titular, validações residuais explicitadas no 37, revisão final de privacidade; gate de publicação separado. Não iniciar ciclo 02, alterar main, publicar política/aplicativo ou gerar AAB oficial sem autorização.
