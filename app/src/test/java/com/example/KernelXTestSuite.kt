@@ -2,6 +2,8 @@ package com.example
 
 import android.app.Application
 import android.content.Intent
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -21,6 +23,10 @@ import com.example.ui.KernelXApp
 import com.example.ui.KernelXViewModel
 import com.example.ui.screens.CreatorDashboardScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.DiagnosticsScreen
+import com.example.ui.DiagnosticUiState
+import com.example.ui.BenchmarkUiState
+import com.example.data.model.SystemOverviewState
 import com.example.data.model.AppPreferences
 import com.example.data.model.UpdateCheckResult
 import com.example.ui.theme.KernelXTheme
@@ -172,6 +178,53 @@ class KernelXTestSuite {
         composeRule.onNodeWithTag("btn_privacy_information").performClick()
         composeRule.onNodeWithText("Fechar").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("btn_privacy_information").assertIsDisplayed()
+    }
+
+    @Test
+    fun `report export is user initiated and copies the same text to clipboard and chooser`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val report = "KERNEL X — relatório sintético para teste"
+        val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        var builds = 0
+        // Discard any unrelated activity from setup.
+        while (shadowOf(app).nextStartedActivity != null) {}
+        composeRule.setContent {
+            KernelXTheme(darkTheme = true) {
+                DiagnosticsScreen(
+                    state = SystemOverviewState(),
+                    diagnosticState = DiagnosticUiState.Idle,
+                    benchmarkState = BenchmarkUiState.Idle,
+                    isMonitoringPaused = true,
+                    onRunDiagnostics = {},
+                    onRunBenchmark = {},
+                    onToggleMonitoring = {},
+                    onNavigateToRam = {},
+                    onNavigateToCpu = {},
+                    onNavigateToStorage = {},
+                    onBuildReport = { builds++; report },
+                    onShowMessage = {}
+                )
+            }
+        }
+        composeRule.onNodeWithTag("diagnostics_lazy_list")
+            .performScrollToNode(hasTestTag("btn_copy_report"))
+        assertEquals(0, builds)
+        composeRule.onNodeWithTag("btn_copy_report").performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, builds)
+        assertEquals(report, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        assertEquals(null, shadowOf(app).nextStartedActivity)
+        composeRule.onNodeWithTag("btn_share_report").performClick()
+        composeRule.waitForIdle()
+        assertEquals(2, builds)
+        val chooser = requireNotNull(shadowOf(app).nextStartedActivity)
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION")
+        val send = requireNotNull(chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT))
+        assertEquals(Intent.ACTION_SEND, send.action)
+        assertEquals("text/plain", send.type)
+        assertEquals(report, send.getStringExtra(Intent.EXTRA_TEXT))
+        assertEquals("Relatório KERNEL X", send.getStringExtra(Intent.EXTRA_SUBJECT))
     }
 
     @Test

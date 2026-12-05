@@ -89,7 +89,8 @@ fun DiagnosticsScreen(
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 920.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .testTag("diagnostics_lazy_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {

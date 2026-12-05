@@ -148,7 +148,8 @@ def backup():
     tap("3.0s")
     n, _ = find("3.0s")
     assert n.get("selected") == "true" or n.get("checked") == "true", "Sampling selection not confirmed"
-    shell("am", "force-stop", PKG)
+    shell("input", "keyevent", "3")
+    time.sleep(2)
     shell("bmgr", "enable", "true")
     selected = shell("bmgr", "transport", "com.android.localtransport/.LocalTransport")
     assert "Selected transport" in selected, selected
@@ -162,8 +163,14 @@ def backup():
     time.sleep(8)
     launch()
     navigate("Definições")
-    n, _ = wait_find("3.0s")
-    assert n.get("selected") == "true" or n.get("checked") == "true", "Sampling preference not restored"
+    deadline = time.monotonic() + 45
+    while True:
+        n, _ = find("3.0s")
+        if n.get("selected") == "true" or n.get("checked") == "true":
+            break
+        if time.monotonic() > deadline:
+            raise AssertionError("Sampling preference not restored")
+        time.sleep(2)
     # Explicitly reset via app, never use data from a physical device.
     tap("Limpar Preferências Locais", scroll=10)
     tap("Limpar")
