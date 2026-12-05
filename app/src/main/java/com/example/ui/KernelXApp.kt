@@ -103,6 +103,7 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StorageScreen
 import com.example.ui.theme.LocalKernelXColors
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 
 enum class KernelDestination(
     val route: String,
@@ -230,6 +231,10 @@ fun KernelXApp(
             }
             Unit
         }
+    }
+
+    LaunchedEffect(viewModel, showMessage) {
+        viewModel.preferenceMessages.collect { showMessage(it) }
     }
 
     val navigateTo = remember(navController) {

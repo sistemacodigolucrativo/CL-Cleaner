@@ -15,6 +15,7 @@ import com.example.data.update.UpdateChecker
 import com.example.data.support.LocalErrorReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -73,6 +75,10 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
     private val _updateCheckResult = MutableStateFlow<UpdateCheckResult>(UpdateCheckResult.Idle)
     val updateCheckResult: StateFlow<UpdateCheckResult> = _updateCheckResult.asStateFlow()
+
+    // One-shot feedback for the root snackbar, not replayed on recomposition.
+    private val preferenceFeedback = Channel<String>(Channel.BUFFERED)
+    val preferenceMessages = preferenceFeedback.receiveAsFlow()
 
     private var refreshJob: Job? = null
     private var initialBurstDone = false
@@ -214,19 +220,34 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         return telemetryRepo.buildDeviceReport(_systemState.value, diag, bench)
     }
 
+    private fun writePreference(
+        operation: PreferenceOperation,
+        onSaved: () -> Unit = {},
+        write: suspend () -> Unit
+    ) {
+        viewModelScope.launch {
+            completePreferenceWrite(
+                operation = operation,
+                write = write,
+                onSaved = onSaved,
+                recordFailure = { errorReport.record(LocalErrorReport.Operation.PREFERENCES, it) },
+                notify = { preferenceFeedback.send(it) }
+            )
+        }
+    }
+
     fun setDarkMode(enabled: Boolean) {
-        viewModelScope.launch { prefsRepo.setDarkMode(enabled) }
+        writePreference(PreferenceOperation.THEME) { prefsRepo.setDarkMode(enabled) }
     }
 
     fun setSamplingInterval(intervalMs: Long) {
-        viewModelScope.launch { prefsRepo.setSamplingInterval(intervalMs) }
+        writePreference(PreferenceOperation.INTERVAL) { prefsRepo.setSamplingInterval(intervalMs) }
     }
 
     fun setUpdateServiceUrl(url: String) {
-        viewModelScope.launch {
-            prefsRepo.setUpdateServiceUrl(url)
+        writePreference(PreferenceOperation.UPDATE_URL, onSaved = {
             _updateCheckResult.value = UpdateCheckResult.Idle
-        }
+        }) { prefsRepo.setUpdateServiceUrl(url) }
     }
 
     fun checkForUpdates(serviceUrl: String) {
@@ -251,9 +272,8 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun clearAllPreferences() {
-        viewModelScope.launch {
-            prefsRepo.clearAllPreferences()
+        writePreference(PreferenceOperation.RESET, onSaved = {
             _updateCheckResult.value = UpdateCheckResult.Idle
-        }
+        }) { prefsRepo.clearAllPreferences() }
     }
 }

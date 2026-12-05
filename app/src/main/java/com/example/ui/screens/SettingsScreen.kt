@@ -207,7 +207,6 @@ fun SettingsScreen(
                                         UpdateChecker.normalizeHttpsUrl(candidate)
                                     }.isSuccess) {
                                     onSaveUpdateServiceUrl(candidate)
-                                    onShowMessage("Endereço de atualização guardado.")
                                 } else {
                                     onShowMessage("Informe uma URL HTTPS válida, sem credenciais ou fragmentos.")
                                 }
@@ -440,7 +439,6 @@ fun SettingsScreen(
                     onClick = {
                         onClearPreferences()
                         showClearConfirm = false
-                        onShowMessage("Preferências locais limpas com sucesso.")
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ext.crimsonCrit,

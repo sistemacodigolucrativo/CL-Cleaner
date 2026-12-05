@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
@@ -134,6 +135,50 @@ class KernelXTestSuite {
         assertNotNull(intent)
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals(url, intent.data.toString())
+    }
+
+    @Test
+    fun `settings requests URL save and confirmed reset without premature success`() {
+        val requested = mutableListOf<String>()
+        val messages = mutableListOf<String>()
+        var resets = 0
+        composeRule.setContent {
+            KernelXTheme(darkTheme = true) {
+                SettingsScreen(
+                    preferences = AppPreferences(), updateCheckResult = UpdateCheckResult.Idle,
+                    onToggleDarkMode = {}, onSelectSamplingInterval = {},
+                    onSaveUpdateServiceUrl = { requested += it }, onCheckUpdates = {},
+                    onClearPreferences = { resets++ }, onNavigateToCreator = {},
+                    onShowMessage = { messages += it }
+                )
+            }
+        }
+        val list = composeRule.onNodeWithTag("settings_lazy_list")
+        list.performScrollToNode(hasTestTag("input_update_url"))
+        composeRule.onNodeWithTag("input_update_url").performTextReplacement("http://example.invalid")
+        list.performScrollToNode(hasTestTag("btn_save_update_url"))
+        composeRule.onNodeWithTag("btn_save_update_url").performClick()
+        composeRule.waitForIdle()
+        assertTrue(requested.isEmpty())
+        assertEquals(listOf("Informe uma URL HTTPS válida, sem credenciais ou fragmentos."), messages)
+        list.performScrollToNode(hasTestTag("input_update_url"))
+        composeRule.onNodeWithTag("input_update_url").performTextReplacement("https://example.invalid")
+        list.performScrollToNode(hasTestTag("btn_save_update_url"))
+        composeRule.onNodeWithTag("btn_save_update_url").performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf("https://example.invalid"), requested)
+        assertEquals(1, messages.size)
+        list.performScrollToNode(hasTestTag("btn_clear_preferences"))
+        composeRule.onNodeWithTag("btn_clear_preferences").performClick()
+        composeRule.onNodeWithText("Cancelar").performClick()
+        composeRule.waitForIdle()
+        assertEquals(0, resets)
+        composeRule.onNodeWithTag("btn_clear_preferences").performClick()
+        composeRule.onNodeWithText("Limpar").performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, resets)
+        // A callback merely starts persistence; it must not produce a success snackbar.
+        assertEquals(1, messages.size)
     }
 
     @Test
