@@ -1,0 +1,337 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
+import com.example.data.model.AppPreferences
+import com.example.data.model.UpdateCheckResult
+import com.example.ui.components.KernelCard
+import com.example.ui.components.SectionHeader
+import com.example.ui.components.TelemetrySpecRow
+import com.example.ui.theme.LocalKernelXColors
+
+@Composable
+fun SettingsScreen(
+    preferences: AppPreferences,
+    updateCheckResult: UpdateCheckResult,
+    onToggleDarkMode: (Boolean) -> Unit,
+    onSelectSamplingInterval: (Long) -> Unit,
+    onSaveUpdateServiceUrl: (String) -> Unit,
+    onCheckUpdates: () -> Unit,
+    onClearPreferences: () -> Unit,
+    onNavigateToCreator: () -> Unit,
+    onShowMessage: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val ext = LocalKernelXColors.current
+    var showClearConfirm by remember { mutableStateOf(false) }
+    var updateUrlDraft by remember(preferences.updateServiceUrl) {
+        mutableStateOf(preferences.updateServiceUrl)
+    }
+
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = 920.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Theme Toggle
+            item {
+                KernelCard {
+                    SectionHeader(
+                        title = "Aparência",
+                        icon = Icons.Rounded.DarkMode
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Tema Escuro (Dark Mode)",
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                text = "Interface futurista preta com detalhes em azul elétrico e ciano.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Switch(
+                            checked = preferences.darkModeEnabled,
+                            onCheckedChange = onToggleDarkMode,
+                            modifier = Modifier.testTag("switch_dark_mode")
+                        )
+                    }
+                }
+            }
+
+            // Telemetry Sampling Interval
+            item {
+                KernelCard {
+                    SectionHeader(
+                        title = "Frequência de Atualização",
+                        icon = Icons.Rounded.Timer
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Intervalo de recolha automática dos sensores e contadores do sistema:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf(1000L to "1.0s", 1500L to "1.5s", 3000L to "3.0s").forEach { (ms, label) ->
+                            FilterChip(
+                                selected = preferences.samplingIntervalMs == ms,
+                                onClick = { onSelectSamplingInterval(ms) },
+                                label = { Text(label) },
+                                modifier = Modifier.testTag("chip_interval_${ms}")
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Update Service Check
+            item {
+                KernelCard {
+                    SectionHeader(
+                        title = "Verificar Atualizações",
+                        icon = Icons.Rounded.SystemUpdate
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Configure o URL de um serviço de atualização (endpoint JSON/HTTP) caso exista, ou verifique o estado atual.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = updateUrlDraft,
+                        onValueChange = { updateUrlDraft = it },
+                        label = { Text("URL do Serviço de Atualização (opcional)") },
+                        placeholder = { Text("https://...") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("input_update_url")
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                onSaveUpdateServiceUrl(updateUrlDraft)
+                                onShowMessage("Endereço de atualização guardado.")
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("btn_save_update_url"),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Guardar URL")
+                        }
+                        Button(
+                            onClick = {
+                                if (updateUrlDraft.trim() != preferences.updateServiceUrl) {
+                                    onSaveUpdateServiceUrl(updateUrlDraft)
+                                }
+                                onCheckUpdates()
+                            },
+                            enabled = updateCheckResult !is UpdateCheckResult.Checking,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("btn_check_updates"),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = ext.electricBlue,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            if (updateCheckResult is UpdateCheckResult.Checking) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = Color.White
+                                )
+                            } else {
+                                Text("Verificar")
+                            }
+                        }
+                    }
+
+                    val statusMsg = when (updateCheckResult) {
+                        UpdateCheckResult.Idle -> null
+                        UpdateCheckResult.Checking -> "A contactar serviço de atualização..."
+                        UpdateCheckResult.NotConfigured -> "Nenhum serviço de atualização configurado."
+                        is UpdateCheckResult.Available -> "Resposta (HTTP ${updateCheckResult.statusCode}): ${updateCheckResult.message}"
+                        is UpdateCheckResult.Error -> "Erro: ${updateCheckResult.reason}"
+                    }
+                    if (statusMsg != null) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = statusMsg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = when (updateCheckResult) {
+                                is UpdateCheckResult.Available -> ext.cyberGreen
+                                is UpdateCheckResult.Error -> ext.crimsonCrit
+                                UpdateCheckResult.NotConfigured -> ext.amberAlert
+                                else -> ext.cyanAccent
+                            }
+                        )
+                    }
+                }
+            }
+
+            // App & Developer Info
+            item {
+                KernelCard {
+                    SectionHeader(
+                        title = "Sobre a Aplicação",
+                        icon = Icons.Rounded.Info
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TelemetrySpecRow("Aplicação", "KERNEL X — Android System Monitor")
+                    TelemetrySpecRow("Versão", BuildConfig.VERSION_NAME, valueColor = ext.cyanAccent)
+                    TelemetrySpecRow("Build Code", "${BuildConfig.VERSION_CODE}")
+                    TelemetrySpecRow("Pacote", BuildConfig.APPLICATION_ID)
+                    TelemetrySpecRow("Desenvolvedor", "Sílvio Pedro")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = onNavigateToCreator,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("btn_settings_open_creator"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Rounded.Person, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Abrir Creator Dashboard")
+                    }
+                }
+            }
+
+            // Clear Local Preferences
+            item {
+                KernelCard(borderColor = ext.crimsonCrit.copy(alpha = 0.45f)) {
+                    SectionHeader(
+                        title = "Preferências Locais",
+                        icon = Icons.Rounded.DeleteForever,
+                        badgeText = "DATASTORE",
+                        badgeColor = ext.crimsonCrit
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Repõe o tema, o intervalo de monitorização e o endereço do serviço de atualizações.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedButton(
+                        onClick = { showClearConfirm = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("btn_clear_preferences"),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = ext.crimsonCrit)
+                    ) {
+                        Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Limpar Preferências Locais")
+                    }
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(12.dp)) }
+        }
+    }
+
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            title = { Text("Limpar preferências locais?") },
+            text = {
+                Text("Todas as configurações locais (tema, intervalo de monitorização e URL de atualização) serão repostas para os valores iniciais.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onClearPreferences()
+                        showClearConfirm = false
+                        onShowMessage("Preferências locais limpas com sucesso.")
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ext.crimsonCrit,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Limpar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
+}

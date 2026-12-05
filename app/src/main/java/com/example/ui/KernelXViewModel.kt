@@ -1,0 +1,220 @@
+package com.example.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.collector.SystemTelemetryRepository
+import com.example.data.model.AppPreferences
+import com.example.data.model.BenchmarkResult
+import com.example.data.model.DiagnosticReport
+import com.example.data.model.SystemOverviewState
+import com.example.data.model.TelemetryScope
+import com.example.data.model.UpdateCheckResult
+import com.example.data.preferences.KernelPreferencesRepository
+import com.example.data.update.UpdateChecker
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+sealed interface DiagnosticUiState {
+    data object Idle : DiagnosticUiState
+    data object Running : DiagnosticUiState
+    data class Completed(val report: DiagnosticReport) : DiagnosticUiState
+}
+
+sealed interface BenchmarkUiState {
+    data object Idle : BenchmarkUiState
+    data object Running : BenchmarkUiState
+    data class Completed(val result: BenchmarkResult) : BenchmarkUiState
+}
+
+class KernelXViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val telemetryRepo = SystemTelemetryRepository(application.applicationContext)
+    private val prefsRepo = KernelPreferencesRepository(application.applicationContext)
+
+    val preferences: StateFlow<AppPreferences> = prefsRepo.preferencesFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = AppPreferences()
+        )
+
+    private val _systemState = MutableStateFlow(SystemOverviewState())
+    val systemState: StateFlow<SystemOverviewState> = _systemState.asStateFlow()
+
+    private val _isMonitoringPaused = MutableStateFlow(false)
+    val isMonitoringPaused: StateFlow<Boolean> = _isMonitoringPaused.asStateFlow()
+
+    private val _activeTelemetryScope = MutableStateFlow(TelemetryScope.OVERVIEW)
+    private val _isForeground = MutableStateFlow(true)
+
+    private val _diagnosticState = MutableStateFlow<DiagnosticUiState>(DiagnosticUiState.Idle)
+    val diagnosticState: StateFlow<DiagnosticUiState> = _diagnosticState.asStateFlow()
+
+    private val _benchmarkState = MutableStateFlow<BenchmarkUiState>(BenchmarkUiState.Idle)
+    val benchmarkState: StateFlow<BenchmarkUiState> = _benchmarkState.asStateFlow()
+
+    private val _updateCheckResult = MutableStateFlow<UpdateCheckResult>(UpdateCheckResult.Idle)
+    val updateCheckResult: StateFlow<UpdateCheckResult> = _updateCheckResult.asStateFlow()
+
+    private var refreshJob: Job? = null
+    private var initialBurstDone = false
+
+    private data class MonitoringConfig(
+        val isForeground: Boolean,
+        val isPaused: Boolean,
+        val scope: TelemetryScope,
+        val intervalMs: Long
+    )
+
+    init {
+        startSmartTelemetryLoop()
+        scheduleDeferredGpuWarmup()
+    }
+
+    private fun scheduleDeferredGpuWarmup() {
+        viewModelScope.launch {
+            delay(900L)
+            telemetryRepo.warmUpGpuMetadata()
+        }
+    }
+
+    private fun startSmartTelemetryLoop() {
+        viewModelScope.launch {
+            val intervalFlow = preferences.map { it.samplingIntervalMs.coerceIn(750L, 5000L) }.distinctUntilChanged()
+            combine(
+                _isForeground,
+                _isMonitoringPaused,
+                _activeTelemetryScope,
+                intervalFlow
+            ) { fg, paused, scope, interval ->
+                MonitoringConfig(fg, paused, scope, interval)
+            }
+                .distinctUntilChanged()
+                .collectLatest { cfg ->
+                    // Completely suspend polling (0 CPU / 0 battery wakeups) when backgrounded, paused, or on static screens
+                    if (!cfg.isForeground || cfg.isPaused || cfg.scope == TelemetryScope.STATIC) {
+                        return@collectLatest
+                    }
+
+                    // Immediate sample for the newly active foreground/scope
+                    _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
+
+                    // Second fast delta sample on first startup so CPU % from /proc/stat appears immediately
+                    if (!initialBurstDone) {
+                        initialBurstDone = true
+                        delay(350L)
+                        if (currentCoroutineContext().isActive) {
+                            _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
+                        }
+                    }
+
+                    while (currentCoroutineContext().isActive) {
+                        delay(cfg.intervalMs)
+                        if (currentCoroutineContext().isActive) {
+                            _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
+                        }
+                    }
+                }
+        }
+    }
+
+    fun setActiveTelemetryScope(scope: TelemetryScope) {
+        if (_activeTelemetryScope.value == scope) return
+        _activeTelemetryScope.value = scope
+    }
+
+    fun setAppForeground(inForeground: Boolean) {
+        if (_isForeground.value == inForeground) return
+        _isForeground.value = inForeground
+    }
+
+    fun refreshNow() {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            _systemState.value = telemetryRepo.collectSnapshot(
+                scope = _activeTelemetryScope.value,
+                forceRefresh = true
+            )
+        }
+    }
+
+    fun toggleMonitoringPaused() {
+        _isMonitoringPaused.value = !_isMonitoringPaused.value
+    }
+
+    fun runDiagnostics() {
+        if (_diagnosticState.value is DiagnosticUiState.Running) return
+        viewModelScope.launch {
+            _diagnosticState.value = DiagnosticUiState.Running
+            val latest = telemetryRepo.collectSnapshot(
+                scope = TelemetryScope.DIAGNOSTICS,
+                forceRefresh = true,
+                includeGpu = true
+            )
+            _systemState.value = latest
+            val report = telemetryRepo.runFullDiagnostics(latest)
+            _diagnosticState.value = DiagnosticUiState.Completed(report)
+        }
+    }
+
+    fun runBenchmark() {
+        if (_benchmarkState.value is BenchmarkUiState.Running) return
+        viewModelScope.launch {
+            _benchmarkState.value = BenchmarkUiState.Running
+            val result = telemetryRepo.runFullBenchmark()
+            _benchmarkState.value = BenchmarkUiState.Completed(result)
+            _systemState.value = telemetryRepo.collectSnapshot(
+                scope = _activeTelemetryScope.value,
+                forceRefresh = true
+            )
+        }
+    }
+
+    fun buildDeviceReport(): String {
+        val diag = (_diagnosticState.value as? DiagnosticUiState.Completed)?.report
+        val bench = (_benchmarkState.value as? BenchmarkUiState.Completed)?.result
+        return telemetryRepo.buildDeviceReport(_systemState.value, diag, bench)
+    }
+
+    fun setDarkMode(enabled: Boolean) {
+        viewModelScope.launch { prefsRepo.setDarkMode(enabled) }
+    }
+
+    fun setSamplingInterval(intervalMs: Long) {
+        viewModelScope.launch { prefsRepo.setSamplingInterval(intervalMs) }
+    }
+
+    fun setUpdateServiceUrl(url: String) {
+        viewModelScope.launch {
+            prefsRepo.setUpdateServiceUrl(url)
+            _updateCheckResult.value = UpdateCheckResult.Idle
+        }
+    }
+
+    fun checkForUpdates() {
+        viewModelScope.launch {
+            _updateCheckResult.value = UpdateCheckResult.Checking
+            _updateCheckResult.value = UpdateChecker.check(preferences.value.updateServiceUrl)
+        }
+    }
+
+    fun clearAllPreferences() {
+        viewModelScope.launch {
+            prefsRepo.clearAllPreferences()
+            _updateCheckResult.value = UpdateCheckResult.Idle
+        }
+    }
+}
