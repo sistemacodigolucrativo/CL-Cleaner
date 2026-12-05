@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.data.model.AppPreferences
@@ -51,6 +52,7 @@ import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.TelemetrySpecRow
 import com.example.ui.theme.LocalKernelXColors
+import java.net.URI
 
 @Composable
 fun SettingsScreen(
@@ -63,9 +65,19 @@ fun SettingsScreen(
     onClearPreferences: () -> Unit,
     onNavigateToCreator: () -> Unit,
     onShowMessage: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    privacyPolicyUrl: String = BuildConfig.PRIVACY_POLICY_URL
 ) {
     val ext = LocalKernelXColors.current
+    val uriHandler = LocalUriHandler.current
+    val configuredPolicyUrl = remember(privacyPolicyUrl) {
+        runCatching {
+            URI(privacyPolicyUrl).takeIf {
+                it.scheme.equals("https", ignoreCase = true) && !it.host.isNullOrBlank() &&
+                    it.userInfo == null && it.fragment == null
+            }?.toASCIIString()
+        }.getOrNull()
+    }
     var showClearConfirm by remember { mutableStateOf(false) }
     var showPrivacyInfo by remember { mutableStateOf(false) }
     var updateUrlDraft by remember(preferences.updateServiceUrl) {
@@ -293,6 +305,20 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().testTag("btn_privacy_information"),
                         shape = RoundedCornerShape(12.dp)
                     ) { Text("Informações de privacidade") }
+                    if (configuredPolicyUrl != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {
+                                try {
+                                    uriHandler.openUri(configuredPolicyUrl)
+                                } catch (_: Exception) {
+                                    onShowMessage("Não foi possível abrir a política de privacidade.")
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("btn_privacy_policy"),
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("Política de privacidade") }
+                    }
                 }
             }
 

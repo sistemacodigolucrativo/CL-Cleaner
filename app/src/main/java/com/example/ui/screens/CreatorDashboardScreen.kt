@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -207,13 +206,7 @@ fun CreatorDashboardScreen(
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    imageVector = Icons.Rounded.Verified,
-                                    contentDescription = "Desenvolvedor verificado",
-                                    tint = ext.cyanAccent,
-                                    modifier = Modifier.size(22.dp)
-                                )
+                                // Identidade apresentada pelo projeto, sem alegar verificação externa.
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

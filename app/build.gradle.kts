@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.net.URI
 
 plugins {
   alias(libs.plugins.android.application)
@@ -6,6 +7,19 @@ plugins {
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
   alias(libs.plugins.google.services)
+}
+
+// URL somente após aprovação do responsável; vazia no candidato de auditoria.
+val privacyPolicyUrl = providers.gradleProperty("PRIVACY_POLICY_URL")
+  .orElse(providers.environmentVariable("PRIVACY_POLICY_URL"))
+  .orElse("").get().trim()
+val validatedPrivacyPolicyUrl = if (privacyPolicyUrl.isEmpty()) "" else {
+  val uri = URI(privacyPolicyUrl)
+  require(uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() &&
+    uri.userInfo == null && uri.fragment == null) {
+    "PRIVACY_POLICY_URL deve ser uma URL HTTPS pública sem credenciais ou fragmento."
+  }
+  uri.toASCIIString()
 }
 
 android {
@@ -18,6 +32,7 @@ android {
     targetSdk = 36
     versionCode = 1
     versionName = "1.0.0 FINAL"
+    buildConfigField("String", "PRIVACY_POLICY_URL", "\"$validatedPrivacyPolicyUrl\"")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

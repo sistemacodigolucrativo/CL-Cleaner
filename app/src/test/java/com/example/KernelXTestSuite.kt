@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -178,6 +181,41 @@ class KernelXTestSuite {
         composeRule.onNodeWithTag("btn_privacy_information").performClick()
         composeRule.onNodeWithText("Fechar").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("btn_privacy_information").assertIsDisplayed()
+        if (BuildConfig.PRIVACY_POLICY_URL.isBlank()) {
+            assertTrue(composeRule.onAllNodesWithTag("btn_privacy_policy").fetchSemanticsNodes().isEmpty())
+        }
+    }
+
+    @Test
+    fun `configured privacy policy opens only the supplied HTTPS address on user action`() {
+        var opened: String? = null
+        val synthetic = "https://example.invalid/privacy"
+        composeRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
+                override fun openUri(uri: String) { opened = uri }
+            }) {
+                KernelXTheme(darkTheme = false) {
+                    SettingsScreen(
+                        preferences = AppPreferences(),
+                        updateCheckResult = UpdateCheckResult.Idle,
+                        onToggleDarkMode = {},
+                        onSelectSamplingInterval = {},
+                        onSaveUpdateServiceUrl = {},
+                        onCheckUpdates = {},
+                        onClearPreferences = {},
+                        onNavigateToCreator = {},
+                        onShowMessage = {},
+                        privacyPolicyUrl = synthetic
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithTag("settings_lazy_list")
+            .performScrollToNode(hasTestTag("btn_privacy_policy"))
+        assertEquals(null, opened)
+        composeRule.onNodeWithTag("btn_privacy_policy").performClick()
+        composeRule.waitForIdle()
+        assertEquals(synthetic, opened)
     }
 
     @Test
