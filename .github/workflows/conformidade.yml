@@ -65,6 +65,68 @@ jobs:
             cat "$manifest"
           done < audit/manifest-paths.txt > audit/release-manifests.txt
           printf '%s\n' 'CANDIDATO DE AUDITORIA: assinatura descartável; proibido enviar ao Play Console.' > audit/README.txt
+      - name: Validar bundletool, alinhamento ELF e APK de 16 KB
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          bundle="app/build/outputs/bundle/release/app-release.aab"
+          test -f "$bundle"
+          tool="$RUNNER_TEMP/bundletool-1.18.3.jar"
+          curl --fail --location --retry 2 --silent --show-error -o "$tool" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $tool" | sha256sum -c -
+          java -jar "$tool" validate --bundle="$bundle" 2>&1 | tee audit/bundletool-validate.txt
+          java -jar "$tool" dump config --bundle="$bundle" > audit/bundletool-config.txt
+          java -jar "$tool" dump manifest --bundle="$bundle" --module=base > audit/aab-manifest.txt
+          unzip -q "$bundle" 'base/lib/*/*.so' -d "$RUNNER_TEMP/aab-native"
+          python3 - "$RUNNER_TEMP/aab-native" <<'PY' | tee audit/elf-16kb.txt
+          import pathlib, subprocess, sys
+          root = pathlib.Path(sys.argv[1])
+          page = 16384
+          failures = []
+          libraries = sorted(root.glob("base/lib/*/*.so"))
+          if not libraries:
+              raise SystemExit("Native library inventory unexpectedly empty")
+          for lib in libraries:
+              abi = lib.parent.name
+              raw = subprocess.check_output(["readelf", "-lW", str(lib)], text=True)
+              print(f"--- {lib.relative_to(root)} ---\n{raw}")
+              if abi not in {"arm64-v8a", "x86_64"}:
+                  continue
+              loads = []
+              relros = []
+              for line in raw.splitlines():
+                  fields = line.split()
+                  if not fields or fields[0] not in {"LOAD", "GNU_RELRO"}:
+                      continue
+                  off, addr, _, filesz, memsz = [int(v, 16) for v in fields[1:6]]
+                  flags = "".join(fields[6:-1])
+                  align = int(fields[-1], 16)
+                  if fields[0] == "LOAD":
+                      loads.append((addr, addr + memsz, flags))
+                      if align < page or (addr - off) % page:
+                          failures.append(f"{lib.name}/{abi}: LOAD alignment {align:#x}")
+                  else:
+                      relros.append((addr, addr + memsz))
+              if not loads:
+                  failures.append(f"{lib.name}/{abi}: missing LOAD")
+              for start, end in relros:
+                  if end % page:
+                      rounded_end = (end + page - 1) // page * page
+                      if any("W" in flags and max(end, a) < min(rounded_end, b) for a, b, flags in loads):
+                          failures.append(f"{lib.name}/{abi}: writable data after GNU_RELRO on same 16 KB page")
+          print("ELF 16 KB static checks:", "FAIL" if failures else "PASS")
+          for failure in failures:
+              print(failure)
+          sys.exit(bool(failures))
+          PY
+          grep -q PAGE_ALIGNMENT_16K audit/bundletool-config.txt
+          java -jar "$tool" build-apks --bundle="$bundle" --output="$RUNNER_TEMP/audit.apks" --mode=universal --ks="$KEYSTORE_PATH" --ks-key-alias=upload --ks-pass=pass:audit-only-not-production --key-pass=pass:audit-only-not-production
+          unzip -p "$RUNNER_TEMP/audit.apks" universal.apk > "$RUNNER_TEMP/audit-universal.apk"
+          zipalign_path=$(find "${ANDROID_HOME}/build-tools" -type f -name zipalign | sort -V | tail -1)
+          test -x "$zipalign_path"
+          "$zipalign_path" -c -P 16 -v 4 "$RUNNER_TEMP/audit-universal.apk" | tee audit/zipalign-16kb.txt
       - name: Guardar evidências (sem chave e sem AAB de distribuição)
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
