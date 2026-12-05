@@ -156,7 +156,7 @@ fun AndroidSystemScreen(
                 Button(
                     onClick = {
                         val summary = buildString {
-                            appendLine("KERNEL X — Informações do Sistema")
+                            appendLine("CL-Cleaner — Informações do Sistema")
                             appendLine("Modelo: ${sys.manufacturer} ${sys.model} (${sys.device})")
                             appendLine("Android: ${sys.androidVersion} (API ${sys.apiLevel})")
                             appendLine("Kernel: ${sys.kernelVersion}")

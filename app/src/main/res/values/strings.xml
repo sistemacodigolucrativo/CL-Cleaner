@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KERNEL X</string>
+    <string name="app_name">CL-Cleaner</string>
     <string name="app_subtitle">Android System Monitor</string>
     <string name="nav_overview">Visão Geral</string>
     <string name="nav_ram">Memória RAM</string>

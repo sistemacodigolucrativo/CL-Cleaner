@@ -142,7 +142,7 @@ class KernelXTestSuite {
         val emailIntent = shadowOf(app).nextStartedActivity
         assertNotNull(emailIntent)
         assertEquals(Intent.ACTION_SENDTO, emailIntent.action)
-        assertEquals("mailto:silviopedro922@gmail.com", emailIntent.data.toString())
+        assertEquals("mailto:sistemacodigolucrativo@gmail.com", emailIntent.data.toString())
 
         // Every fixed official social card displays its official URL and opens it directly
         SocialPlatform.entries.forEach { platform ->
@@ -221,7 +221,7 @@ class KernelXTestSuite {
     @Test
     fun `report export is user initiated and copies the same text to clipboard and chooser`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val report = "KERNEL X — relatório sintético para teste"
+        val report = "CL-Cleaner — relatório sintético para teste"
         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         var builds = 0
         // Discard any unrelated activity from setup.
@@ -262,7 +262,7 @@ class KernelXTestSuite {
         assertEquals(Intent.ACTION_SEND, send.action)
         assertEquals("text/plain", send.type)
         assertEquals(report, send.getStringExtra(Intent.EXTRA_TEXT))
-        assertEquals("Relatório KERNEL X", send.getStringExtra(Intent.EXTRA_SUBJECT))
+        assertEquals("Relatório CL-Cleaner", send.getStringExtra(Intent.EXTRA_SUBJECT))
     }
 
     @Test
@@ -300,7 +300,7 @@ class KernelXTestSuite {
         // Navigate to Creator Dashboard via drawer
         composeRule.onNodeWithTag("drawer_item_creator").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Sílvio Pedro").assertIsDisplayed()
+        composeRule.onNodeWithText("Marcelo R. Souza").assertIsDisplayed()
 
         // Navigate via bottom bar to Diagnóstico
         composeRule.onNodeWithTag("bottom_tab_diagnostics").performClick()

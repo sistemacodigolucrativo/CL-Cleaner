@@ -65,7 +65,7 @@ import com.example.ui.theme.LocalKernelXColors
 
 private const val WHATSAPP_PHONE_DISPLAY = "+244 927 323 898"
 private const val WHATSAPP_DIRECT_URL = "https://wa.me/244927323898"
-private const val DEVELOPER_EMAIL = "silviopedro922@gmail.com"
+private const val DEVELOPER_EMAIL = "sistemacodigolucrativo@gmail.com"
 
 @Composable
 fun CreatorDashboardScreen(
@@ -91,7 +91,7 @@ fun CreatorDashboardScreen(
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:$DEVELOPER_EMAIL")
             putExtra(Intent.EXTRA_EMAIL, arrayOf(DEVELOPER_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, "Contacto — KERNEL X (${BuildConfig.VERSION_NAME})")
+            putExtra(Intent.EXTRA_SUBJECT, "Contacto — CL-Cleaner (${BuildConfig.VERSION_NAME})")
         }
         try {
             context.startActivity(emailIntent)
@@ -172,7 +172,7 @@ fun CreatorDashboardScreen(
                             ) {
                                 Image(
                                     painter = painterResource(id = R.drawable.img_kernelx_logo),
-                                    contentDescription = "Logótipo KERNEL X",
+                                    contentDescription = "Logótipo original do projeto",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(72.dp)
@@ -202,7 +202,7 @@ fun CreatorDashboardScreen(
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "Sílvio Pedro",
+                                    text = "Marcelo R. Souza",
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -210,19 +210,19 @@ fun CreatorDashboardScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Desenvolvedor e criador do KERNEL X.",
+                                text = "Proprietário e responsável técnico do CL-Cleaner.",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = ext.cyanAccent
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "KERNEL X — Android System Monitor",
+                                text = "CL-Cleaner — Android System Monitor",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Desenvolvedor de soluções tecnológicas, aplicações e ferramentas Android.",
+                                text = "Projeto originado do código KERNEL X, com créditos históricos a Sílvio Pedro.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -258,7 +258,7 @@ fun CreatorDashboardScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "CONTACTO DIRETO • WHATSAPP",
+                                    text = "WHATSAPP DO PROJETO ORIGINAL",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = ext.cyberGreen
                                 )
@@ -348,7 +348,7 @@ fun CreatorDashboardScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "CORREIO ELETRÓNICO",
+                                    text = "E-MAIL OFICIAL • SUPORTE",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = ext.cyanAccent
                                 )
@@ -415,7 +415,7 @@ fun CreatorDashboardScreen(
             // 4. Official Social Networks Header
             item {
                 SectionHeader(
-                    title = "Redes Sociais Oficiais",
+                    title = "Redes sociais do projeto original",
                     icon = Icons.Rounded.Code
                 )
             }
@@ -460,7 +460,7 @@ fun CreatorDashboardScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Obrigado por utilizares o KERNEL X. Este projeto foi desenvolvido com dedicação e paixão pela tecnologia. O teu apoio é importante para continuar a melhorar esta aplicação.",
+                        text = "Obrigado por utilizares o CL-Cleaner. Este projeto foi desenvolvido com dedicação e paixão pela tecnologia. O teu apoio é importante para continuar a melhorar esta aplicação.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -479,7 +479,7 @@ fun CreatorDashboardScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "KERNEL X • Versão ${BuildConfig.VERSION_NAME}",
+                            text = "CL-Cleaner • Versão ${BuildConfig.VERSION_NAME}",
                             style = MaterialTheme.typography.labelSmall,
                             color = ext.cyanAccent
                         )

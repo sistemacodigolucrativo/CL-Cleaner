@@ -1160,7 +1160,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val dateStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             .format(Date(System.currentTimeMillis()))
         return buildString {
-            appendLine("=== KERNEL X — RELATÓRIO DE ENGENHARIA DO SISTEMA ===")
+            appendLine("=== CL-Cleaner — RELATÓRIO DE ENGENHARIA DO SISTEMA ===")
             appendLine("Gerado em: $dateStr")
             appendLine("Estado Geral: ${state.overallStatus.label}")
             appendLine("Resumo: ${state.overallSummary}")
@@ -1210,7 +1210,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 appendLine("Armazenamento Write/Read: ${String.format(Locale.US, "%.1f / %.1f", benchmarkResult.storageWriteMbPerSec, benchmarkResult.storageReadMbPerSec)} MB/s")
             }
             appendLine("===================================================")
-            appendLine("KERNEL X — © 2026 Sílvio Pedro. Todos os direitos reservados.")
+            appendLine("CL-Cleaner — © 2026 Sílvio Pedro. Todos os direitos reservados.")
         }
     }
 

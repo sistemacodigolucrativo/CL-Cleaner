@@ -367,7 +367,7 @@ fun DiagnosticsScreen(
                     SectionHeader(title = "Relatórios do Dispositivo")
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Exporte um relatório técnico completo com todos os dados reais recolhidos pelo KERNEL X.",
+                        text = "Exporte um relatório técnico completo com todos os dados reais recolhidos pelo CL-Cleaner.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -403,10 +403,10 @@ fun DiagnosticsScreen(
                                 val report = onBuildReport()
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Relatório KERNEL X")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Relatório CL-Cleaner")
                                     putExtra(Intent.EXTRA_TEXT, report)
                                 }
-                                context.startActivity(Intent.createChooser(intent, "Partilhar Relatório KERNEL X"))
+                                context.startActivity(Intent.createChooser(intent, "Partilhar Relatório CL-Cleaner"))
                             },
                             modifier = Modifier
                                 .weight(1f)

@@ -163,9 +163,10 @@ jobs:
           qemu_bin="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
           test -x "$qemu_bin"
           ldd "$qemu_bin" | tee audit/runtime/qemu-libraries.txt
+          # QEMU directly inspected by ldd may not see libraries supplied by the
+          # SDK launcher. Keep this diagnostic, but validate the actual launcher.
           if grep -q "not found" audit/runtime/qemu-libraries.txt; then
-            echo "BLOQUEADO: bibliotecas do emulador ausentes" | tee audit/runtime/result.txt
-            exit 1
+            echo "AVISO: ldd direto não localizou bibliotecas; validar pelo launcher oficial." | tee audit/runtime/qemu-library-warning.txt
           fi
           "$emulator_bin" -version | tee audit/runtime/emulator-version.txt
           echo no | "$avd" create avd --force --name kernelx-audit --package "$image"

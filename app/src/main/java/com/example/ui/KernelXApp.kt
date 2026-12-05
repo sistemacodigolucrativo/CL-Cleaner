@@ -346,7 +346,7 @@ private fun KernelDrawerContent(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_kernelx_logo),
-                contentDescription = "Logótipo KERNEL X",
+                contentDescription = "Logótipo original do projeto",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(46.dp)
@@ -355,7 +355,7 @@ private fun KernelDrawerContent(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "KERNEL X",
+                    text = "CL-Cleaner",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = ext.cyanAccent
                 )
@@ -481,7 +481,7 @@ private fun KernelScaffold(
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "KERNEL X",
+                                text = "CL-Cleaner",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = ext.cyanAccent
                             )

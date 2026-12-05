@@ -268,11 +268,12 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Info
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    TelemetrySpecRow("Aplicação", "KERNEL X — Android System Monitor")
+                    TelemetrySpecRow("Aplicação", "CL-Cleaner — Android System Monitor")
                     TelemetrySpecRow("Versão", BuildConfig.VERSION_NAME, valueColor = ext.cyanAccent)
                     TelemetrySpecRow("Build Code", "${BuildConfig.VERSION_CODE}")
                     TelemetrySpecRow("Pacote", BuildConfig.APPLICATION_ID)
-                    TelemetrySpecRow("Desenvolvedor", "Sílvio Pedro")
+                    TelemetrySpecRow("Responsável técnico", "Marcelo R. Souza")
+                    TelemetrySpecRow("Contato oficial", "sistemacodigolucrativo@gmail.com")
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedButton(
                         onClick = onNavigateToCreator,
