@@ -31,3 +31,8 @@ Política interna continua ausente; B01 em desenvolvimento com [Minuta interna �
 
 
 Lote 02: A01 proteção HTTPS, A10 rótulos precisos, B03 aviso interno parcial, A09 avisos OFL e M06 workflow candidato. Política oficial, direitos de imagens, AAB final e Console pendentes. Ver 33.
+
+
+## Atualização após inspeção dos relatórios CI
+**Atualização de evidência:** run 47548745158 success, artifact 15945180268 baixado e lido, 18 testes PASS, lint 0 erros/70 avisos, AAB gerado com hash SHA256 78d8d6e1448361a2903d50c46fedbb3b125155b28b9e1bc2ae04c48e4ed6e508. Manifesto/SDKs/ABIs/licenças examinados, assinatura de teste não autorizada para Play. Run 47549128098 (bundletool/16 KB) em execução na última consulta, não inferir sucesso. Detalhes versionados no [34](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Evidência de candidato não é homologação final. 
+B07/B08/B09/B11/M05: verificados no candidato, aguardando homologação e revalidação do artefato final. B03 bloqueado por política aprovada; B04/B05/B06 bloqueados para produção. B10 em testes, resultado 16 KB pendente.

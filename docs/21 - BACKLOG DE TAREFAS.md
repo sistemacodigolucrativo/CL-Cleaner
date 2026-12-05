@@ -21,18 +21,18 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | --- | --- | --- | --- |
 | CL-B01 | Elaborar política de privacidade | EM DESENVOLVIMENTO | Minuta atualizada; titular, contato, retenção e revisão pendentes |
 | CL-B02 | Hospedar política de privacidade em URL pública | BLOQUEADO | Aguardando política final e hospedagem pública |
-| CL-B03 | Inserir acesso à política dentro do aplicativo | IMPLEMENTADO | Aviso interno implementado (parcial); falta política oficial/link e teste final |
-| CL-B04 | Gerar Android App Bundle de release | EM TESTES | Workflow candidato AAB com chave descartável; falta AAB autorizado para upload |
+| CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Aviso interno testado; falta política oficial aprovada/link (B01/B02) |
+| CL-B04 | Gerar Android App Bundle de release | BLOQUEADO | Candidato AAB gerado; AAB oficial bloqueado por titularidade/chave/versão |
 | CL-B05 | Validar assinatura digital do release | BLOQUEADO | Chave CI não é chave de upload; certificado oficial pendente |
 | CL-B06 | Configurar e verificar Play App Signing | BLOQUEADO | Requer configuração Play App Signing no Console |
-| CL-B07 | Auditar manifesto mesclado de release | EM TESTES | CI extrai manifesto release; conferir resultado |
-| CL-B08 | Verificar permissões adicionadas indiretamente pelas dependências | EM TESTES | Confrontar manifesto final com permissões/SDKs |
-| CL-B09 | Comprovar compatibilidade com arquiteturas de 64 bits quando aplicável | EM TESTES | CI inventaria bibliotecas nativas; conferir resultado |
+| CL-B07 | Auditar manifesto mesclado de release | AGUARDANDO HOMOLOGAÇÃO | Manifestos do candidato auditados; revalidar artefato final |
+| CL-B08 | Verificar permissões adicionadas indiretamente pelas dependências | AGUARDANDO HOMOLOGAÇÃO | Permissão transitiva signature identificada e justificada; revalidar final |
+| CL-B09 | Comprovar compatibilidade com arquiteturas de 64 bits quando aplicável | AGUARDANDO HOMOLOGAÇÃO | arm64-v8a/x86_64 presentes, 32 bits correspondentes; revalidar final |
 | CL-B10 | Comprovar compatibilidade com páginas de memória de 16 KB | EM TESTES | Inventário nativo e teste real 16 KB conforme aplicabilidade |
-| CL-B11 | Auditar dependências efetivamente incluídas no AAB | EM TESTES | CI gera releaseRuntimeClasspath e entradas AAB; conferir resultado |
+| CL-B11 | Auditar dependências efetivamente incluídas no AAB | AGUARDANDO HOMOLOGAÇÃO | Relatório releaseRuntimeClasspath e entradas AAB analisados; revalidar final |
 | CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Inventário avançado; servidor, retenção, backup e artefato final pendentes |
 | CL-B13 | Preencher e validar formulário Data Safety | BLOQUEADO | Data Safety preliminar no 33; não enviado |
-| CL-A01 | Avaliar substituição de HTTP por HTTPS no serviço de atualização | EM TESTES | HTTPS obrigatório; 11 grupos JVM simulados PASS; rede Android real pendente |
+| CL-A01 | Avaliar substituição de HTTP por HTTPS no serviço de atualização | AGUARDANDO HOMOLOGAÇÃO | Código HTTPS e testes JVM/Robolectric aprovados; rede real pendente |
 | CL-A02 | Verificar informações transmitidas ao servidor de atualização | EM ANÁLISE | GET inspecionado e simulado; tráfego real e endpoint pendentes |
 | CL-A03 | Verificar armazenamento e retenção pelo servidor externo | BLOQUEADO | Obter logs/retenção do operador do endpoint |
 | CL-A04 | Documentar tratamento de informações de hardware | AGUARDANDO HOMOLOGAÇÃO | Inventário de hardware no 09; revisão |
@@ -41,16 +41,16 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | CL-A07 | Documentar utilização de Build.FINGERPRINT | AGUARDANDO HOMOLOGAÇÃO | Fingerprint ausente nos textos exportáveis; revisão |
 | CL-A08 | Validar compartilhamento e exportação de relatórios | EM TESTES | Fluxo estático identificado; testar clipboard/chooser real |
 | CL-A09 | Comprovar direitos de imagens, fontes, ícones e logotipos | BLOQUEADO | OFL/avisos adicionados; autoria imagens/ícones e proveniência TTF pendentes |
-| CL-A10 | Verificar alegações enganosas nas funcionalidades e diagnósticos | EM TESTES | Textos diagnósticos corrigidos; novos testes CI pendentes |
+| CL-A10 | Verificar alegações enganosas nas funcionalidades e diagnósticos | AGUARDANDO HOMOLOGAÇÃO | Rótulos corrigidos, teste de ausência/pressão aprovado; revisão funcional |
 | CL-A11 | Verificar interpretações de vínculo oficial com Google ou Android | EM ANÁLISE | Revisão das imagens principais e código; ficha/titularidade pendentes |
 | CL-A12 | Executar testes funcionais da versão release | BLOQUEADO | CI testa debug/lint; falta release final em dispositivo |
 | CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Depende do AAB final, runtime, rede e testes |
 | CL-M01 | Verificar comportamento do backup automático Android | EM TESTES | Backup habilitado; teste restauração real pendente |
-| CL-M02 | Documentar armazenamento local DataStore | EM TESTES | DataStore documentado; teste Robolectric em CI |
+| CL-M02 | Documentar armazenamento local DataStore | AGUARDANDO HOMOLOGAÇÃO | Persistência/reset DataStore Robolectric aprovado; homologação |
 | CL-M03 | Padronizar informações de identificação do desenvolvedor | BLOQUEADO | Identidade divergente, aguarda titular |
 | CL-M04 | Validar histórico de versionamento do aplicativo | BLOQUEADO | VersionCode 1; histórico Play desconhecido |
-| CL-M05 | Verificar referências a Firebase e Gemini não utilizados | EM ANÁLISE | Dependências finais em análise no CI |
-| CL-M06 | Adequar processo de compilação para AAB release caso mantida automação GitHub Actions | IMPLEMENTADO | Workflow conformidade.yml implementado e acionado; não usa segredos de produção |
+| CL-M05 | Verificar referências a Firebase e Gemini não utilizados | AGUARDANDO HOMOLOGAÇÃO | Sem Firebase/GMS/Billing na árvore release examinada; repetir final |
+| CL-M06 | Adequar processo de compilação para AAB release caso mantida automação GitHub Actions | AGUARDANDO HOMOLOGAÇÃO | CI de candidato com testes/lint/AAB/relatórios executado; assinatura oficial separada |
 | CL-P01 | Cadastrar URL da política de privacidade | BLOQUEADO | Preparação no 33; executar na conta do titular |
 | CL-P02 | Preencher questionário de classificação indicativa IARC | BLOQUEADO | Preparação no 33; executar na conta do titular |
 | CL-P03 | Declarar público-alvo e faixas etárias | BLOQUEADO | Preparação no 33; executar na conta do titular |
@@ -76,3 +76,7 @@ Autorizado iniciar desenvolvimento, sem merge/release. Lote 01: inventário e mi
 
 ## Atualização lote 02
 Estados acima são correntes. B03 é implementação parcial (aviso informativo); B04/M06 candidato de auditoria não distribuível. Não confundir com conclusão da política/assinatura/Console. Evidências e pendências em 09,16,33.
+
+
+## Atualização após inspeção dos relatórios CI
+**Atualização de evidência:** run 47548745158 success, artifact 15945180268 baixado e lido, 18 testes PASS, lint 0 erros/70 avisos, AAB gerado com hash SHA256 78d8d6e1448361a2903d50c46fedbb3b125155b28b9e1bc2ae04c48e4ed6e508. Manifesto/SDKs/ABIs/licenças examinados, assinatura de teste não autorizada para Play. Run 47549128098 (bundletool/16 KB) em execução na última consulta, não inferir sucesso. Detalhes versionados no [34](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Evidência de candidato não é homologação final. 

@@ -32,3 +32,8 @@ A04/A05/A06/A07 aguardam revisão; A08/M01/M02 em testes (testes reais ainda pen
 
 ## Estado corrente — lote 02
 1 EM DESENVOLVIMENTO; 25 BLOQUEADO; 2 IMPLEMENTADO; 11 EM TESTES; 4 EM ANÁLISE; 4 AGUARDANDO HOMOLOGAÇÃO; 0 HOMOLOGADO. 47 IDs mantidos. B03 parcialmente implementado, não concluído. Não usar contagem histórica como atual. CI e dependências externas pendentes.
+
+
+## Atualização após inspeção dos relatórios CI
+**Atualização de evidência:** run 47548745158 success, artifact 15945180268 baixado e lido, 18 testes PASS, lint 0 erros/70 avisos, AAB gerado com hash SHA256 78d8d6e1448361a2903d50c46fedbb3b125155b28b9e1bc2ae04c48e4ed6e508. Manifesto/SDKs/ABIs/licenças examinados, assinatura de teste não autorizada para Play. Run 47549128098 (bundletool/16 KB) em execução na última consulta, não inferir sucesso. Detalhes versionados no [34](34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Evidência de candidato não é homologação final. 
+**Estado corrente dos 47 IDs:** 1 EM DESENVOLVIMENTO; 27 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 3 EM TESTES; 3 EM ANÁLISE; 0 HOMOLOGADO. Estados anteriores são históricos. Ciclo 01 NÃO CONCLUÍDO; nenhuma tarefa planejada sem análise, mas bloqueios externos e testes pendentes impedem conclusão.
