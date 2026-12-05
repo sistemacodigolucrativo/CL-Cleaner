@@ -19,7 +19,7 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 
 | ID | Descrição | Estado | Próxima ação |
 | --- | --- | --- | --- |
-| CL-B01 | Elaborar política de privacidade | BLOQUEADO | Proprietário declarado Marcelo R. Souza e contato confirmados; servidor/retenção, backup e aprovação da política pendentes |
+| CL-B01 | Elaborar política de privacidade | AGUARDANDO HOMOLOGAÇÃO | Minuta revisada com titular, contato e ausência de backend; aguarda revisão/aprovação e validação final |
 | CL-B02 | Hospedar política de privacidade em URL pública | BLOQUEADO | Aguardando política final e hospedagem pública |
 | CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Link por PRIVACY_POLICY_URL implementado; URL oficial/aprovação e CI pendentes |
 | CL-B04 | Gerar Android App Bundle de release | BLOQUEADO | Candidato AAB gerado; AAB oficial bloqueado por titularidade/chave/versão |
@@ -30,11 +30,11 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | CL-B09 | Comprovar compatibilidade com arquiteturas de 64 bits quando aplicável | AGUARDANDO HOMOLOGAÇÃO | arm64-v8a/x86_64 presentes, 32 bits correspondentes; revalidar final |
 | CL-B10 | Comprovar compatibilidade com páginas de memória de 16 KB | EM TESTES | Alinhamento estático PASS; runtime 16 KB acionado no CI |
 | CL-B11 | Auditar dependências efetivamente incluídas no AAB | AGUARDANDO HOMOLOGAÇÃO | Relatório releaseRuntimeClasspath e entradas AAB analisados; revalidar final |
-| CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Inventário atualizado com TLS real local; backup, servidor e artefato final pendentes |
-| CL-B13 | Preencher e validar formulário Data Safety | BLOQUEADO | Data Safety preliminar no 33; não enviado |
+| CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Inventário atualizado: processamento local, sem backend próprio, exportação voluntária, URL opcional e backup Android; validações finais pendentes |
+| CL-B13 | Preencher e validar formulário Data Safety | BLOQUEADO | Preparação Data Safety atualizada; não afirmar ausência total de coleta sem verificar fluxos externos e SDKs finais |
 | CL-A01 | Avaliar substituição de HTTP por HTTPS no serviço de atualização | AGUARDANDO HOMOLOGAÇÃO | HTTPS real JVM isolado PASS; rede Android e serviço real pendentes |
-| CL-A02 | Verificar informações transmitidas ao servidor de atualização | EM TESTES | 5 grupos TLS real JVM PASS; tráfego Android/endpoint de produção pendentes |
-| CL-A03 | Verificar armazenamento e retenção pelo servidor externo | BLOQUEADO | Obter logs/retenção do operador do endpoint |
+| CL-A02 | Verificar informações transmitidas ao servidor de atualização | EM TESTES | TLS local JVM 5 grupos PASS; sem servidor próprio declarado; tráfego Android ainda em teste |
+| CL-A03 | Verificar armazenamento e retenção pelo servidor externo | AGUARDANDO HOMOLOGAÇÃO | Proprietário confirma inexistência de backend próprio; retenção em servidor próprio não aplicável; terceiros escolhidos pelo usuário não controlados |
 | CL-A04 | Documentar tratamento de informações de hardware | AGUARDANDO HOMOLOGAÇÃO | Inventário de hardware no 09; revisão |
 | CL-A05 | Documentar tratamento de informações de processos Android | AGUARDANDO HOMOLOGAÇÃO | Inventário de processos no 09; revisão |
 | CL-A06 | Documentar tratamento de informações de diagnóstico | AGUARDANDO HOMOLOGAÇÃO | Inventário de diagnóstico no 09; revisão |
@@ -44,7 +44,7 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | CL-A10 | Verificar alegações enganosas nas funcionalidades e diagnósticos | AGUARDANDO HOMOLOGAÇÃO | Rótulos corrigidos, teste de ausência/pressão aprovado; revisão funcional |
 | CL-A11 | Verificar interpretações de vínculo oficial com Google ou Android | EM TESTES | Selo de verificação sem comprovação removido; CI, ficha e titularidade pendentes |
 | CL-A12 | Executar testes funcionais da versão release | EM TESTES | Candidato AAB em teste no emulador; release oficial e cobertura integral pendentes |
-| CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Runtime candidato acionado; depende de artefato final, servidor e homologação |
+| CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Sem backend próprio declarado; runtime e artefato final ainda pendentes |
 | CL-M01 | Verificar comportamento do backup automático Android | EM TESTES | Teste local de backup/restauração acionado; cloud/D2D não comprovados |
 | CL-M02 | Documentar armazenamento local DataStore | AGUARDANDO HOMOLOGAÇÃO | Persistência/reset DataStore Robolectric aprovado; homologação |
 | CL-M03 | Padronizar informações de identificação do desenvolvedor | EM TESTES | Nome e contato oficiais implementados; créditos históricos preservados; testes da revisão e direitos específicos pendentes |
@@ -116,3 +116,10 @@ Informações declaradas pelo responsável nesta sessão. O responsável confirm
 O responsável confirmou expressamente ser proprietário do projeto. A declaração foi registrada como informação fornecida pelo próprio titular, não como verificação documental de titularidade, cessão de direitos de terceiros ou verificação da conta Play Console. Identidade e contato do produto atualizados no código pelo [commit da2c577](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/da2c57796ebcfc2696037b808fc8f41ac7780cb5): nome exibido, metadados, relatórios, perfil do proprietário e e-mail de suporte. Créditos de Sílvio Pedro, recursos visuais, links e WhatsApp históricos preservados; canais antigos identificados como referentes ao projeto original, não suporte oficial atual. Pacote com.kernelx.app, versionCode, assinatura, regras de negócio, permissões, navegação e dependências não modificados. Testes adaptados às novas strings e endereço; execução do CI pendente de comprovação. Identidade legal declarada resolvida para a minuta, permanecem a revisão/aprovação, práticas de servidor/retenção, direitos específicos de terceiros e verificação da conta. Não publicar minuta, realizar merge ou liberar versão sem autorização.
 
 Estado corrente após confirmação e implementação de identidade: 26 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 7 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO. 47 IDs preservados. M03 passa de BLOQUEADO para EM TESTES. Não considerar a declaração de proprietário como homologação dos direitos de terceiros. Próximo desbloqueio: confirmar se existe servidor de atualização próprio; se sim, operador, dados/logs, retenção e exclusão, sem segredos. Política e URL oficial continuam pendentes de aprovação.
+
+
+## Declaração de arquitetura local — 05/12/2026
+O proprietário e responsável técnico Marcelo R. Souza confirmou que o CL-Cleaner funciona exclusivamente no dispositivo Android, sem backend/servidor próprio. Declaração registrada como evidência do responsável, corroborada pela inspeção do código (URL de atualização opcional, vazia por padrão, não há endpoint próprio embutido identificado). A03: armazenamento/retenção em servidor próprio não aplicável, aguardando homologação; não inventar política de retenção de terceiros. A afirmação de funcionamento local refere-se ao processamento de monitoramento, diagnóstico e benchmark, não à ausência absoluta de rede: consulta GET HTTPS por URL indicada pelo usuário, abertura de links/contato e exportação voluntária de relatórios permanecem disponíveis; Android pode realizar backup/transferência das preferências conforme configuração. Não há alteração de código, permissões, backup, links ou funções nesta unidade. O endereço IP, cabeçalhos de conexão e conteúdo da URL podem ser observados pelo operador do serviço escolhido. O proprietário não opera esse servidor; as práticas do terceiro não foram verificadas. O teste TLS local anterior não comprova tráfego Android. Não declarar ausência de coleta/compartilhamento para toda a distribuição sem validação da versão final e avaliação das exceções do formulário.
+Fontes oficiais reconsultadas em 05/12/2026: [User Data](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) e [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469). Processamento somente no dispositivo não é coleta para o formulário quando os dados não saem do dispositivo; ação voluntária de compartilhamento pode se enquadrar na exceção conforme expectativa razoável do usuário. Política deve descrever também práticas fora do escopo do formulário. Não publicar nem enviar declaração ainda.
+
+Estado corrente: 15 AGUARDANDO HOMOLOGAÇÃO; 24 BLOQUEADO; 7 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO. 47 IDs preservados. A03 e B01 aguardam homologação, não concluídos. B01 é minuta pronta para revisão, sem vigência, URL oficial ou aprovação; revalidar comportamento final antes de publicação.
