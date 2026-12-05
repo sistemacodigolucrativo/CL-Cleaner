@@ -1,5 +1,15 @@
 # 13 — PADRÕES DE DESENVOLVIMENTO
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares preservados. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 teste instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhuma alteração em produção, merge, hospedagem, chave definitiva, AAB oficial ou publicação autorizada.
+
+As regras invioláveis e Definition of Done permanecem válidas. Novo procedimento: verificar os documentos com estado operacional vigente antes do histórico; distinguir preparação técnica do aceite formal e lançamento. C02-01 é análise de estabilidade com alteração pequena e teste de falha somente quando autorizada; não gerar novos recursos por inferência. Nunca declarar homologação só porque CI está verde.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> Estados, datas e ordens de etapas anteriores abaixo são histórico. As regras permanentes, IDs, critérios e tabelas de rastreabilidade vigentes permanecem válidos; prevalece o estado operacional acima.
+
 Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
 
 ## Governança

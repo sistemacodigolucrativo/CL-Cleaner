@@ -1,5 +1,25 @@
 # 37 — Relatório de fechamento técnico do Ciclo 01
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles preservados: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+**Termo de encerramento da preparação técnica do Ciclo 01:** o titular autorizou prosseguir desde que a documentação corresponda ao projeto e a continuidade de outra IA esteja atualizada. A consolidação revisa os 38 Markdown existentes, identifica histórico e estado atual e cria doc 38. CI 47581328958 aprovado; 86 blobs não Markdown da revisão testada idênticos aos do HEAD anterior. CL-A02 e CL-B12 validados no candidato. A preparação técnica fica encerrada; os 47 controles não são declarados todos homologados. O aceite integral e gate de lançamento são preservados, sem cancelar ou ocultar requisito. Os itens físicos restantes, revisão final de privacidade/nuvem, links, assinatura/artefato oficial, Console e autorização são tratados nesse gate; não presumir aprovação por esta transição. Ciclo 02 aberto exclusivamente em análise C02-01, sem mudança funcional. O roadmap prévio era indefinido; não iniciar features sem escopo autorizado.
+
+| Resultado vigente | Evidência |
+| --- | --- |
+| Implementação do candidato | Entregue |
+| 24 testes unitários, 5 grupos runtime e 1 instrumentado | PASS |
+| Rede Android 12 GET TLS1.3 e inventário | Validados no cenário controlado |
+| Navegação física | Aprovada por declaração do titular |
+| Lint | 0 erros, 78 avisos |
+| Gate homologação/publicação | Pendente, 24 aguardando homologação / 23 bloqueados |
+| Ciclo 02 | EM ANÁLISE |
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.
+
 05/12/2026 — **Lote final de implementação entregue; bateria automatizada aprovada em 05/12/2026 (24/24 e 5/5); homologação do candidato e encerramento integral pendentes.** Não é autorização de publicação.
 
 ## 1. Identificação e escopo

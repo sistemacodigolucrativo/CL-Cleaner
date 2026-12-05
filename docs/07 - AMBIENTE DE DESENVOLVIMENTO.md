@@ -1,5 +1,15 @@
 # 07 — AMBIENTE DE DESENVOLVIMENTO
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. Os 47 controles originais permanecem: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares preservados. Homologação integral e gate de lançamento continuam pendentes. Revisão de código aprovada: `4e9d51b45b22748d5d69924df104f8019111b4c6`, run [47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos funcionais, instrumentação de rede 12 GET TLS 1.3; lint 0 erros/78 avisos). Comparação das duas árvores Git não truncadas: 86 blobs não Markdown idênticos entre revisão testada e `f82d629fa1a571e901341d9f043e521b98776847`. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+CI Ubuntu, JDK 21 e Gradle 9.3.1; SDK 36 minor 1, min 24/target 36; AVD Android 35 x86_64 ps16k. Wrapper sem scripts/JAR permanece débito. KEY_ALIAS opcional (fallback upload), KEYSTORE_PATH/STORE_PASSWORD/KEY_PASSWORD; chave definitiva ainda não criada segundo titular, não solicitar segredo. CL_UNSIGNED_HOMOLOGATION=true (APK sem assinatura) e CL_NETWORK_AUDIT=true (instrumentação release) são opt-in; build normal não alterado. Usar CI existente.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> As descrições de baseline, contagens e instruções de etapas passadas abaixo são histórico; em caso de divergência prevalece o estado operacional acima. Regras permanentes, critérios de aceitação, catálogo e referências válidas continuam aplicáveis.
+
 Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
 
 ## Preparação

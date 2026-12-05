@@ -1,5 +1,104 @@
 # 05 — ESTRUTURA DE DIRETÓRIOS
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. Os 47 controles originais permanecem: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares preservados. Homologação integral e gate de lançamento continuam pendentes. Revisão de código aprovada: `4e9d51b45b22748d5d69924df104f8019111b4c6`, run [47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos funcionais, instrumentação de rede 12 GET TLS 1.3; lint 0 erros/78 avisos). Comparação das duas árvores Git não truncadas: 86 blobs não Markdown idênticos entre revisão testada e `f82d629fa1a571e901341d9f043e521b98776847`. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+Inventário atual de código e recursos (86 blobs não Markdown, referência `f82d629fa1a571e901341d9f043e521b98776847`; mesmos SHA Git da revisão de CI `4e9d51b45b22748d5d69924df104f8019111b4c6`). Lista histórica inicial de 65 blobs abaixo não é a árvore atual. A documentação é versionada separadamente, 38 Markdown antes desta consolidação + doc 38 criado nesta rodada. Revalidar HEAD ao retomar.
+
+| Caminho | SHA Git | Bytes |
+| --- | --- | ---: |
+| `.env.example` | `8609a88b1c3a806fd8a82a9d119b7f40d6fe0cba` | 388 |
+| `.github/workflows/build.yml` | `90578cd589995846c4af0a555e8cb23d28c4323e` | 890 |
+| `.github/workflows/conformidade.yml` | `c66e8c1eedb7ba0c40f53a5b342966d393535de3` | 15719 |
+| `.gitignore` | `2cbead96443141841569282794b6230b99022fba` | 253 |
+| `app/.gitignore` | `796b96d1c402326528b4ba3c12ee9d92d0e212e9` | 7 |
+| `app/build.gradle.kts` | `951d1e7fd8d374654e77753d122445b8db0bec9e` | 7270 |
+| `app/proguard-rules.pro` | `f1b424510da51fd82143bc74a0a801ae5a1e2fcd` | 751 |
+| `app/src/androidTest/java/com/example/ExampleInstrumentedTest.kt` | `5e4660ceb7b7bfb2039aa32b62265ec955b4d63c` | 643 |
+| `app/src/androidTest/java/com/example/NetworkAuditTest.kt` | `0fe686b833765214d0f179b4ad18809b89d24064` | 3465 |
+| `app/src/main/AndroidManifest.xml` | `90b16ddff5a41cd9af693176ed8e51795ac36289` | 1204 |
+| `app/src/main/assets/licenses/NOTICE.txt` | `f2bc59c80d9a85096a6d677511db16f6f227f961` | 783 |
+| `app/src/main/assets/licenses/inter-OFL.txt` | `21f6aff961064c2e429f570995e446bcdd555422` | 4377 |
+| `app/src/main/assets/licenses/jetbrainsmono-OFL.txt` | `821a3dac22aff15a1f1c9689a1d79c45bb58ca39` | 4399 |
+| `app/src/main/assets/licenses/spacegrotesk-OFL.txt` | `cb512b9af44ff61e75e1aad387b7424cdfab36a3` | 4495 |
+| `app/src/main/java/com/example/CleanerApplication.kt` | `1105076bee30bcb25bc6463a64faadfed172ac64` | 879 |
+| `app/src/main/java/com/example/MainActivity.kt` | `f80d27640a1bd1c94fc8583012f047f342a9ae72` | 929 |
+| `app/src/main/java/com/example/data/collector/GpuInfoCollector.kt` | `924e1ba7d3f67e5953416ed0af36dee5190d14dd` | 4046 |
+| `app/src/main/java/com/example/data/collector/SystemTelemetryRepository.kt` | `43e8d2654e5cdde760f659678a54f6d93b2268f0` | 56260 |
+| `app/src/main/java/com/example/data/model/OfficialCommunity.kt` | `4c6a85dd6a67f620b3c16ca3c2bf775707bed169` | 1015 |
+| `app/src/main/java/com/example/data/model/SystemTelemetryModels.kt` | `22cc13f3b12bcc9506230a2e547956d9b444d036` | 6020 |
+| `app/src/main/java/com/example/data/preferences/KernelPreferencesRepository.kt` | `608a13af1c59c4ccedb1e7ef5b69e4d30f1f6df5` | 1852 |
+| `app/src/main/java/com/example/data/support/LocalErrorReport.kt` | `f26e2c1fbff0b9b2f4e56e242047a1fb17e212be` | 4201 |
+| `app/src/main/java/com/example/data/update/UpdateChecker.kt` | `8826eb791a30d0eecc4a2f204179a04de6ebdeb9` | 4145 |
+| `app/src/main/java/com/example/ui/KernelXApp.kt` | `cfeb60750ddd79bfb0baec34d8d3bf3814d0700e` | 28107 |
+| `app/src/main/java/com/example/ui/KernelXViewModel.kt` | `d70406e18e9e491b66df90d9c9a3ec4f89f137a3` | 10569 |
+| `app/src/main/java/com/example/ui/components/KernelCards.kt` | `bd80f3096ffffb0205591cbbf77440e220c9762c` | 8383 |
+| `app/src/main/java/com/example/ui/components/SocialIcons.kt` | `61ad92db1db12fdd8d2a103adece65b2cde3b6ef` | 1674 |
+| `app/src/main/java/com/example/ui/components/TelemetryCharts.kt` | `e6e382b56d99ead41a0de7f2f5bc58e4cecedc99` | 17354 |
+| `app/src/main/java/com/example/ui/screens/AndroidSystemScreen.kt` | `7f1ffe9acea7a572deae4fd8607002b74b6d9eaf` | 8773 |
+| `app/src/main/java/com/example/ui/screens/BatteryScreen.kt` | `e952bb738e663cc99b13c9402c09ef50111d1b43` | 8261 |
+| `app/src/main/java/com/example/ui/screens/CpuScreen.kt` | `25d77a6434380f3de2920fbd9b53a4274283107e` | 9719 |
+| `app/src/main/java/com/example/ui/screens/CreatorDashboardScreen.kt` | `8331cd9b72946d1f28d0663ff69d3fe46a11b1c9` | 19027 |
+| `app/src/main/java/com/example/ui/screens/DashboardScreen.kt` | `5dac43ec376a850af18f8713684671c6f82dea40` | 23631 |
+| `app/src/main/java/com/example/ui/screens/DiagnosticsScreen.kt` | `511d39c90cbbef5b58d676f286fa5ef6b83e072d` | 22407 |
+| `app/src/main/java/com/example/ui/screens/RamScreen.kt` | `6c903b05960a5846bb7373abb2bbffdf698b853f` | 8835 |
+| `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` | `7dc4ad3f4af85050cefa6a146501f17928acc090` | 22576 |
+| `app/src/main/java/com/example/ui/screens/StorageScreen.kt` | `ff6245e093dbcef42b849e44b34564e9d813b9e4` | 6685 |
+| `app/src/main/java/com/example/ui/theme/Color.kt` | `6c575b0f4ce1c26a9180094daa16c8232021ba5e` | 1210 |
+| `app/src/main/java/com/example/ui/theme/Theme.kt` | `cc7b7eb0a17e74b5d41668315730be44220e9f90` | 4804 |
+| `app/src/main/java/com/example/ui/theme/Type.kt` | `9bc3567a4a01d175c2ade1eba3b30dcd2deedcbd` | 3462 |
+| `app/src/main/res/drawable/clcleaner_banner.xml` | `79d53b3209929da075be5037bfe11854151ab7b5` | 773 |
+| `app/src/main/res/drawable/clcleaner_launcher_fg.xml` | `dbc6bc855a76d410d85a79c1b49364d90a0eb131` | 616 |
+| `app/src/main/res/drawable/clcleaner_launcher_mono.xml` | `f1a8242cf0ad80846d7ee73042d4f6fec94f1879` | 620 |
+| `app/src/main/res/drawable/clcleaner_logo.xml` | `ba0ea5f066a76b7c18b7df606216e8a77336bd41` | 934 |
+| `app/src/main/res/drawable/ic_launcher_art.jpg` | `bdc7fc7b2086b9be87d64b50cda30276f8968553` | 51803 |
+| `app/src/main/res/drawable/ic_launcher_background.xml` | `25a658aeef0975e8c61ee0cf391e04ec58e0dca8` | 183 |
+| `app/src/main/res/drawable/ic_launcher_foreground.xml` | `673c47989e76c41dba6532e92d792618a8dff19f` | 283 |
+| `app/src/main/res/drawable/img_creator_banner.jpg` | `8758f57d6f399218d56de7cea009f21fd3a3f00a` | 80304 |
+| `app/src/main/res/drawable/img_kernelx_logo.jpg` | `38f20029c49b8e9b5d7c13b312b005475f114e05` | 31438 |
+| `app/src/main/res/font/inter.ttf` | `c6678a668b8da1eeecb02e34e745ae5cba3a0fb4` | 66592 |
+| `app/src/main/res/font/jetbrains_mono.ttf` | `782d62044b89a4c85489948200b30b8edc00e3e1` | 57404 |
+| `app/src/main/res/font/space_grotesk.ttf` | `c057ee6d30a1b11d30f3dbdf52c871bb14ad4949` | 31964 |
+| `app/src/main/res/mipmap-anydpi-v26/cl_launcher.xml` | `50b6ba7446b12d93a43bb69f72ee916abba80fdc` | 344 |
+| `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | `b3e26b4c60c27edeec7775191674317dd7a9f652` | 344 |
+| `app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml` | `b3e26b4c60c27edeec7775191674317dd7a9f652` | 344 |
+| `app/src/main/res/mipmap-anydpi/cl_launcher.xml` | `890c28a3e364a3eb36c5c8593c2f625b63f4e745` | 934 |
+| `app/src/main/res/mipmap-hdpi/ic_launcher.png` | `3d2385b34cf622a4ebcbd9826844e359944b98f6` | 12986 |
+| `app/src/main/res/mipmap-hdpi/ic_launcher_round.png` | `573b4829e1695997872e8a1f521eae77e64dd6e3` | 13413 |
+| `app/src/main/res/mipmap-mdpi/ic_launcher.png` | `7d0a51d7aec6f30150a6e2c073a79ab1715f072b` | 8547 |
+| `app/src/main/res/mipmap-mdpi/ic_launcher_round.png` | `5507c421fb3ed49a692626457e47748d266f5869` | 8885 |
+| `app/src/main/res/mipmap-xhdpi/ic_launcher.png` | `0c99ec95e759786b669a8bdc4a1bf57b47fbc0aa` | 19030 |
+| `app/src/main/res/mipmap-xhdpi/ic_launcher_round.png` | `42d6b87ad05554b3cfa6d96cc2b9fa49b27ae9e1` | 19376 |
+| `app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | `95bb722c1dca697a674e032837ca63f6907071ba` | 36177 |
+| `app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png` | `c696de166af388c7ba448e59a5a28c0c3f775d9f` | 35917 |
+| `app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | `d169e8aedec2ce8428d34f18f6519b69dfb23af4` | 60678 |
+| `app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` | `adff87b1d7ee4b30fe300362a89bee55cbf6bd56` | 58586 |
+| `app/src/main/res/values/colors.xml` | `ca1931bca99e3b8a4c753ae1a1c41428e5622484` | 379 |
+| `app/src/main/res/values/strings.xml` | `0c2672e0aed17b812cb6e1c1382f46ac94169979` | 901 |
+| `app/src/main/res/values/themes.xml` | `3e01dd0a7fdc37348dd62c55c4ce1336a0df05cb` | 348 |
+| `app/src/main/res/xml/backup_rules.xml` | `90529f8308df85b28292e3fbe783198efe9f8dfc` | 479 |
+| `app/src/main/res/xml/data_extraction_rules.xml` | `0c4f95cab912665e8bfd0f0856471908c4d10d5b` | 552 |
+| `app/src/test/java/com/example/ExampleRobolectricTest.kt` | `c5397a36aeee641b972c7aecb4ce813b2c3c12e6` | 3093 |
+| `app/src/test/java/com/example/ExampleUnitTest.kt` | `e8edd2c5ce97e52b2aec4264020ba783c24e451d` | 325 |
+| `app/src/test/java/com/example/KernelXTestSuite.kt` | `51bfd1f9df81a0d0eff1d7aae0a4cc82282815e1` | 20036 |
+| `app/src/test/java/com/example/LocalErrorReportTest.kt` | `8d3ca0ccf87763b4148b1cc1de789ddb22a24321` | 2494 |
+| `app/src/test/java/com/example/UpdateCheckerTest.kt` | `2f630c861b4dea38bf0c6c5598b64ef0ebe7d02f` | 1847 |
+| `build.gradle.kts` | `a0be215ded5e16d0df2d57ded20f8f2fbec65583` | 361 |
+| `gradle.properties` | `bf26ee594cd72b1b12305714ccc42eed92e58f73` | 1546 |
+| `gradle/libs.versions.toml` | `ab356f2bb8392c4523cacc68c9510c780af0c3e1` | 6979 |
+| `gradle/wrapper/gradle-wrapper.properties` | `37f78a6af8379e9ac907b8527c9c68807bf42d20` | 252 |
+| `metadata.json` | `cc62f4df43570fb496aa349b689f3fc0ece439a0` | 236 |
+| `settings.gradle.kts` | `4767f04463b756661de9840677f2a9209886adf0` | 550 |
+| `tools/audit/TlsAudit.kt` | `d9308e22944f020d53b1053ac35186e4327e0100` | 4700 |
+| `tools/audit/android_network.py` | `a9eafdd3d9ade6f615d33d813a0064a2625b2a53` | 6269 |
+| `tools/audit/android_runtime.py` | `1d9df8ca83734cf6b3659c1b73da0508ecb8e815` | 9355 |
+| `tools/audit/test_tls.sh` | `a9c6a8029ccf028329e83cf3c3ae610bbbc6ff93` | 1379 |
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> As descrições de baseline, contagens e instruções de etapas passadas abaixo são histórico; em caso de divergência prevalece o estado operacional acima. Regras permanentes, critérios de aceitação, catálogo e referências válidas continuam aplicáveis.
+
 Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
 
 ## Inventário integral

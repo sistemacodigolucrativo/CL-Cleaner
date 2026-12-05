@@ -1,5 +1,15 @@
 # 09 — SEGURANÇA E PRIVACIDADE
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. Os 47 controles originais permanecem: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares preservados. Homologação integral e gate de lançamento continuam pendentes. Revisão de código aprovada: `4e9d51b45b22748d5d69924df104f8019111b4c6`, run [47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos funcionais, instrumentação de rede 12 GET TLS 1.3; lint 0 erros/78 avisos). Comparação das duas árvores Git não truncadas: 86 blobs não Markdown idênticos entre revisão testada e `f82d629fa1a571e901341d9f043e521b98776847`. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+Inventário consolidado do próprio documento e confronto CL-A02/B12 atual: 12 GET TLS1.3 corpo zero, sem auth/cookie no ambiente sintético; User-Agent contém versão Android, modelo e build, IP/path/query/cabeçalhos podem chegar ao servidor escolhido. Sem backend próprio declarado. DataStore e backup local testados, nuvem/D2D adiados; erro noBackupFilesDir, e-mail/compartilhamento voluntário. Não extrapolar para captura global ou endpoint real. Política aprovada para revisão posterior, não vigente.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> As descrições de baseline, contagens e instruções de etapas passadas abaixo são histórico; em caso de divergência prevalece o estado operacional acima. Regras permanentes, critérios de aceitação, catálogo e referências válidas continuam aplicáveis.
+
 ## Identificação oficial confirmada em 05/12/2026
 
 - Nome oficial do aplicativo: **CL-Cleaner**.

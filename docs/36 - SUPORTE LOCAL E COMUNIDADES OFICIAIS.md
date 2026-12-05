@@ -1,5 +1,15 @@
 # 36 — Suporte local e comunidades oficiais
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles preservados: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+F18 suporte local e F11 comunidades: implementação e testes unitários (registro limitado, prévia/cancelamento, abertura de Intent e exclusão, links sintéticos) aprovados no candidato; cliente real e links definitivos ainda pendentes. S01/S02 preservados como suplementares (não contam nos 47); manter em testes/validação parcial, sem afirmar homologação. NoBackupFilesDir exclui erro de backup; nenhum envio automático. E-mail oficial, comunidade WhatsApp, canal e grupo Telegram; URLs vazias até fornecimento/validação pelo titular.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.
+
 ## Atualização de requisitos — 05/12/2026
 - O titular definiu exclusivamente comunidade WhatsApp, canal Telegram e grupo Telegram. E-mail oficial mantido para suporte. Número de WhatsApp informado não é link de comunidade, pode mudar e não foi incorporado ao código nem registrado neste repositório público. Site informado: OCodigoLucrativo.site (endereço declarado, não validado; separado de redes sociais). Não inventar links, abrir ou aderir a comunidades por conta do usuário.
 - Commit [8844beb](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/8844beb30025a4cade8d619b9d2d292578a80780): substitui contatos e redes herdados na interface por três canais configuráveis via WHATSAPP_COMMUNITY_URL, TELEGRAM_CHANNEL_URL e TELEGRAM_GROUP_URL, inicialmente vazios; botões indisponíveis sem URL válida. Hosts permitidos chat.whatsapp.com/t.me, HTTPS; nenhuma conexão automática. Avisos autorais permanecem. Testes novos, resultados pendentes. Não publicar.

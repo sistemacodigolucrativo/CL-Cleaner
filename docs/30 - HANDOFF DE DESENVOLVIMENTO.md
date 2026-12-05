@@ -1,5 +1,20 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles preservados: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+## Retomada obrigatória da próxima IA
+1. Ler prompt mestre e estado deste documento; verificar HEAD/PR/main e alterações de terceiros. Repositório oficial https://github.com/sistemacodigolucrativo/CL-Cleaner; branch docs/governanca-continuacao, PR #1 draft, main 832e183c85e0d44ea134ed48e994c2e14d4fe1cc.
+2. Ler doc 38 (C02-01), doc 37 (encerramento técnico e gate de lançamento), 18/19/20/21/31, 24/25, 09/34/35/36. Estado de histórico não é instrução atual; regras invioláveis permanecem. Não repetir perguntas fechadas.
+3. Identidade atual CL-Cleaner, proprietário declarado Marcelo R. Souza, e-mail oficial sistemacodigolucrativo@gmail.com, applicationId com.sistemacodigolucrativo.clcleaner, namespace com.example, versionName 1.0.0 FINAL/code 1. Primeira versão gratuita sem ads, sem backend próprio declarado, 13+, sem parceria Google. 9 rotas/F01–F18. Preservar créditos, fonte e configurações; sem mudança de produto autorizada.
+4. Próximo passo exclusivamente C02-01: investigar tratamento de sucesso/falha de persistência com testes; risco comprovado por fluxo estático, não falha de I/O reproduzida. Não alterar comportamento de coleta, defaults, rotas, backup, assinatura ou links. Nenhuma alteração funcional feita na abertura do ciclo.
+5. Validações ainda exigidas no gate final: teste físico restante/cliente e-mail real sem envio, links de comunidades, revisão nuvem/política (texto aprovado, não vigente), URL/hospedagem, assinatura oficial, Console/conta/declarações e release oficial. Aprovação de navegação não é aprovação de todas funções. Não pedir novamente respostas disponíveis no 35, não inferir autorização para publicação. Atualizar documentação e evidências em cada entrega.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.
+
 Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/832e183c85e0d44ea134ed48e994c2e14d4fe1cc), árvore `460aa320c1c684ed838668b84c08e91c599634b6`. Consulta 05/12/2026. Inspeção estática; não homologação. ZIP KERNEL-X e repositório possuem árvore Git idêntica.
 
 ## Handoff inicial — 05/12/2026

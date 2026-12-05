@@ -1,5 +1,15 @@
 # 34 — Evidências de validação do ciclo 01
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles preservados: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+Evidência canônica mais recente: run 47581328958, job 145866208296, código 4e9d51b45b22748d5d69924df104f8019111b4c6, artefato 15958099745 SHA256 bc2c315c072f18743ecaaa9eed1c33602a8880fedf5466df0b35bb2ee63441a1; 24 testes, 5 grupos, instrumentação 1 teste/12 requisições TLS1.3 PASS, lint 78 warnings/0 erros. Artefato temporário; manter evidências históricas de falhas e hashes. Navegação física aprovada por declaração; não confundir com homologação integral. Não repetir testes sem mudança ou necessidade; executar regressão a cada revisão de código.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.
+
 05/12/2026. Evidências do candidato de auditoria, não release para Google Play. Run [47548745158](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47548745158), commit `becf4ad47b837edb1a60ad7deb6754e400e69aa5`. Artifact 15945180268 (conformidade-evidencias), ZIP 67.759 bytes, digest SHA256 685833ae8b6ab9ddf0efd74c6ef613b88f1704e0cc4e5dabe23b310c05606cab; expirável. Download e leitura efetivamente realizados nesta sessão. Evidências resumidas a seguir para continuidade após expiração.
 
 | Verificação | Resultado |

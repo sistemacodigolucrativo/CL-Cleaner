@@ -1,5 +1,15 @@
 # 35 — Registro de decisões e ficha preliminar
 
+## Estado operacional atual
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles preservados: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+Decisões atuais: questionário encerrado, sem repetir questões respondidas. Proprietário/responsável declarado Marcelo R. Souza, suporte oficial, desenvolvedor independente; app gratuito sem anúncios, público 13–15/16–17/18+, distribuição mundial onde permitida, sem backend próprio, login ou serviço de analytics/crash externo. Texto da política aprovado com revisão posterior obrigatória; sem hospedagem. Retenção de e-mails para consulta futura sem prazo fixo aprovado; exclusão por e-mail. Chave definitiva ainda não criada; APK teste pode ser assinado pelo titular. Links oficiais e decisão sobre nuvem adiados; conta/registro/produção/declarações do Console pendentes de confirmação independente. Ficha preliminar não enviada; nenhuma funcionalidade nova ou monetização autorizada pelo avanço de ciclo.
+
+[Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
+
+## Registros anteriores e referências preservadas
+> Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.
+
 05/12/2026. Respostas do proprietário, não verificações independentes. **Não aprovado para envio ou publicação.**
 
 ## Decisões do questionário simplificado — 05/12/2026

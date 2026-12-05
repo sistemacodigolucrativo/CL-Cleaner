@@ -1,5 +1,8 @@
 # 32 — MINUTA DE POLÍTICA DE PRIVACIDADE
 
+> Nota interna de governança (não integra texto público aprovado): revisão final obrigatória antes de hospedagem/publicação. CI 47581328958 confirmou cliente de atualização com 12 GET TLS1.3, sem corpo ou auth/cookies, User-Agent contendo Android/modelo/build; backup local comprovado, nuvem/D2D não. Cotejar esses metadados, artefato oficial e retenção/exclusão na revisão posterior. Nenhuma mudança ao texto aprovado nem vigência; não configurar URL nem publicar.
+> [Estado do ciclo e gate final](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md). Registros anteriores internos são históricos; texto aprovado abaixo preservado integralmente.
+
 **TEXTO APROVADO PELO PROPRIETÁRIO EM 05/12/2026 — REVISÃO FINAL OBRIGATÓRIA; NÃO VIGENTE, NÃO AUTORIZADO PARA HOSPEDAGEM OU PUBLICAÇÃO.** CL-B01. Revisão 05/12/2026. Identidade e inexistência de backend próprio declaradas pelo proprietário. O texto a seguir descreve o comportamento identificado no código e deve ser confrontado com o AAB final, testes de backup e tráfego e declarações do responsável antes da publicação. Não configurar URL oficial nem enviar ao Console até aprovação.
 
 ---
