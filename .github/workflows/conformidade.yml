@@ -169,12 +169,83 @@ jobs:
             echo "AVISO: ldd direto não localizou bibliotecas; validar pelo launcher oficial." | tee audit/runtime/qemu-library-warning.txt
           fi
           "$emulator_bin" -version | tee audit/runtime/emulator-version.txt
-          echo no | "$avd" create avd --force --name kernelx-audit --package "$image"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/kernelx-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$avd" create avd --force --name kernelx-audit --package "$image" --path "$ANDROID_AVD_HOME/kernelx-audit.avd"
+          ls -la "$ANDROID_AVD_HOME" | tee audit/runtime/avd-directory.txt
+          "$emulator_bin" -list-avds | tee audit/runtime/avd-list.txt
+          grep -Fxq kernelx-audit audit/runtime/avd-list.txt
+          "$adb_bin" start-server
           "$emulator_bin" -avd kernelx-audit -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel on -memory 4096 > audit/runtime/emulator.log 2>&1 &
           emulator_pid=$!
           export ANDROID_SERIAL=emulator-5554
           trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
-          timeout 240 "$adb_bin" wait-for-device
+          # Check the actual emulator process as well as the ADB connection.
+          for attempt in $(seq 1 120); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              cat audit/runtime/emulator.log
+              echo "BLOQUEADO: processo do emulador encerrou antes da conexão ADB."
+              exit 1
+            fi
+            if "$adb_bin" devices | grep -Eq '^emulator-5554[[:space:]]+device
+          timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
+          adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
+          test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
+          adb shell wm size 1080x2400
+          adb shell wm density 440
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb logcat -c
+          set +e
+          python3 tools/audit/android_runtime.py "$RUNNER_TEMP/audit-universal.apk" audit/runtime
+          result=$?
+          adb logcat -d -s AndroidRuntime:E libc:F > audit/runtime/crash-log.txt
+          exit "$result"
+      - name: Guardar evidências (sem chave e sem AAB de distribuição)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformidade-evidencias
+          path: |
+            audit/
+            app/build/reports/tests/
+            app/build/reports/lint-results*
+          if-no-files-found: warn
+          retention-days: 14
+; then break; fi
+            sleep 2
+          done
+          "$adb_bin" devices | tee audit/runtime/adb-devices.txt
+          grep -Eq '^emulator-5554[[:space:]]+device
+          timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
+          adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
+          test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
+          adb shell wm size 1080x2400
+          adb shell wm density 440
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb logcat -c
+          set +e
+          python3 tools/audit/android_runtime.py "$RUNNER_TEMP/audit-universal.apk" audit/runtime
+          result=$?
+          adb logcat -d -s AndroidRuntime:E libc:F > audit/runtime/crash-log.txt
+          exit "$result"
+      - name: Guardar evidências (sem chave e sem AAB de distribuição)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformidade-evidencias
+          path: |
+            audit/
+            app/build/reports/tests/
+            app/build/reports/lint-results*
+          if-no-files-found: warn
+          retention-days: 14
+ audit/runtime/adb-devices.txt
           timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
           adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
           test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
