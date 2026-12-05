@@ -12,6 +12,7 @@ import com.example.data.model.TelemetryScope
 import com.example.data.model.UpdateCheckResult
 import com.example.data.preferences.KernelPreferencesRepository
 import com.example.data.update.UpdateChecker
+import com.example.data.support.LocalErrorReport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -31,12 +32,14 @@ import kotlinx.coroutines.launch
 sealed interface DiagnosticUiState {
     data object Idle : DiagnosticUiState
     data object Running : DiagnosticUiState
+    data object Error : DiagnosticUiState
     data class Completed(val report: DiagnosticReport) : DiagnosticUiState
 }
 
 sealed interface BenchmarkUiState {
     data object Idle : BenchmarkUiState
     data object Running : BenchmarkUiState
+    data object Error : BenchmarkUiState
     data class Completed(val result: BenchmarkResult) : BenchmarkUiState
 }
 
@@ -44,6 +47,7 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
     private val telemetryRepo = SystemTelemetryRepository(application.applicationContext)
     private val prefsRepo = KernelPreferencesRepository(application.applicationContext)
+    private val errorReport = LocalErrorReport(application.applicationContext)
 
     val preferences: StateFlow<AppPreferences> = prefsRepo.preferencesFlow
         .stateIn(
@@ -88,7 +92,9 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     private fun scheduleDeferredGpuWarmup() {
         viewModelScope.launch {
             delay(900L)
-            telemetryRepo.warmUpGpuMetadata()
+            try { telemetryRepo.warmUpGpuMetadata() }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { errorReport.record(LocalErrorReport.Operation.GPU, e) }
         }
     }
 
@@ -110,6 +116,7 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
                         return@collectLatest
                     }
 
+                    try {
                     // Immediate sample for the newly active foreground/scope
                     _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
 
@@ -128,6 +135,11 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
                             _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
                         }
                     }
+                    } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) {
+                        errorReport.record(LocalErrorReport.Operation.MONITORING, e)
+                        _isMonitoringPaused.value = true
+                    }
                 }
         }
     }
@@ -145,10 +157,10 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     fun refreshNow() {
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
-            _systemState.value = telemetryRepo.collectSnapshot(
-                scope = _activeTelemetryScope.value,
-                forceRefresh = true
-            )
+            try {
+                _systemState.value = telemetryRepo.collectSnapshot(scope = _activeTelemetryScope.value, forceRefresh = true)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { errorReport.record(LocalErrorReport.Operation.REFRESH, e) }
         }
     }
 
@@ -160,6 +172,7 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         if (_diagnosticState.value is DiagnosticUiState.Running) return
         viewModelScope.launch {
             _diagnosticState.value = DiagnosticUiState.Running
+            try {
             val latest = telemetryRepo.collectSnapshot(
                 scope = TelemetryScope.DIAGNOSTICS,
                 forceRefresh = true,
@@ -168,6 +181,11 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
             _systemState.value = latest
             val report = telemetryRepo.runFullDiagnostics(latest)
             _diagnosticState.value = DiagnosticUiState.Completed(report)
+            } catch (e: CancellationException) { _diagnosticState.value = DiagnosticUiState.Idle; throw e }
+            catch (e: Exception) {
+                errorReport.record(LocalErrorReport.Operation.DIAGNOSTICS, e)
+                _diagnosticState.value = DiagnosticUiState.Error
+            }
         }
     }
 
@@ -175,12 +193,18 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         if (_benchmarkState.value is BenchmarkUiState.Running) return
         viewModelScope.launch {
             _benchmarkState.value = BenchmarkUiState.Running
+            try {
             val result = telemetryRepo.runFullBenchmark()
             _benchmarkState.value = BenchmarkUiState.Completed(result)
             _systemState.value = telemetryRepo.collectSnapshot(
                 scope = _activeTelemetryScope.value,
                 forceRefresh = true
             )
+            } catch (e: CancellationException) { _benchmarkState.value = BenchmarkUiState.Idle; throw e }
+            catch (e: Exception) {
+                errorReport.record(LocalErrorReport.Operation.BENCHMARK, e)
+                _benchmarkState.value = BenchmarkUiState.Error
+            }
         }
     }
 
@@ -214,10 +238,13 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
                 if (url.isEmpty() || runCatching { UpdateChecker.normalizeHttpsUrl(url) }.isSuccess) {
                     prefsRepo.setUpdateServiceUrl(url)
                 }
-                _updateCheckResult.value = UpdateChecker.check(url)
+                val result = UpdateChecker.check(url)
+                _updateCheckResult.value = result
+                if (result is UpdateCheckResult.Error) errorReport.record(LocalErrorReport.Operation.UPDATE)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                errorReport.record(LocalErrorReport.Operation.PREFERENCES, e)
                 _updateCheckResult.value = UpdateCheckResult.Error("Não foi possível guardar o endereço de atualização.")
             }
         }

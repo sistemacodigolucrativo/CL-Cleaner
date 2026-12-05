@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -43,6 +44,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.example.data.support.LocalErrorReport
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.data.model.AppPreferences
@@ -70,6 +77,10 @@ fun SettingsScreen(
 ) {
     val ext = LocalKernelXColors.current
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val errorReport = remember(context) { LocalErrorReport(context) }
+    var reportPreview by remember { mutableStateOf<String?>(null) }
     val configuredPolicyUrl = remember(privacyPolicyUrl) {
         runCatching {
             URI(privacyPolicyUrl).takeIf {
@@ -323,6 +334,24 @@ fun SettingsScreen(
                 }
             }
 
+            // Relatório local; o usuário revisa e envia no próprio aplicativo de e-mail.
+            item {
+                KernelCard {
+                    SectionHeader(title = "Relatório de erro", icon = Icons.Rounded.Info)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Consulte o último erro registrado no dispositivo. Nenhum relatório é enviado automaticamente.")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = { reportPreview = LocalErrorReport.draftBody(errorReport.read()) },
+                        modifier = Modifier.fillMaxWidth().testTag("btn_error_report")
+                    ) { Text("Enviar relatório de erro") }
+                    TextButton(
+                        onClick = { onShowMessage(if (errorReport.clear()) "Registro local apagado." else "Não foi possível apagar o registro.") },
+                        modifier = Modifier.testTag("btn_clear_error_report")
+                    ) { Text("Apagar registro local") }
+                }
+            }
+
             // Clear Local Preferences
             item {
                 KernelCard(borderColor = ext.crimsonCrit.copy(alpha = 0.45f)) {
@@ -359,12 +388,39 @@ fun SettingsScreen(
         }
     }
 
+    reportPreview?.let { body ->
+        AlertDialog(
+            onDismissRequest = { reportPreview = null },
+            title = { Text("Revisar relatório de erro") },
+            text = {
+                Column(modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                    Text("Revise o conteúdo antes de abrir o e-mail. Você poderá editar ou cancelar a mensagem.")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(body, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    try {
+                        context.startActivity(LocalErrorReport.emailIntent(body))
+                        reportPreview = null
+                    } catch (_: Exception) {
+                        clipboard.setText(AnnotatedString(body))
+                        onShowMessage("Não foi possível abrir o e-mail. Relatório copiado; envie para ${LocalErrorReport.SUPPORT_EMAIL}.")
+                        reportPreview = null
+                    }
+                }, modifier = Modifier.testTag("btn_open_error_email")) { Text("Abrir e-mail") }
+            },
+            dismissButton = { TextButton(onClick = { reportPreview = null }) { Text("Cancelar") } }
+        )
+    }
+
     if (showPrivacyInfo) {
         AlertDialog(
             onDismissRequest = { showPrivacyInfo = false },
             title = { Text("Privacidade e dados") },
             text = {
-                Text("O monitoramento e os diagnósticos utilizam informações do dispositivo. Você pode copiar ou compartilhar relatórios por sua própria ação. O serviço de atualização opcional consulta a URL HTTPS que você configurar; o servidor pode receber dados técnicos da conexão. Tema, intervalo e URL são armazenados localmente e podem fazer parte do backup do Android, conforme suas configurações. Você pode apagar as preferências na seção Preferências Locais.")
+                Text("O monitoramento e os diagnósticos utilizam informações do dispositivo. Você pode copiar ou compartilhar relatórios por sua própria ação. O serviço de atualização opcional consulta a URL HTTPS que você configurar; o servidor pode receber dados técnicos da conexão. Tema, intervalo e URL são armazenados localmente e podem fazer parte do backup do Android, conforme suas configurações. Você pode apagar as preferências na seção Preferências Locais. O último registro técnico de erro fica apenas no dispositivo, fora do backup, e pode ser apagado ou encaminhado por e-mail por sua ação.")
             },
             confirmButton = {
                 TextButton(onClick = { showPrivacyInfo = false }) { Text("Fechar") }

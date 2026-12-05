@@ -104,6 +104,7 @@ fun DiagnosticsScreen(
                             is DiagnosticUiState.Completed -> "${diagnosticState.report.healthScorePercent}/100"
                             is DiagnosticUiState.Running -> "A ANALISAR"
                             DiagnosticUiState.Idle -> "PRONTO"
+                            DiagnosticUiState.Error -> "ERRO"
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -112,6 +113,7 @@ fun DiagnosticsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (diagnosticState is DiagnosticUiState.Error) Text("Não foi possível concluir. Consulte Definições → Relatório de erro.")
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = onRunDiagnostics,
@@ -215,6 +217,7 @@ fun DiagnosticsScreen(
                             is BenchmarkUiState.Completed -> "${benchmarkState.result.totalScore} PTS"
                             is BenchmarkUiState.Running -> "EM CURSO"
                             BenchmarkUiState.Idle -> "REAL I/O + CPU"
+                            BenchmarkUiState.Error -> "ERRO"
                         },
                         badgeColor = ext.electricBlue
                     )
@@ -224,6 +227,7 @@ fun DiagnosticsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (benchmarkState is BenchmarkUiState.Error) Text("Não foi possível concluir. Consulte Definições → Relatório de erro.")
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = onRunBenchmark,
