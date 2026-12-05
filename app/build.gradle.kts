@@ -22,6 +22,11 @@ val validatedPrivacyPolicyUrl = if (privacyPolicyUrl.isEmpty()) "" else {
   uri.toASCIIString()
 }
 
+// Opt-in para APK de homologação assinado posteriormente pelo responsável.
+// O build normal de release mantém a assinatura configurada; jamais usar este modo para publicar.
+val unsignedHomologation = providers.gradleProperty("CL_UNSIGNED_HOMOLOGATION")
+  .map { it == "true" }.orElse(false).get()
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -69,7 +74,7 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      signingConfig = if (unsignedHomologation) null else signingConfigs.getByName("release")
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
