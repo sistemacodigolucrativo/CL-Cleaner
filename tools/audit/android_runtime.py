@@ -54,7 +54,7 @@ def match(node, text, exact=True):
     return any((v == text if exact else text in v)
                for v in (node.get("text", ""), node.get("content-desc", "")))
 
-def find(text, scroll=0, exact=True, top=False, drawer=False):
+def find(text, scroll=0, exact=True, top=False, drawer=False, reverse=False):
     for i in range(scroll + 1):
         nodes = ui()
         for n in nodes:
@@ -74,8 +74,9 @@ def find(text, scroll=0, exact=True, top=False, drawer=False):
             b = max(scrollables, key=lambda v: (v[2]-v[0])*(v[3]-v[1]))
             x = (b[0]+b[2])//2
             h = b[3]-b[1]
-            shell("input", "swipe", str(x), str(b[1]+int(h*.82)),
-                  str(x), str(b[1]+int(h*.23)), "500")
+            start, end = (.23, .82) if reverse else (.82, .23)
+            shell("input", "swipe", str(x), str(b[1]+int(h*start)),
+                  str(x), str(b[1]+int(h*end)), "500")
             time.sleep(.5)
     raise AssertionError("Elemento não localizado: " + text)
 
@@ -196,18 +197,27 @@ def backup():
         if time.monotonic() > deadline:
             raise AssertionError("Sampling preference not restored")
         time.sleep(2)
+    (OUT / "backup-restoration.txt").write_text(
+        "PASS: 3.0s selected after uninstall, reinstall and relaunch in isolated emulator.\n",
+        encoding="utf-8")
     # Explicitly reset via app, never use data from a physical device.
     tap("Limpar Preferências Locais", scroll=10)
     tap("Limpar")
     navigate("Visão Geral")
     navigate("Definições")
+    # Navigation preserves LazyColumn scroll state; the sampling chips can
+    # remain above the viewport after returning from the reset card.
+    find("1.5s", scroll=10, reverse=True)
     deadline = time.monotonic() + 15
     while True:
-        n, _ = wait_find("1.5s")
+        n, _ = find("1.5s")
         if selected(n):
             break
         assert time.monotonic() < deadline, "Reset not confirmed"
         time.sleep(1)
+    (OUT / "backup-reset.txt").write_text(
+        "PASS: default 1.5s selected after explicit reset and navigation.\n",
+        encoding="utf-8")
 
 record("install_launch_16kb", setup)
 if results[0]["status"] == "PASS":
