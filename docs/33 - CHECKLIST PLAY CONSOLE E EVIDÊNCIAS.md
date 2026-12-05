@@ -13,20 +13,20 @@ Informações declaradas pelo responsável nesta sessão. O responsável confirm
 | ID | Preparação | Evidência necessária |
 | --- | --- | --- |
 | P01 | Minuta 32 ainda não aprovada | URL pública final |
-| P02 | Utilitário, sem UGC/jogos de azar/conteúdo restrito identificado | Responder IARC real; não inventar classificação |
-| P03 | Público-alvo não definido | Titular define faixas; reavaliar famílias |
-| P04 | Sem SDK de anúncios identificado no fonte | Confirmar AAB final/SDKs |
-| P05 | Sem funções financeiras identificadas | Confirmar versão final |
-| P06 | Sem saúde humana; saúde da bateria é métrica técnica | Confirmar versão final |
-| P07 | Sem login/conta; rede opcional para update | Teste release e instruções revisor |
-| P08 | Nome oficial CL-Cleaner; identidade KERNEL X ainda no código; descrição fiel: monitor Android, diagnóstico, benchmark; não alegar limpeza de terceiros, root, antivírus ou atestação | Ficha, imagens, direitos e identidade |
-| P09 | Responsável técnico identificado; titular legal/conta não verificados | Estado de conta, sem documento pessoal no Git |
-| P10 | Contato oficial sistemacodigolucrativo@gmail.com informado; verificação Console pendente | Confirmar contato suporte/privacidade |
-| P11 | com.kernelx.app, versionCode 1 | Registro e histórico |
-| P12 | Teste fechado se aplicável (12 testadores/14 dias contínuos) | Tipo/data da conta, teste ou dispensa |
-| P13 | Verificação de dispositivo conforme conta | Estado Console |
-| P14 | Acesso produção desconhecido | Evidência de elegibilidade |
-| P15 | Comerciante não verificado | Condição e requisitos regionais |
+| P02 | Conteúdo sem violência, apostas, adulto ou UGC declarado; IARC real não preenchido | Responder IARC real; não inventar classificação |
+| P03 | Público-alvo 13–15, 16–17 e 18+ confirmado; requisitos para menores por país; Console pendente | Titular define faixas; reavaliar famílias |
+| P04 | Gratuito e sem anúncios nesta versão; publicidade futura fora do ciclo; confirmar AAB e formulário | Confirmar AAB final/SDKs |
+| P05 | Titular declara ausência de funcionalidades financeiras; formulário pendente | Confirmar versão final |
+| P06 | Titular declara ausência de serviços de saúde humana; formulário pendente | Confirmar versão final |
+| P07 | Titular declara ausência de cadastro/login/senha; teste e formulário pendentes | Teste release e instruções revisor |
+| P08 | Ficha preliminar preparada; visual CL-Cleaner, contatos e screenshots pendentes | Ficha, imagens, direitos e identidade |
+| P09 | Conta pessoal e identidade verificadas segundo titular; evidência Console pendente | Estado de conta, sem documento pessoal no Git |
+| P10 | E-mail/telefone verificados segundo titular; evidência Console pendente | Confirmar contato suporte/privacidade |
+| P11 | CL-Cleaner nunca cadastrado segundo titular; novo ID candidato com.sistemacodigolucrativo.clcleaner no código; registro/disponibilidade não verificados | Registro e histórico |
+| P12 | Conta pessoal com publicação anterior e acesso produção declarado; data desconhecida; verificar exigência no Console | Tipo/data da conta, teste ou dispensa |
+| P13 | Verificação de dispositivo concluída segundo titular; evidência Console pendente | Estado Console |
+| P14 | Acesso produção confirmado por declaração; evidência Console/app pendente | Evidência de elegibilidade |
+| P15 | Distribuição mundial onde permitida; titular nunca recebeu solicitação; avaliar declaração regional antes de liberar | Condição e requisitos regionais |
 | B13 | Data Safety preliminar: processamento local, compartilhamento voluntário, GET HTTPS opcional, DataStore/backup, SDKs pendentes | Tráfego, logs, retenção, segurança, exclusão, dependências |
 | B05/B06 | CI assinatura descartável, nunca usar na Play | Certificado/chave upload por canal seguro, Play App Signing |
 | A03 | Sem servidor próprio, confirmado pelo proprietário; URL opcional indicada pelo usuário | Retenção em servidor próprio não aplicável; terceiros não controlados; homologação pendente |
@@ -84,3 +84,8 @@ Próximos fatos necessários: direitos de recursos importados, procedimento/rete
 
 ## Propriedade intelectual — declaração do responsável (05/12/2026)
 Marcelo R. Souza, proprietário declarado e responsável técnico do CL-Cleaner, afirmou: “Eu tenho direito a utilização de absolutamente tudo que está no código fonte. Nome, ícones, Fontes...”. A afirmação responde à pergunta sobre autorização de uso comercial de todos os recursos presentes no projeto. Registrar como declaração do proprietário, sem inferir autoria exclusiva, cessão de direitos, registro de marca ou comprovação documental independente. O planejamento do produto distingue-se da autoria e titularidade jurídica dos recursos. Preservar avisos de licença OFL, créditos históricos e condições de uso aplicáveis. Conservar comprovantes de licença/autorização quando disponíveis ou exigidos. CL-A09 passa de BLOQUEADO para AGUARDANDO HOMOLOGAÇÃO; não homologar automaticamente. Nenhuma alteração funcional, remoção de créditos, merge ou publicação autorizada nesta unidade. Estado corrente: 16 AGUARDANDO HOMOLOGAÇÃO; 23 BLOQUEADO; 7 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO; 47 IDs preservados. Próximos passos: revisão da política, definição de práticas de suporte, URL pública autorizada, assinatura/Console e validação de execução Android.
+
+
+## Decisões do questionário simplificado — 05/12/2026
+29 de 33 perguntas respondidas; Q2 (retenção e-mails), Q3 (canal exclusão), Q12 (independência Google) e Q24 (teste fechado) sem resposta. Nenhuma ausência de marcação é consentimento. Ver [35 — Registro de decisões e ficha preliminar](35%20-%20REGISTRO%20DE%20DECIS%C3%95ES%20E%20FICHA%20PRELIMINAR.md). Q1: GitHub Pages selecionado como solução gratuita, sem ativação ou deploy; aprovação do texto e autorização de hospedagem separadas. Q6–9: manter consulta HTTPS manual, backup Android e cópia/compartilhamento; nenhum serviço de análise/falhas contratado. Q10–11: adequar identidade visual e substituir canais antigos pelos oficiais; links/WhatsApp ainda não fornecidos, não inventar. Q13–17: gratuito, anúncios somente no futuro (fora ciclo 01), público 13–15, 16–17 e 18+, distribuição mundial onde permitida; sem adulto, violência, apostas, finanças, saúde humana, chat/UGC, login ou localização declarados. Q18–26: conta pessoal existente, data desconhecida, outros apps publicados, CL-Cleaner nunca cadastrado, identidade/e-mail/telefone/dispositivo e acesso produção declarados verificados; pode tentar providenciar testadores; nunca recebeu solicitação de comerciante. Não inferir dispensa de teste/declaração nem evidência independente. Q27–30: nenhuma chave específica, preferência por chave existente; deseja adequar identificador se possível; possui celular para testes. Q31–33: autorizadas correções, privacidade, conformidade, testes, documentação e preparação de ficha; geração de AAB final NÃO selecionada, não realizar sem autorização; nenhum merge, submissão ou publicação; relatório final e aprovação de integração exigidos.
+Implementação na branch: [c1bd8a6](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/c1bd8a673f03ac1fef8a2e1655e8628134737ad1) define applicationId candidato com.sistemacodigolucrativo.clcleaner, conserva namespace com.example, versionCode 1 e versionName atual, atualiza script runtime, teste e nome Gradle; KEY_ALIAS configurável por variável de ambiente (fallback upload). Nenhum segredo, chave real, registro de pacote ou AAB final. Instalações antigas são outro pacote e não são atualizadas/migradas automaticamente. Disponibilidade e registro Google não verificados. O CI automático do candidato descartável não equivale a geração do AAB oficial. Estados históricos mantidos; 47 tarefas: 16 AGUARDANDO HOMOLOGAÇÃO; 23 BLOQUEADO; 7 EM TESTES; 1 EM ANÁLISE; 0 homologadas. Não iniciar Ciclo 02.

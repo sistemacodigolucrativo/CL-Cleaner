@@ -1,0 +1,72 @@
+# 35 — Registro de decisões e ficha preliminar
+
+05/12/2026. Respostas do proprietário, não verificações independentes. **Não aprovado para envio ou publicação.**
+
+## Decisões do questionário simplificado — 05/12/2026
+29 de 33 perguntas respondidas; Q2 (retenção e-mails), Q3 (canal exclusão), Q12 (independência Google) e Q24 (teste fechado) sem resposta. Nenhuma ausência de marcação é consentimento. Ver este documento. Q1: GitHub Pages selecionado como solução gratuita, sem ativação ou deploy; aprovação do texto e autorização de hospedagem separadas. Q6–9: manter consulta HTTPS manual, backup Android e cópia/compartilhamento; nenhum serviço de análise/falhas contratado. Q10–11: adequar identidade visual e substituir canais antigos pelos oficiais; links/WhatsApp ainda não fornecidos, não inventar. Q13–17: gratuito, anúncios somente no futuro (fora ciclo 01), público 13–15, 16–17 e 18+, distribuição mundial onde permitida; sem adulto, violência, apostas, finanças, saúde humana, chat/UGC, login ou localização declarados. Q18–26: conta pessoal existente, data desconhecida, outros apps publicados, CL-Cleaner nunca cadastrado, identidade/e-mail/telefone/dispositivo e acesso produção declarados verificados; pode tentar providenciar testadores; nunca recebeu solicitação de comerciante. Não inferir dispensa de teste/declaração nem evidência independente. Q27–30: nenhuma chave específica, preferência por chave existente; deseja adequar identificador se possível; possui celular para testes. Q31–33: autorizadas correções, privacidade, conformidade, testes, documentação e preparação de ficha; geração de AAB final NÃO selecionada, não realizar sem autorização; nenhum merge, submissão ou publicação; relatório final e aprovação de integração exigidos.
+Implementação na branch: [c1bd8a6](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/c1bd8a673f03ac1fef8a2e1655e8628134737ad1) define applicationId candidato com.sistemacodigolucrativo.clcleaner, conserva namespace com.example, versionCode 1 e versionName atual, atualiza script runtime, teste e nome Gradle; KEY_ALIAS configurável por variável de ambiente (fallback upload). Nenhum segredo, chave real, registro de pacote ou AAB final. Instalações antigas são outro pacote e não são atualizadas/migradas automaticamente. Disponibilidade e registro Google não verificados. O CI automático do candidato descartável não equivale a geração do AAB oficial. Estados históricos mantidos; 47 tarefas: 16 AGUARDANDO HOMOLOGAÇÃO; 23 BLOQUEADO; 7 EM TESTES; 1 EM ANÁLISE; 0 homologadas. Não iniciar Ciclo 02.
+
+## Respostas individualizadas
+
+| Q | Decisão / resposta |
+| --- | --- |
+| 1 | Escolha gratuita delegada; GitHub Pages proposto |
+| 2 | Não compreendida; explicar retenção e-mails; sem decisão |
+| 3 | Não compreendida; explicar solicitação de exclusão; sem decisão |
+| 4 | Preparar política definitiva e apresentar para aprovação |
+| 5 | Hospedagem exige autorização separada |
+| 6 | Manter consulta HTTPS |
+| 7 | Manter backup Android |
+| 8 | Manter cópia e compartilhamento |
+| 9 | Nenhum serviço de análise/falhas contratado |
+| 10 | Adequar visual ao CL-Cleaner |
+| 11 | Substituir contatos e redes antigos; endereços ainda não informados |
+| 12 | Não compreendida; explicar independência; sem declaração de parceria |
+| 13 | Gratuito |
+| 14 | Anúncios futuramente, fora do ciclo 01 |
+| 15 | 13–15, 16–17, 18+ |
+| 16 | Todos os países onde permitido |
+| 17 | Sem adulto, violência, apostas, finanças, saúde humana, chat/UGC, login, localização geográfica |
+| 18 | Conta existente |
+| 19 | Pessoal |
+| 20 | Data desconhecida |
+| 21 | Outros apps publicados |
+| 22 | CL-Cleaner nunca cadastrado |
+| 23 | Identidade, e-mail, telefone, dispositivo e acesso produção confirmados por declaração |
+| 24 | Não compreendida; verificar exigência real no Console |
+| 25 | Pode tentar providenciar testadores |
+| 26 | Nunca recebeu solicitação de comerciante |
+| 27 | Não gerou chave específica |
+| 28 | Prefere usar chave existente |
+| 29 | Adequar identificador se possível |
+| 30 | Tem celular Android |
+| 31 | Segurança, funcionamento, conformidade, privacidade, testes, documentação, ficha; AAB final NÃO selecionado |
+| 32 | Preparar publicação, aguardar autorização |
+| 33 | Relatório final e solicitar aprovação para merge |
+
+## Ficha preliminar Google Play (PT-BR)
+
+**Título:** CL-Cleaner
+
+**Descrição curta:** Monitore memória, CPU, bateria e armazenamento do seu Android.
+
+**Descrição completa:** O CL-Cleaner reúne informações técnicas do seu dispositivo Android em uma interface organizada. Consulte memória RAM, processador, GPU, armazenamento, bateria, temperatura e informações do sistema. Execute diagnósticos baseados nas métricas disponíveis e testes locais de desempenho. Copie ou compartilhe relatórios técnicos quando desejar. Personalize o tema e o intervalo de monitoramento. As métricas são processadas no dispositivo, sem cadastro obrigatório ou servidor próprio. A disponibilidade das leituras depende do modelo e da versão do Android. Os diagnósticos não são atestação de segurança nem antivírus. O aplicativo não promete liberar memória de outros apps ou limpar arquivos de terceiros.
+
+**Categoria proposta:** Ferramentas (validar no Console).
+
+**Preço:** gratuito. **Anúncios na versão inicial:** não, sujeito à validação do AAB. **Público:** 13–15, 16–17, 18+. **Distribuição:** mundial onde permitido, observadas exigências locais. **Suporte:** sistemacodigolucrativo@gmail.com. **Política:** não publicada. **Classificação indicativa:** preencher questionário oficial; não presumir resultado. **Acesso do revisor:** funções principais sem conta; rede opcional para consulta de atualização. **Materiais gráficos:** pendentes da nova identidade visual e screenshots reais.
+
+## Hospedagem e assinatura
+
+GitHub Pages é opção gratuita em repositório público; preparar somente após Q2/Q3 e revisão. Usar página estática isolada (não expor toda documentação como site); não ativar antes de autorização. Disponibilidade URL e regras de publicação a validar. O repositório e seus rascunhos já são públicos, mas não são a política oficial.
+
+A chave existente deve ser avaliada pelo titular localmente, com alias e certificado público; não enviar arquivo privado ou senha no chat ou Git. Preferência registrada, não autorização de geração. Para a primeira publicação confirmar registro único do pacote, Play App Signing e upload key no Console.
+
+## Fontes verificadas 05/12/2026
+- https://support.google.com/googleplay/android-developer/answer/14151465 — testes de contas pessoais novas; 12 testadores/14 dias para acesso produção quando aplicável.
+- https://support.google.com/googleplay/android-developer/answer/9842756 — Play App Signing.
+- https://support.google.com/googleplay/android-developer/answer/9867159 — público-alvo, menores e requisitos aplicáveis.
+- https://support.google.com/googleplay/android-developer/answer/10144311 — política de privacidade.
+- https://support.google.com/googleplay/android-developer/answer/9859455 — conteúdo do app e URL pública.
+- https://developer.android.com/build/configure-app-module — applicationId e namespace.
+- https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site — disponibilidade de hospedagem.

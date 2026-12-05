@@ -19,18 +19,18 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 
 | ID | Descrição | Estado | Próxima ação |
 | --- | --- | --- | --- |
-| CL-B01 | Elaborar política de privacidade | AGUARDANDO HOMOLOGAÇÃO | Minuta revisada com titular, contato e ausência de backend; aguarda revisão/aprovação e validação final |
-| CL-B02 | Hospedar política de privacidade em URL pública | BLOQUEADO | Aguardando política final e hospedagem pública |
-| CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Link por PRIVACY_POLICY_URL implementado; URL oficial/aprovação e CI pendentes |
-| CL-B04 | Gerar Android App Bundle de release | BLOQUEADO | Candidato AAB gerado; AAB oficial bloqueado por titularidade/chave/versão |
-| CL-B05 | Validar assinatura digital do release | BLOQUEADO | Chave CI não é chave de upload; certificado oficial pendente |
+| CL-B01 | Elaborar política de privacidade | AGUARDANDO HOMOLOGAÇÃO | Minuta atualizada; retenção de e-mails e canal de exclusão ainda não decididos; aprovação separada |
+| CL-B02 | Hospedar política de privacidade em URL pública | BLOQUEADO | GitHub Pages escolhido como opção gratuita; hospedagem não autorizada ainda |
+| CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Link configurável implementado; URL oficial e publicação da política aguardam autorização |
+| CL-B04 | Gerar Android App Bundle de release | BLOQUEADO | AAB de auditoria anterior gerado; AAB oficial não autorizado no questionário; chave/URL/registro final pendentes |
+| CL-B05 | Validar assinatura digital do release | BLOQUEADO | Preferência por chave existente; alias configurável; certificado e configuração segura pendentes |
 | CL-B06 | Configurar e verificar Play App Signing | BLOQUEADO | Requer configuração Play App Signing no Console |
 | CL-B07 | Auditar manifesto mesclado de release | AGUARDANDO HOMOLOGAÇÃO | Manifestos do candidato auditados; revalidar artefato final |
 | CL-B08 | Verificar permissões adicionadas indiretamente pelas dependências | AGUARDANDO HOMOLOGAÇÃO | Permissão transitiva signature identificada e justificada; revalidar final |
 | CL-B09 | Comprovar compatibilidade com arquiteturas de 64 bits quando aplicável | AGUARDANDO HOMOLOGAÇÃO | arm64-v8a/x86_64 presentes, 32 bits correspondentes; revalidar final |
 | CL-B10 | Comprovar compatibilidade com páginas de memória de 16 KB | EM TESTES | Alinhamento estático PASS; runtime 16 KB acionado no CI |
 | CL-B11 | Auditar dependências efetivamente incluídas no AAB | AGUARDANDO HOMOLOGAÇÃO | Relatório releaseRuntimeClasspath e entradas AAB analisados; revalidar final |
-| CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Inventário atualizado: processamento local, sem backend próprio, exportação voluntária, URL opcional e backup Android; validações finais pendentes |
+| CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Processamento local, backup/relatórios mantidos e ausência de serviço de análise confirmados; validar versão final |
 | CL-B13 | Preencher e validar formulário Data Safety | BLOQUEADO | Preparação Data Safety atualizada; não afirmar ausência total de coleta sem verificar fluxos externos e SDKs finais |
 | CL-A01 | Avaliar substituição de HTTP por HTTPS no serviço de atualização | AGUARDANDO HOMOLOGAÇÃO | HTTPS real JVM isolado PASS; rede Android e serviço real pendentes |
 | CL-A02 | Verificar informações transmitidas ao servidor de atualização | EM TESTES | TLS local JVM 5 grupos PASS; sem servidor próprio declarado; tráfego Android ainda em teste |
@@ -47,25 +47,25 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Sem backend próprio declarado; runtime e artefato final ainda pendentes |
 | CL-M01 | Verificar comportamento do backup automático Android | EM TESTES | Teste local de backup/restauração acionado; cloud/D2D não comprovados |
 | CL-M02 | Documentar armazenamento local DataStore | AGUARDANDO HOMOLOGAÇÃO | Persistência/reset DataStore Robolectric aprovado; homologação |
-| CL-M03 | Padronizar informações de identificação do desenvolvedor | EM TESTES | Nome e contato oficiais implementados; créditos históricos preservados; testes da revisão e direitos específicos pendentes |
-| CL-M04 | Validar histórico de versionamento do aplicativo | BLOQUEADO | VersionCode 1; histórico Play desconhecido |
+| CL-M03 | Padronizar informações de identificação do desenvolvedor | EM TESTES | Novo applicationId candidato e nome Gradle implementados; visual e contatos oficiais ainda pendentes; testes |
+| CL-M04 | Validar histórico de versionamento do aplicativo | BLOQUEADO | Titular declara que CL-Cleaner nunca foi cadastrado; versionCode 1 mantido; confirmar no Console |
 | CL-M05 | Verificar referências a Firebase e Gemini não utilizados | AGUARDANDO HOMOLOGAÇÃO | Sem Firebase/GMS/Billing na árvore release examinada; repetir final |
 | CL-M06 | Adequar processo de compilação para AAB release caso mantida automação GitHub Actions | AGUARDANDO HOMOLOGAÇÃO | CI de candidato com testes/lint/AAB/relatórios executado; assinatura oficial separada |
 | CL-P01 | Cadastrar URL da política de privacidade | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P02 | Preencher questionário de classificação indicativa IARC | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P03 | Declarar público-alvo e faixas etárias | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P04 | Preencher declaração de anúncios | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P05 | Preencher declaração de funcionalidades financeiras | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P06 | Preencher declaração de funcionalidades de saúde | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P07 | Preencher informações de acesso para revisão | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P08 | Validar metadados da ficha do aplicativo | BLOQUEADO | Nome CL-Cleaner aplicado; ficha final e direitos específicos pendentes |
-| CL-P09 | Verificar identidade do desenvolvedor | BLOQUEADO | Propriedade declarada; verificação da conta Play Console pendente |
-| CL-P10 | Verificar dados de contato do desenvolvedor | BLOQUEADO | Contato oficial implementado; verificar no Play Console |
-| CL-P11 | Verificar registro do identificador do aplicativo | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P12 | Verificar obrigatoriedade do teste fechado | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P13 | Verificar obrigatoriedade da validação do dispositivo | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P14 | Verificar autorização de acesso à produção | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P15 | Verificar aplicabilidade da declaração de comerciante | BLOQUEADO | Preparação no 33; executar na conta do titular |
+| CL-P02 | Preencher questionário de classificação indicativa IARC | BLOQUEADO | Conteúdo sem violência, apostas, adulto ou UGC declarado; IARC real não preenchido |
+| CL-P03 | Declarar público-alvo e faixas etárias | BLOQUEADO | Público-alvo 13–15, 16–17 e 18+ confirmado; requisitos para menores por país; Console pendente |
+| CL-P04 | Preencher declaração de anúncios | BLOQUEADO | Gratuito e sem anúncios nesta versão; publicidade futura fora do ciclo; confirmar AAB e formulário |
+| CL-P05 | Preencher declaração de funcionalidades financeiras | BLOQUEADO | Titular declara ausência de funcionalidades financeiras; formulário pendente |
+| CL-P06 | Preencher declaração de funcionalidades de saúde | BLOQUEADO | Titular declara ausência de serviços de saúde humana; formulário pendente |
+| CL-P07 | Preencher informações de acesso para revisão | BLOQUEADO | Titular declara ausência de cadastro/login/senha; teste e formulário pendentes |
+| CL-P08 | Validar metadados da ficha do aplicativo | BLOQUEADO | Ficha preliminar preparada; visual CL-Cleaner, contatos e screenshots pendentes |
+| CL-P09 | Verificar identidade do desenvolvedor | BLOQUEADO | Conta pessoal e identidade verificadas segundo titular; evidência Console pendente |
+| CL-P10 | Verificar dados de contato do desenvolvedor | BLOQUEADO | E-mail/telefone verificados segundo titular; evidência Console pendente |
+| CL-P11 | Verificar registro do identificador do aplicativo | BLOQUEADO | CL-Cleaner nunca cadastrado segundo titular; novo ID candidato com.sistemacodigolucrativo.clcleaner no código; registro/disponibilidade não verificados |
+| CL-P12 | Verificar obrigatoriedade do teste fechado | BLOQUEADO | Conta pessoal com publicação anterior e acesso produção declarado; data desconhecida; verificar exigência no Console |
+| CL-P13 | Verificar obrigatoriedade da validação do dispositivo | BLOQUEADO | Verificação de dispositivo concluída segundo titular; evidência Console pendente |
+| CL-P14 | Verificar autorização de acesso à produção | BLOQUEADO | Acesso produção confirmado por declaração; evidência Console/app pendente |
+| CL-P15 | Verificar aplicabilidade da declaração de comerciante | BLOQUEADO | Distribuição mundial onde permitida; titular nunca recebeu solicitação; avaliar declaração regional antes de liberar |
 
 [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md)
 
@@ -127,3 +127,8 @@ Estado corrente: 15 AGUARDANDO HOMOLOGAÇÃO; 24 BLOQUEADO; 7 EM TESTES; 1 EM AN
 
 ## Propriedade intelectual — declaração do responsável (05/12/2026)
 Marcelo R. Souza, proprietário declarado e responsável técnico do CL-Cleaner, afirmou: “Eu tenho direito a utilização de absolutamente tudo que está no código fonte. Nome, ícones, Fontes...”. A afirmação responde à pergunta sobre autorização de uso comercial de todos os recursos presentes no projeto. Registrar como declaração do proprietário, sem inferir autoria exclusiva, cessão de direitos, registro de marca ou comprovação documental independente. O planejamento do produto distingue-se da autoria e titularidade jurídica dos recursos. Preservar avisos de licença OFL, créditos históricos e condições de uso aplicáveis. Conservar comprovantes de licença/autorização quando disponíveis ou exigidos. CL-A09 passa de BLOQUEADO para AGUARDANDO HOMOLOGAÇÃO; não homologar automaticamente. Nenhuma alteração funcional, remoção de créditos, merge ou publicação autorizada nesta unidade. Estado corrente: 16 AGUARDANDO HOMOLOGAÇÃO; 23 BLOQUEADO; 7 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO; 47 IDs preservados. Próximos passos: revisão da política, definição de práticas de suporte, URL pública autorizada, assinatura/Console e validação de execução Android.
+
+
+## Decisões do questionário simplificado — 05/12/2026
+29 de 33 perguntas respondidas; Q2 (retenção e-mails), Q3 (canal exclusão), Q12 (independência Google) e Q24 (teste fechado) sem resposta. Nenhuma ausência de marcação é consentimento. Ver [35 — Registro de decisões e ficha preliminar](35%20-%20REGISTRO%20DE%20DECIS%C3%95ES%20E%20FICHA%20PRELIMINAR.md). Q1: GitHub Pages selecionado como solução gratuita, sem ativação ou deploy; aprovação do texto e autorização de hospedagem separadas. Q6–9: manter consulta HTTPS manual, backup Android e cópia/compartilhamento; nenhum serviço de análise/falhas contratado. Q10–11: adequar identidade visual e substituir canais antigos pelos oficiais; links/WhatsApp ainda não fornecidos, não inventar. Q13–17: gratuito, anúncios somente no futuro (fora ciclo 01), público 13–15, 16–17 e 18+, distribuição mundial onde permitida; sem adulto, violência, apostas, finanças, saúde humana, chat/UGC, login ou localização declarados. Q18–26: conta pessoal existente, data desconhecida, outros apps publicados, CL-Cleaner nunca cadastrado, identidade/e-mail/telefone/dispositivo e acesso produção declarados verificados; pode tentar providenciar testadores; nunca recebeu solicitação de comerciante. Não inferir dispensa de teste/declaração nem evidência independente. Q27–30: nenhuma chave específica, preferência por chave existente; deseja adequar identificador se possível; possui celular para testes. Q31–33: autorizadas correções, privacidade, conformidade, testes, documentação e preparação de ficha; geração de AAB final NÃO selecionada, não realizar sem autorização; nenhum merge, submissão ou publicação; relatório final e aprovação de integração exigidos.
+Implementação na branch: [c1bd8a6](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/c1bd8a673f03ac1fef8a2e1655e8628134737ad1) define applicationId candidato com.sistemacodigolucrativo.clcleaner, conserva namespace com.example, versionCode 1 e versionName atual, atualiza script runtime, teste e nome Gradle; KEY_ALIAS configurável por variável de ambiente (fallback upload). Nenhum segredo, chave real, registro de pacote ou AAB final. Instalações antigas são outro pacote e não são atualizadas/migradas automaticamente. Disponibilidade e registro Google não verificados. O CI automático do candidato descartável não equivale a geração do AAB oficial. Estados históricos mantidos; 47 tarefas: 16 AGUARDANDO HOMOLOGAÇÃO; 23 BLOQUEADO; 7 EM TESTES; 1 EM ANÁLISE; 0 homologadas. Não iniciar Ciclo 02.
