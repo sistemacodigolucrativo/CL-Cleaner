@@ -17,6 +17,7 @@ SERIAL = os.environ.get("ANDROID_SERIAL")
 assert SERIAL == "emulator-5554", "Only the isolated CI emulator is allowed"
 results = []
 counter = 0
+parents = {}
 
 def adb(*args, timeout=60):
     p = subprocess.run(["adb", "-s", SERIAL, *args], text=True,
@@ -29,12 +30,13 @@ def shell(*args, timeout=60):
     return adb("shell", *args, timeout=timeout)
 
 def ui():
-    global counter
+    global counter, parents
     for attempt in range(3):
         try:
             shell("uiautomator", "dump", "/sdcard/kernelx-audit.xml", timeout=35)
             text = adb("exec-out", "cat", "/sdcard/kernelx-audit.xml")
             root = ET.fromstring(text)
+            parents = {child: parent for parent in root.iter() for child in parent}
             counter += 1
             (OUT / f"ui-{counter:03}.xml").write_text(text, encoding="utf-8")
             return list(root.iter("node"))
@@ -54,7 +56,8 @@ def match(node, text, exact=True):
 
 def find(text, scroll=0, exact=True, top=False, drawer=False):
     for i in range(scroll + 1):
-        for n in ui():
+        nodes = ui()
+        for n in nodes:
             b = bounds(n)
             if not b or not match(n, text, exact):
                 continue
@@ -64,10 +67,27 @@ def find(text, scroll=0, exact=True, top=False, drawer=False):
                 continue
             return n, b
         if i < scroll:
-            x = 320 if drawer else 540
-            shell("input", "swipe", str(x), "1850", str(x), "650", "350")
-            time.sleep(.4)
+            scrollables = [bounds(n) for n in nodes if n.get("scrollable") == "true" and bounds(n)]
+            if drawer:
+                scrollables = [b for b in scrollables if b[0] < 650]
+            assert scrollables, "Área de rolagem não localizada"
+            b = max(scrollables, key=lambda v: (v[2]-v[0])*(v[3]-v[1]))
+            x = (b[0]+b[2])//2
+            h = b[3]-b[1]
+            shell("input", "swipe", str(x), str(b[1]+int(h*.82)),
+                  str(x), str(b[1]+int(h*.23)), "500")
+            time.sleep(.5)
     raise AssertionError("Elemento não localizado: " + text)
+
+def selected(node):
+    # Compose renders the label as a child of the checkable FilterChip.
+    while node is not None:
+        if node.get("checked") == "true" or node.get("selected") == "true":
+            return True
+        if node.get("checkable") == "true":
+            return False
+        node = parents.get(node)
+    return False
 
 def tap(text, **kw):
     _, b = find(text, **kw)
@@ -146,8 +166,13 @@ def backup():
     navigate("Visão Geral")
     navigate("Definições")
     tap("3.0s")
-    n, _ = find("3.0s")
-    assert n.get("selected") == "true" or n.get("checked") == "true", "Sampling selection not confirmed"
+    deadline = time.monotonic() + 15
+    while True:
+        n, _ = find("3.0s")
+        if selected(n):
+            break
+        assert time.monotonic() < deadline, "Sampling selection not confirmed"
+        time.sleep(1)
     shell("input", "keyevent", "3")
     time.sleep(2)
     shell("bmgr", "enable", "true")
@@ -166,7 +191,7 @@ def backup():
     deadline = time.monotonic() + 45
     while True:
         n, _ = find("3.0s")
-        if n.get("selected") == "true" or n.get("checked") == "true":
+        if selected(n):
             break
         if time.monotonic() > deadline:
             raise AssertionError("Sampling preference not restored")
@@ -176,8 +201,13 @@ def backup():
     tap("Limpar")
     navigate("Visão Geral")
     navigate("Definições")
-    n, _ = wait_find("1.5s")
-    assert n.get("selected") == "true" or n.get("checked") == "true", "Reset not confirmed"
+    deadline = time.monotonic() + 15
+    while True:
+        n, _ = wait_find("1.5s")
+        if selected(n):
+            break
+        assert time.monotonic() < deadline, "Reset not confirmed"
+        time.sleep(1)
 
 record("install_launch_16kb", setup)
 if results[0]["status"] == "PASS":
