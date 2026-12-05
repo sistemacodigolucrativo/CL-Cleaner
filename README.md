@@ -6,7 +6,7 @@
 - Responsável técnico: **Marcelo R. Souza**.
 - E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
 
-Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+Informações declaradas pelo responsável nesta sessão. O responsável confirmou posteriormente a propriedade do projeto (ver atualização mais recente); a declaração não comprova documentalmente a titularidade da conta Google Play nem cessão de direitos autorais de terceiros. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
 
 Repositório de continuidade do Android importado como KERNEL X, monitor e diagnóstico, pacote `com.kernelx.app`, versão `1.0.0 FINAL`. Não homologado para publicação. A identidade futura depende de decisão formal.
 
@@ -23,3 +23,10 @@ Referência inicial: `main`, [commit `832e183c85e0d44ea134ed48e994c2e14d4fe1cc`]
 
 ## Ciclo 01
 HTTPS, aviso de privacidade, precisão de diagnóstico, licenças e CI de auditoria adicionados na branch de trabalho. [Evidências](docs/34%20-%20EVID%C3%8ANCIAS%20DE%20VALIDA%C3%87%C3%83O%20DO%20CICLO%2001.md). Sem merge/publicação.
+
+
+## Identificação e titularidade — atualização de 05/12/2026
+- Nome oficial: **CL-Cleaner**.
+- Proprietário declarado e responsável técnico: **Marcelo R. Souza**.
+- Contato oficial de suporte e privacidade: **sistemacodigolucrativo@gmail.com**.
+O responsável confirmou expressamente ser proprietário do projeto. A declaração foi registrada como informação fornecida pelo próprio titular, não como verificação documental de titularidade, cessão de direitos de terceiros ou verificação da conta Play Console. Identidade e contato do produto atualizados no código pelo [commit da2c577](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/da2c57796ebcfc2696037b808fc8f41ac7780cb5): nome exibido, metadados, relatórios, perfil do proprietário e e-mail de suporte. Créditos de Sílvio Pedro, recursos visuais, links e WhatsApp históricos preservados; canais antigos identificados como referentes ao projeto original, não suporte oficial atual. Pacote com.kernelx.app, versionCode, assinatura, regras de negócio, permissões, navegação e dependências não modificados. Testes adaptados às novas strings e endereço; execução do CI pendente de comprovação. Identidade legal declarada resolvida para a minuta, permanecem a revisão/aprovação, práticas de servidor/retenção, direitos específicos de terceiros e verificação da conta. Não publicar minuta, realizar merge ou liberar versão sem autorização.

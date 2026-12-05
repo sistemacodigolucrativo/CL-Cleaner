@@ -19,7 +19,7 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 
 | ID | Descrição | Estado | Próxima ação |
 | --- | --- | --- | --- |
-| CL-B01 | Elaborar política de privacidade | BLOQUEADO | Nome CL-Cleaner, responsável técnico e contato confirmados; titular legal/controlador, retenção e aprovação pendentes |
+| CL-B01 | Elaborar política de privacidade | BLOQUEADO | Proprietário declarado Marcelo R. Souza e contato confirmados; servidor/retenção, backup e aprovação da política pendentes |
 | CL-B02 | Hospedar política de privacidade em URL pública | BLOQUEADO | Aguardando política final e hospedagem pública |
 | CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Link por PRIVACY_POLICY_URL implementado; URL oficial/aprovação e CI pendentes |
 | CL-B04 | Gerar Android App Bundle de release | BLOQUEADO | Candidato AAB gerado; AAB oficial bloqueado por titularidade/chave/versão |
@@ -47,7 +47,7 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Runtime candidato acionado; depende de artefato final, servidor e homologação |
 | CL-M01 | Verificar comportamento do backup automático Android | EM TESTES | Teste local de backup/restauração acionado; cloud/D2D não comprovados |
 | CL-M02 | Documentar armazenamento local DataStore | AGUARDANDO HOMOLOGAÇÃO | Persistência/reset DataStore Robolectric aprovado; homologação |
-| CL-M03 | Padronizar informações de identificação do desenvolvedor | BLOQUEADO | Identidade oficial/contato técnico confirmados; alinhar apresentação após confirmar titularidade e direitos; preservar créditos históricos |
+| CL-M03 | Padronizar informações de identificação do desenvolvedor | EM TESTES | Nome e contato oficiais implementados; créditos históricos preservados; testes da revisão e direitos específicos pendentes |
 | CL-M04 | Validar histórico de versionamento do aplicativo | BLOQUEADO | VersionCode 1; histórico Play desconhecido |
 | CL-M05 | Verificar referências a Firebase e Gemini não utilizados | AGUARDANDO HOMOLOGAÇÃO | Sem Firebase/GMS/Billing na árvore release examinada; repetir final |
 | CL-M06 | Adequar processo de compilação para AAB release caso mantida automação GitHub Actions | AGUARDANDO HOMOLOGAÇÃO | CI de candidato com testes/lint/AAB/relatórios executado; assinatura oficial separada |
@@ -58,9 +58,9 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 | CL-P05 | Preencher declaração de funcionalidades financeiras | BLOQUEADO | Preparação no 33; executar na conta do titular |
 | CL-P06 | Preencher declaração de funcionalidades de saúde | BLOQUEADO | Preparação no 33; executar na conta do titular |
 | CL-P07 | Preencher informações de acesso para revisão | BLOQUEADO | Preparação no 33; executar na conta do titular |
-| CL-P08 | Validar metadados da ficha do aplicativo | BLOQUEADO | Nome oficial CL-Cleaner confirmado; ficha e direitos pendentes |
-| CL-P09 | Verificar identidade do desenvolvedor | BLOQUEADO | Responsável técnico identificado; titular da conta e verificação Play pendentes |
-| CL-P10 | Verificar dados de contato do desenvolvedor | BLOQUEADO | E-mail oficial informado; verificar contato no Play Console |
+| CL-P08 | Validar metadados da ficha do aplicativo | BLOQUEADO | Nome CL-Cleaner aplicado; ficha final e direitos específicos pendentes |
+| CL-P09 | Verificar identidade do desenvolvedor | BLOQUEADO | Propriedade declarada; verificação da conta Play Console pendente |
+| CL-P10 | Verificar dados de contato do desenvolvedor | BLOQUEADO | Contato oficial implementado; verificar no Play Console |
 | CL-P11 | Verificar registro do identificador do aplicativo | BLOQUEADO | Preparação no 33; executar na conta do titular |
 | CL-P12 | Verificar obrigatoriedade do teste fechado | BLOQUEADO | Preparação no 33; executar na conta do titular |
 | CL-P13 | Verificar obrigatoriedade da validação do dispositivo | BLOQUEADO | Preparação no 33; executar na conta do titular |
@@ -106,4 +106,13 @@ Estado corrente: 27 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 6 EM TESTES; 1 EM AN
 - Responsável técnico: **Marcelo R. Souza**.
 - E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
 
-Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+Informações declaradas pelo responsável nesta sessão. O responsável confirmou posteriormente a propriedade do projeto (ver atualização mais recente); a declaração não comprova documentalmente a titularidade da conta Google Play nem cessão de direitos autorais de terceiros. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+
+
+## Identificação e titularidade — atualização de 05/12/2026
+- Nome oficial: **CL-Cleaner**.
+- Proprietário declarado e responsável técnico: **Marcelo R. Souza**.
+- Contato oficial de suporte e privacidade: **sistemacodigolucrativo@gmail.com**.
+O responsável confirmou expressamente ser proprietário do projeto. A declaração foi registrada como informação fornecida pelo próprio titular, não como verificação documental de titularidade, cessão de direitos de terceiros ou verificação da conta Play Console. Identidade e contato do produto atualizados no código pelo [commit da2c577](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/da2c57796ebcfc2696037b808fc8f41ac7780cb5): nome exibido, metadados, relatórios, perfil do proprietário e e-mail de suporte. Créditos de Sílvio Pedro, recursos visuais, links e WhatsApp históricos preservados; canais antigos identificados como referentes ao projeto original, não suporte oficial atual. Pacote com.kernelx.app, versionCode, assinatura, regras de negócio, permissões, navegação e dependências não modificados. Testes adaptados às novas strings e endereço; execução do CI pendente de comprovação. Identidade legal declarada resolvida para a minuta, permanecem a revisão/aprovação, práticas de servidor/retenção, direitos específicos de terceiros e verificação da conta. Não publicar minuta, realizar merge ou liberar versão sem autorização.
+
+Estado corrente após confirmação e implementação de identidade: 26 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 7 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO. 47 IDs preservados. M03 passa de BLOQUEADO para EM TESTES. Não considerar a declaração de proprietário como homologação dos direitos de terceiros. Próximo desbloqueio: confirmar se existe servidor de atualização próprio; se sim, operador, dados/logs, retenção e exclusão, sem segredos. Política e URL oficial continuam pendentes de aprovação.

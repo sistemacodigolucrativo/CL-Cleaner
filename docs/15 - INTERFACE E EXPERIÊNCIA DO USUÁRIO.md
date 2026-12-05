@@ -14,3 +14,10 @@ Definições: card Privacidade e dados, diálogo informativo, sem rota nova. Con
 
 ## Lote 03 — 05/12/2026
 Perfil do criador sem selo de verificação não comprovado; créditos preservados. Definições: botão Política de privacidade somente quando URL HTTPS válida configurada, com erro de abertura tratado. Aviso factual preservado. Tags de testes não alteram regra de negócio.
+
+
+## Identificação e titularidade — atualização de 05/12/2026
+- Nome oficial: **CL-Cleaner**.
+- Proprietário declarado e responsável técnico: **Marcelo R. Souza**.
+- Contato oficial de suporte e privacidade: **sistemacodigolucrativo@gmail.com**.
+O responsável confirmou expressamente ser proprietário do projeto. A declaração foi registrada como informação fornecida pelo próprio titular, não como verificação documental de titularidade, cessão de direitos de terceiros ou verificação da conta Play Console. Identidade e contato do produto atualizados no código pelo [commit da2c577](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/da2c57796ebcfc2696037b808fc8f41ac7780cb5): nome exibido, metadados, relatórios, perfil do proprietário e e-mail de suporte. Créditos de Sílvio Pedro, recursos visuais, links e WhatsApp históricos preservados; canais antigos identificados como referentes ao projeto original, não suporte oficial atual. Pacote com.kernelx.app, versionCode, assinatura, regras de negócio, permissões, navegação e dependências não modificados. Testes adaptados às novas strings e endereço; execução do CI pendente de comprovação. Identidade legal declarada resolvida para a minuta, permanecem a revisão/aprovação, práticas de servidor/retenção, direitos específicos de terceiros e verificação da conta. Não publicar minuta, realizar merge ou liberar versão sem autorização.
