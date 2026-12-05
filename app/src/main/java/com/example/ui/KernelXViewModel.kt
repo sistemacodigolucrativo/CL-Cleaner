@@ -204,10 +204,13 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun checkForUpdates() {
+    fun checkForUpdates(serviceUrl: String) {
+        if (_updateCheckResult.value is UpdateCheckResult.Checking) return
+        _updateCheckResult.value = UpdateCheckResult.Checking
         viewModelScope.launch {
-            _updateCheckResult.value = UpdateCheckResult.Checking
-            _updateCheckResult.value = UpdateChecker.check(preferences.value.updateServiceUrl)
+            val url = serviceUrl.trim()
+            prefsRepo.setUpdateServiceUrl(url)
+            _updateCheckResult.value = UpdateChecker.check(url)
         }
     }
 

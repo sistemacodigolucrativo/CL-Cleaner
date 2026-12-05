@@ -58,7 +58,7 @@ fun SettingsScreen(
     onToggleDarkMode: (Boolean) -> Unit,
     onSelectSamplingInterval: (Long) -> Unit,
     onSaveUpdateServiceUrl: (String) -> Unit,
-    onCheckUpdates: () -> Unit,
+    onCheckUpdates: (String) -> Unit,
     onClearPreferences: () -> Unit,
     onNavigateToCreator: () -> Unit,
     onShowMessage: (String) -> Unit,
@@ -66,6 +66,7 @@ fun SettingsScreen(
 ) {
     val ext = LocalKernelXColors.current
     var showClearConfirm by remember { mutableStateOf(false) }
+    var showPrivacyInfo by remember { mutableStateOf(false) }
     var updateUrlDraft by remember(preferences.updateServiceUrl) {
         mutableStateOf(preferences.updateServiceUrl)
     }
@@ -154,7 +155,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Configure o URL de um serviço de atualização (endpoint JSON/HTTP) caso exista, ou verifique o estado atual.",
+                        text = "Configure um endereço HTTPS opcional para consultar o serviço de atualização. Não inclua senhas, tokens ou dados pessoais na URL.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -189,10 +190,7 @@ fun SettingsScreen(
                         }
                         Button(
                             onClick = {
-                                if (updateUrlDraft.trim() != preferences.updateServiceUrl) {
-                                    onSaveUpdateServiceUrl(updateUrlDraft)
-                                }
-                                onCheckUpdates()
+                                onCheckUpdates(updateUrlDraft)
                             },
                             enabled = updateCheckResult !is UpdateCheckResult.Checking,
                             modifier = Modifier
@@ -269,6 +267,25 @@ fun SettingsScreen(
                 }
             }
 
+            // Informações de privacidade; não substituem a política oficial aprovada.
+            item {
+                KernelCard {
+                    SectionHeader(title = "Privacidade e dados", icon = Icons.Rounded.Info)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Consulte como os recursos de monitoramento, relatórios e atualização utilizam informações do dispositivo.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = { showPrivacyInfo = true },
+                        modifier = Modifier.fillMaxWidth().testTag("btn_privacy_information"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("Informações de privacidade") }
+                }
+            }
+
             // Clear Local Preferences
             item {
                 KernelCard(borderColor = ext.crimsonCrit.copy(alpha = 0.45f)) {
@@ -303,6 +320,19 @@ fun SettingsScreen(
 
             item { Spacer(modifier = Modifier.height(12.dp)) }
         }
+    }
+
+    if (showPrivacyInfo) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyInfo = false },
+            title = { Text("Privacidade e dados") },
+            text = {
+                Text("O monitoramento e os diagnósticos utilizam informações do dispositivo. Você pode copiar ou compartilhar relatórios por sua própria ação. O serviço de atualização opcional consulta a URL HTTPS que você configurar; o servidor pode receber dados técnicos da conexão. Tema, intervalo e URL são armazenados localmente e podem fazer parte do backup do Android, conforme suas configurações. Você pode apagar as preferências na seção Preferências Locais.")
+            },
+            confirmButton = {
+                TextButton(onClick = { showPrivacyInfo = false }) { Text("Fechar") }
+            }
+        )
     }
 
     if (showClearConfirm) {
