@@ -1,5 +1,20 @@
 # 38 — Abertura do Ciclo 02 — estabilidade e qualidade
 
+## Atualização vigente — implementação C02-01
+
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES. Revisão anterior aprovada `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos, 1 instrumentado/12 GET TLS1.3; lint 0 erros/78 avisos). Revisão funcional atual `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) em execução na consulta; não extrapolar resultados anteriores. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+
+Titular autorizou iniciar o Ciclo 02. [Commit a08112b](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/a08112b656f526097e7a8a410273cc526426bc81) aplica a alteração mínima: `PreferenceWriteFeedback.kt` contém operações e helper suspend que aguarda a escrita; só então executa onSaved e emite mensagem de sucesso (URL/reset). Falhas nas quatro operações registram PREFERENCES em LocalErrorReport e mostram mensagem fixa sem detalhes sensíveis. CancellationException é propagada; verificação ensureActive antes e após escrita, sem feedback de erro/sucesso se cancelado durante a operação. Tema/intervalo mantêm sucesso silencioso. ViewModel centraliza as operações e expõe eventos via Channel.BUFFERED/receiveAsFlow; KernelXApp consome no LaunchedEffect e reutiliza snackbar raiz; SettingsScreen não anuncia sucesso antes da confirmação. Nenhuma mudança de DataStore, defaults, layout, permissões, rede, dependências ou fluxo de confirmação de reset. Não alegar tratamento de toda falha de leitura ou crash, nem entrega garantida de snackbar durante cancelamento/saída da UI. Validação de gravações concorrentes e interação com consulta de atualização não foi ampliada nesta tarefa.
+
+### Testes implementados, ainda não comprovados em CI
+- PreferenceWriteFeedbackTest: 4 casos (sucesso atrasado e único, falhas sintéticas das quatro operações/sem texto bruto, cancelamento sem feedback, reset e sucesso silencioso de tema/intervalo).
+- KernelXTestSuite: 1 caso Compose (URL inválida bloqueada, URL válida solicita gravação sem sucesso antecipado, cancelar reset não solicita escrita e confirmar reset não emite sucesso antecipado).
+- Suíte anterior de DataStore real, navegação, diagnóstico, backup/restauração/reset, rede Android, build/lint e 16 KB mantida; 29 testes unitários esperados, confirmar total real nos relatórios.
+
+**Próxima ação:** verificar [CI 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720), inspecionar XML/logs/artefatos e registrar PASS/FAIL; corrigir falha comprovada se houver. Não declarar C02-01 concluído nem iniciar nova tarefa enquanto não houver evidência. Revisão funcional não homologada fisicamente; não exigir novo APK apenas para iniciar a validação automatizada.
+
+## Abertura e análise anteriores (histórico)
+
 05/12/2026 — **EM ANÁLISE**. Titular autorizou prosseguir condicionado à documentação atual e continuidade para outra IA. Roadmap anterior não definia escopo de Ciclo 02; o escopo operacional inicial escolhido é análise de estabilidade e débitos técnicos existentes, não autorização para novas funcionalidades ou refatoração ampla.
 
 ## Baseline e evidência

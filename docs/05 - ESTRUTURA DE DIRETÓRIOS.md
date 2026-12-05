@@ -1,9 +1,9 @@
 # 05 — ESTRUTURA DE DIRETÓRIOS
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. Os 47 controles originais permanecem: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares preservados. Homologação integral e gate de lançamento continuam pendentes. Revisão de código aprovada: `4e9d51b45b22748d5d69924df104f8019111b4c6`, run [47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos funcionais, instrumentação de rede 12 GET TLS 1.3; lint 0 erros/78 avisos). Comparação das duas árvores Git não truncadas: 86 blobs não Markdown idênticos entre revisão testada e `f82d629fa1a571e901341d9f043e521b98776847`. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES. Revisão anterior aprovada `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos, 1 instrumentado/12 GET TLS 1.3; lint 0 erros/78 avisos). Revisão funcional atual `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) em execução na consulta; não extrapolar resultados anteriores. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
-Inventário atual de código e recursos (86 blobs não Markdown, referência `f82d629fa1a571e901341d9f043e521b98776847`; mesmos SHA Git da revisão de CI `4e9d51b45b22748d5d69924df104f8019111b4c6`). Lista histórica inicial de 65 blobs abaixo não é a árvore atual. A documentação é versionada separadamente, 38 Markdown antes desta consolidação + doc 38 criado nesta rodada. Revalidar HEAD ao retomar.
+Inventário atual de código e recursos (88 blobs não Markdown, revisão funcional `a08112b656f526097e7a8a410273cc526426bc81`; CI atual pendente). Baseline Ciclo 01 aprovado tinha 86 blobs. C02-01 modificou 4 arquivos e acrescentou 2; histórico inicial abaixo não representa a árvore atual.
 
 | Caminho | SHA Git | Bytes |
 | --- | --- | ---: |
@@ -30,8 +30,9 @@ Inventário atual de código e recursos (86 blobs não Markdown, referência `f8
 | `app/src/main/java/com/example/data/preferences/KernelPreferencesRepository.kt` | `608a13af1c59c4ccedb1e7ef5b69e4d30f1f6df5` | 1852 |
 | `app/src/main/java/com/example/data/support/LocalErrorReport.kt` | `f26e2c1fbff0b9b2f4e56e242047a1fb17e212be` | 4201 |
 | `app/src/main/java/com/example/data/update/UpdateChecker.kt` | `8826eb791a30d0eecc4a2f204179a04de6ebdeb9` | 4145 |
-| `app/src/main/java/com/example/ui/KernelXApp.kt` | `cfeb60750ddd79bfb0baec34d8d3bf3814d0700e` | 28107 |
-| `app/src/main/java/com/example/ui/KernelXViewModel.kt` | `d70406e18e9e491b66df90d9c9a3ec4f89f137a3` | 10569 |
+| `app/src/main/java/com/example/ui/KernelXApp.kt` | `10cc5b21c25308403fd71a8b1dba027d37dff7dd` | 28263 |
+| `app/src/main/java/com/example/ui/KernelXViewModel.kt` | `70df2742f8f9ab86adb84b95bb8362d1eb5a8070` | 11481 |
+| `app/src/main/java/com/example/ui/PreferenceWriteFeedback.kt` | `ad47314f7dbe655dc1b40ef9253d775d6924be1f` | 1459 |
 | `app/src/main/java/com/example/ui/components/KernelCards.kt` | `bd80f3096ffffb0205591cbbf77440e220c9762c` | 8383 |
 | `app/src/main/java/com/example/ui/components/SocialIcons.kt` | `61ad92db1db12fdd8d2a103adece65b2cde3b6ef` | 1674 |
 | `app/src/main/java/com/example/ui/components/TelemetryCharts.kt` | `e6e382b56d99ead41a0de7f2f5bc58e4cecedc99` | 17354 |
@@ -42,7 +43,7 @@ Inventário atual de código e recursos (86 blobs não Markdown, referência `f8
 | `app/src/main/java/com/example/ui/screens/DashboardScreen.kt` | `5dac43ec376a850af18f8713684671c6f82dea40` | 23631 |
 | `app/src/main/java/com/example/ui/screens/DiagnosticsScreen.kt` | `511d39c90cbbef5b58d676f286fa5ef6b83e072d` | 22407 |
 | `app/src/main/java/com/example/ui/screens/RamScreen.kt` | `6c903b05960a5846bb7373abb2bbffdf698b853f` | 8835 |
-| `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` | `7dc4ad3f4af85050cefa6a146501f17928acc090` | 22576 |
+| `app/src/main/java/com/example/ui/screens/SettingsScreen.kt` | `4863c3ac5882193c3f89b5d0241cac1127f80f8a` | 22404 |
 | `app/src/main/java/com/example/ui/screens/StorageScreen.kt` | `ff6245e093dbcef42b849e44b34564e9d813b9e4` | 6685 |
 | `app/src/main/java/com/example/ui/theme/Color.kt` | `6c575b0f4ce1c26a9180094daa16c8232021ba5e` | 1210 |
 | `app/src/main/java/com/example/ui/theme/Theme.kt` | `cc7b7eb0a17e74b5d41668315730be44220e9f90` | 4804 |
@@ -80,8 +81,9 @@ Inventário atual de código e recursos (86 blobs não Markdown, referência `f8
 | `app/src/main/res/xml/data_extraction_rules.xml` | `0c4f95cab912665e8bfd0f0856471908c4d10d5b` | 552 |
 | `app/src/test/java/com/example/ExampleRobolectricTest.kt` | `c5397a36aeee641b972c7aecb4ce813b2c3c12e6` | 3093 |
 | `app/src/test/java/com/example/ExampleUnitTest.kt` | `e8edd2c5ce97e52b2aec4264020ba783c24e451d` | 325 |
-| `app/src/test/java/com/example/KernelXTestSuite.kt` | `51bfd1f9df81a0d0eff1d7aae0a4cc82282815e1` | 20036 |
+| `app/src/test/java/com/example/KernelXTestSuite.kt` | `bf1be8d206bc5a49c61befb2b7a16d8c22720e26` | 22460 |
 | `app/src/test/java/com/example/LocalErrorReportTest.kt` | `8d3ca0ccf87763b4148b1cc1de789ddb22a24321` | 2494 |
+| `app/src/test/java/com/example/PreferenceWriteFeedbackTest.kt` | `048af7ca0e494836d816deaeddf5df3f635c69dd` | 3626 |
 | `app/src/test/java/com/example/UpdateCheckerTest.kt` | `2f630c861b4dea38bf0c6c5598b64ef0ebe7d02f` | 1847 |
 | `build.gradle.kts` | `a0be215ded5e16d0df2d57ded20f8f2fbec65583` | 361 |
 | `gradle.properties` | `bf26ee594cd72b1b12305714ccc42eed92e58f73` | 1546 |

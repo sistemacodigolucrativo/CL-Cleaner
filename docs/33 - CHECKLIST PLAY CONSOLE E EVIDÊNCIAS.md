@@ -1,9 +1,11 @@
 # 33 — Checklist Play Console e evidências externas
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada por decisão de continuidade do titular após CI aprovado; Ciclo 02 aberto em análise de estabilidade, sem novas funcionalidades autorizadas. 47 controles preservados: 24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 2 suplementares. Homologação integral e gate de lançamento pendentes. Código candidato `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) SUCCESS (24 testes unitários, 5 grupos funcionais, 1 instrumentado de rede/12 GET TLS1.3; lint 0 erros/78 avisos). Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES. Revisão anterior aprovada `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos, 1 instrumentado/12 GET TLS1.3; lint 0 erros/78 avisos). Revisão funcional atual `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) em execução na consulta; não extrapolar resultados anteriores. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
 Checklist de lançamento preservado, não enviado. Candidato tecnicamente validado (CI 47581328958); 23 controles bloqueados e 24 aguardando homologação. Manter identidade/contato e declarações do doc 35; CL-A02/B12 evidenciados no candidato, Data Safety exige conferência da versão final. Ainda sem registro de app confirmado no Console, chave definitiva não criada, URL oficial vazia, política não vigente, links adiados, testes fechados e conta a confirmar pelo titular. Não clicar/enviar/submeter/hospedar por inferência.
+
+**Atualização C02-01 (prevalece sobre a abertura do ciclo):** Nova revisão C02-01 em validação, não é artefato oficial; checklist e dependências externas preservados.
 
 [Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
 
