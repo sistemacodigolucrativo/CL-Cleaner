@@ -187,65 +187,11 @@ jobs:
               echo "BLOQUEADO: processo do emulador encerrou antes da conexão ADB."
               exit 1
             fi
-            if "$adb_bin" devices | grep -Eq '^emulator-5554[[:space:]]+device
-          timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
-          adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
-          test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
-          adb shell wm size 1080x2400
-          adb shell wm density 440
-          adb shell input keyevent 82
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb logcat -c
-          set +e
-          python3 tools/audit/android_runtime.py "$RUNNER_TEMP/audit-universal.apk" audit/runtime
-          result=$?
-          adb logcat -d -s AndroidRuntime:E libc:F > audit/runtime/crash-log.txt
-          exit "$result"
-      - name: Guardar evidências (sem chave e sem AAB de distribuição)
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: conformidade-evidencias
-          path: |
-            audit/
-            app/build/reports/tests/
-            app/build/reports/lint-results*
-          if-no-files-found: warn
-          retention-days: 14
-; then break; fi
+            if "$adb_bin" devices | grep -Eq '^emulator-5554[[:space:]]+device$'; then break; fi
             sleep 2
           done
           "$adb_bin" devices | tee audit/runtime/adb-devices.txt
-          grep -Eq '^emulator-5554[[:space:]]+device
-          timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
-          adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
-          test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
-          adb shell wm size 1080x2400
-          adb shell wm density 440
-          adb shell input keyevent 82
-          adb shell settings put global window_animation_scale 0
-          adb shell settings put global transition_animation_scale 0
-          adb shell settings put global animator_duration_scale 0
-          adb logcat -c
-          set +e
-          python3 tools/audit/android_runtime.py "$RUNNER_TEMP/audit-universal.apk" audit/runtime
-          result=$?
-          adb logcat -d -s AndroidRuntime:E libc:F > audit/runtime/crash-log.txt
-          exit "$result"
-      - name: Guardar evidências (sem chave e sem AAB de distribuição)
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: conformidade-evidencias
-          path: |
-            audit/
-            app/build/reports/tests/
-            app/build/reports/lint-results*
-          if-no-files-found: warn
-          retention-days: 14
- audit/runtime/adb-devices.txt
+          grep -Eq '^emulator-5554[[:space:]]+device$' audit/runtime/adb-devices.txt
           timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
           adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
           test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
