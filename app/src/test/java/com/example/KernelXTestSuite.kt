@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.collector.SystemTelemetryRepository
+import com.example.data.support.LocalErrorReport
 import com.example.data.model.OfficialCommunity
 import com.example.data.model.TelemetryScope
 import com.example.data.preferences.KernelPreferencesRepository
@@ -192,6 +193,45 @@ class KernelXTestSuite {
         composeRule.onNodeWithTag("btn_privacy_policy").performClick()
         composeRule.waitForIdle()
         assertEquals(synthetic, opened)
+    }
+
+    @Test
+    fun `error preview can cancel and opens an editable draft only after confirmation`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val store = LocalErrorReport(app)
+        store.clear()
+        try {
+            assertTrue(store.record(LocalErrorReport.Operation.UPDATE))
+            while (shadowOf(app).nextStartedActivity != null) {}
+            composeRule.setContent {
+                KernelXTheme(darkTheme = true) {
+                    SettingsScreen(
+                        preferences = AppPreferences(), updateCheckResult = UpdateCheckResult.Idle,
+                        onToggleDarkMode = {}, onSelectSamplingInterval = {}, onSaveUpdateServiceUrl = {},
+                        onCheckUpdates = {}, onClearPreferences = {}, onNavigateToCreator = {},
+                        onShowMessage = {}
+                    )
+                }
+            }
+            composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("btn_error_report"))
+            composeRule.onNodeWithTag("btn_error_report").performClick()
+            composeRule.onNodeWithText("Revisar relatório de erro").assertIsDisplayed()
+            assertEquals(null, shadowOf(app).nextStartedActivity)
+            composeRule.onNodeWithText("Cancelar").performClick()
+            assertEquals(null, shadowOf(app).nextStartedActivity)
+            composeRule.onNodeWithTag("btn_error_report").performClick()
+            composeRule.onNodeWithTag("btn_open_error_email").performClick()
+            composeRule.waitForIdle()
+            val draft = requireNotNull(shadowOf(app).nextStartedActivity)
+            assertEquals(Intent.ACTION_SENDTO, draft.action)
+            assertEquals(LocalErrorReport.SUBJECT, draft.getStringExtra(Intent.EXTRA_SUBJECT))
+            assertEquals(LocalErrorReport.SUPPORT_EMAIL, draft.getStringArrayExtra(Intent.EXTRA_EMAIL)?.single())
+            assertTrue(draft.getStringExtra(Intent.EXTRA_TEXT).orEmpty().contains("Consulta de atualização"))
+            composeRule.onNodeWithTag("settings_lazy_list").performScrollToNode(hasTestTag("btn_clear_error_report"))
+            composeRule.onNodeWithTag("btn_clear_error_report").performClick()
+            composeRule.waitForIdle()
+            assertEquals(null, store.read())
+        } finally { store.clear() }
     }
 
     @Test

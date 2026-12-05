@@ -132,7 +132,7 @@ fun CreatorDashboardScreen(
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Image(
-                            painter = painterResource(id = R.drawable.img_creator_banner),
+                            painter = painterResource(id = R.drawable.clcleaner_banner),
                             contentDescription = "Fundo futurista do painel do criador",
                             contentScale = ContentScale.Crop,
                             alpha = if (ext.isDark) 0.40f else 0.14f,
@@ -166,8 +166,8 @@ fun CreatorDashboardScreen(
                                 verticalAlignment = Alignment.Top
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.img_kernelx_logo),
-                                    contentDescription = "Logótipo original do projeto",
+                                    painter = painterResource(id = R.drawable.clcleaner_logo),
+                                    contentDescription = "Logotipo CL-Cleaner",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(72.dp)

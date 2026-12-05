@@ -345,8 +345,8 @@ private fun KernelDrawerContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.img_kernelx_logo),
-                contentDescription = "Logótipo original do projeto",
+                painter = painterResource(id = R.drawable.clcleaner_logo),
+                contentDescription = "Logotipo CL-Cleaner",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(46.dp)

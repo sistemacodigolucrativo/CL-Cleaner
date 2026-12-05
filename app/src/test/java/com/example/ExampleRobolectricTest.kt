@@ -25,6 +25,8 @@ class ExampleRobolectricTest {
         assertEquals("CL-Cleaner", appName)
         assertEquals("com.sistemacodigolucrativo.clcleaner", BuildConfig.APPLICATION_ID)
         assertEquals(BuildConfig.APPLICATION_ID, context.packageName)
+        assertEquals(R.mipmap.cl_launcher, context.applicationInfo.icon)
+        assertTrue(context.getDrawable(R.drawable.clcleaner_logo) != null)
     }
 
     @Test
