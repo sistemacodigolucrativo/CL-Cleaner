@@ -3,6 +3,9 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.collector.SystemTelemetryRepository
+import com.example.data.model.DiagnosticStatus
+import com.example.data.model.RamSnapshot
+import com.example.data.model.SystemOverviewState
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -33,6 +36,24 @@ class ExampleRobolectricTest {
         val report = repo.runFullDiagnostics(snapshot)
         assertTrue(report.checks.isNotEmpty())
         assertTrue(report.healthScorePercent in 0..100)
+    }
+
+    @Test
+    fun `diagnostics describes unavailable readings and elevated memory accurately`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val repo = SystemTelemetryRepository(context)
+        val missing = repo.runFullDiagnostics(SystemOverviewState())
+        val ram = missing.checks.first { it.id == "ram_check" }
+        val storage = missing.checks.first { it.id == "storage_check" }
+        assertEquals(DiagnosticStatus.UNAVAILABLE, ram.status)
+        assertEquals("Não disponível", ram.measuredValue)
+        assertEquals(DiagnosticStatus.UNAVAILABLE, storage.status)
+        assertEquals("Não disponível", storage.measuredValue)
+        val high = repo.runFullDiagnostics(SystemOverviewState(ram = RamSnapshot(totalBytes = 1000L, usagePercent = 96f)))
+        val highRam = high.checks.first { it.id == "ram_check" }
+        assertEquals(DiagnosticStatus.CRITICAL, highRam.status)
+        assertTrue(highRam.detail.contains("elevada"))
+        assertTrue(missing.checks.first { it.id == "security_check" }.detail.contains("não é uma atestação"))
     }
 
     @Test
