@@ -176,8 +176,8 @@ def backup():
     shell("input", "keyevent", "3")
     time.sleep(2)
     shell("bmgr", "enable", "true")
-    selected = shell("bmgr", "transport", "com.android.localtransport/.LocalTransport")
-    assert "Selected transport" in selected, selected
+    transport_result = shell("bmgr", "transport", "com.android.localtransport/.LocalTransport")
+    assert "Selected transport" in transport_result, transport_result
     shell("settings", "put", "secure", "backup_local_transport_parameters", "is_encrypted=true")
     report = shell("bmgr", "backupnow", PKG, timeout=120)
     (OUT / "backup-local.txt").write_text(report, encoding="utf-8")
