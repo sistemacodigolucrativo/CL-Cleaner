@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -19,7 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.collector.SystemTelemetryRepository
-import com.example.data.model.SocialPlatform
+import com.example.data.model.OfficialCommunity
 import com.example.data.model.TelemetryScope
 import com.example.data.preferences.KernelPreferencesRepository
 import com.example.ui.KernelXApp
@@ -54,23 +55,15 @@ class KernelXTestSuite {
     val composeRule = createComposeRule()
 
     @Test
-    fun `official social platforms contain permanent hardcoded links`() {
-        assertEquals(
-            listOf(
-                SocialPlatform.FACEBOOK,
-                SocialPlatform.INSTAGRAM,
-                SocialPlatform.YOUTUBE,
-                SocialPlatform.GITHUB
-            ),
-            SocialPlatform.entries
-        )
-        assertEquals("https://www.facebook.com/SiroGamers", SocialPlatform.FACEBOOK.officialUrl)
-        assertEquals(
-            "https://www.instagram.com/silvio_pedro_officiall?xtok=MXExNTM1YzJyYTg3cA==",
-            SocialPlatform.INSTAGRAM.officialUrl
-        )
-        assertEquals("https://www.youtube.com/@MisterBot-7", SocialPlatform.YOUTUBE.officialUrl)
-        assertEquals("https://github.com/misterbot2024-source", SocialPlatform.GITHUB.officialUrl)
+    fun `only requested communities accept official HTTPS hosts`() {
+        assertEquals(listOf(OfficialCommunity.WHATSAPP_COMMUNITY, OfficialCommunity.TELEGRAM_CHANNEL,
+            OfficialCommunity.TELEGRAM_GROUP), OfficialCommunity.entries)
+        assertEquals("https://chat.whatsapp.com/SyntheticInvite", OfficialCommunity.WHATSAPP_COMMUNITY.validate("https://chat.whatsapp.com/SyntheticInvite"))
+        assertEquals("https://t.me/SyntheticChannel", OfficialCommunity.TELEGRAM_CHANNEL.validate("https://t.me/SyntheticChannel"))
+        assertEquals(null, OfficialCommunity.WHATSAPP_COMMUNITY.validate("https://wa.me/123"))
+        assertEquals(null, OfficialCommunity.TELEGRAM_GROUP.validate("https://t.me.evil.invalid/a"))
+        assertEquals(null, OfficialCommunity.TELEGRAM_GROUP.validate("https://user@t.me/a"))
+        assertEquals(null, OfficialCommunity.TELEGRAM_GROUP.validate("http://t.me/a"))
     }
 
     @Test
@@ -101,62 +94,45 @@ class KernelXTestSuite {
     }
 
     @Test
-    fun `creator dashboard renders fixed official links, whatsapp, email, and has no editing controls`() {
+    fun `creator dashboard exposes only official community placeholders and support email`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-
         composeRule.setContent {
             KernelXTheme(darkTheme = true) {
-                CreatorDashboardScreen(onShowMessage = {})
+                CreatorDashboardScreen(onShowMessage = {}, communityLinks = emptyMap())
             }
         }
-        composeRule.waitForIdle()
-
-        // Verify Telegram, TikTok, and link-editing UI are completely absent
-        assertTrue(composeRule.onAllNodesWithText("Telegram", substring = true).fetchSemanticsNodes().isEmpty())
-        assertTrue(composeRule.onAllNodesWithText("TikTok", substring = true).fetchSemanticsNodes().isEmpty())
-        assertTrue(composeRule.onAllNodesWithText("CONFIGURAR LINKS", substring = true).fetchSemanticsNodes().isEmpty())
-        assertTrue(composeRule.onAllNodesWithTag("btn_configure_all_socials").fetchSemanticsNodes().isEmpty())
-        SocialPlatform.entries.forEach { platform ->
-            assertTrue(
-                composeRule.onAllNodesWithTag("edit_social_${platform.name.lowercase()}")
-                    .fetchSemanticsNodes()
-                    .isEmpty()
-            )
-        }
-
-        // WhatsApp button launches wa.me
-        composeRule.onNodeWithTag("creator_lazy_list")
-            .performScrollToNode(hasTestTag("btn_contact_whatsapp"))
-        composeRule.onNodeWithTag("btn_contact_whatsapp").performClick()
-        composeRule.waitForIdle()
-        val whatsappIntent = shadowOf(app).nextStartedActivity
-        assertNotNull(whatsappIntent)
-        assertEquals(Intent.ACTION_VIEW, whatsappIntent.action)
-        assertEquals("https://wa.me/244927323898", whatsappIntent.data.toString())
-
-        // Email button launches mailto
-        composeRule.onNodeWithTag("creator_lazy_list")
-            .performScrollToNode(hasTestTag("btn_send_email"))
+        composeRule.onNodeWithTag("creator_lazy_list").performScrollToNode(hasTestTag("btn_send_email"))
         composeRule.onNodeWithTag("btn_send_email").performClick()
         composeRule.waitForIdle()
         val emailIntent = shadowOf(app).nextStartedActivity
         assertNotNull(emailIntent)
         assertEquals(Intent.ACTION_SENDTO, emailIntent.action)
         assertEquals("mailto:sistemacodigolucrativo@gmail.com", emailIntent.data.toString())
-
-        // Every fixed official social card displays its official URL and opens it directly
-        SocialPlatform.entries.forEach { platform ->
-            val cardTag = "social_card_${platform.name.lowercase()}"
-            composeRule.onNodeWithTag("creator_lazy_list")
-                .performScrollToNode(hasTestTag(cardTag))
-            composeRule.onNodeWithText(platform.officialUrl).assertIsDisplayed()
-            composeRule.onNodeWithTag(cardTag).performClick()
-            composeRule.waitForIdle()
-            val socialIntent = shadowOf(app).nextStartedActivity
-            assertNotNull(socialIntent)
-            assertEquals(Intent.ACTION_VIEW, socialIntent.action)
-            assertEquals(platform.officialUrl, socialIntent.data.toString())
+        OfficialCommunity.entries.forEach { channel ->
+            val tag = "community_${channel.name.lowercase()}"
+            composeRule.onNodeWithTag("creator_lazy_list").performScrollToNode(hasTestTag(tag))
+            composeRule.onNodeWithTag(tag).assertIsNotEnabled()
         }
+        assertTrue(composeRule.onAllNodesWithTag("btn_contact_whatsapp").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithTag("social_card_facebook").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `configured community opens only on explicit click`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val url = "https://t.me/SyntheticChannel"
+        composeRule.setContent {
+            KernelXTheme(darkTheme = true) {
+                CreatorDashboardScreen(onShowMessage = {}, communityLinks = mapOf(OfficialCommunity.TELEGRAM_CHANNEL to url))
+            }
+        }
+        composeRule.onNodeWithTag("creator_lazy_list").performScrollToNode(hasTestTag("community_telegram_channel"))
+        composeRule.onNodeWithTag("community_telegram_channel").performClick()
+        composeRule.waitForIdle()
+        val intent = shadowOf(app).nextStartedActivity
+        assertNotNull(intent)
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals(url, intent.data.toString())
     }
 
     @Test

@@ -206,28 +206,6 @@ data class BenchmarkResult(
     val executedAtMillis: Long
 )
 
-enum class SocialPlatform(
-    val displayName: String,
-    val officialUrl: String
-) {
-    FACEBOOK(
-        displayName = "Facebook",
-        officialUrl = "https://www.facebook.com/SiroGamers"
-    ),
-    INSTAGRAM(
-        displayName = "Instagram",
-        officialUrl = "https://www.instagram.com/silvio_pedro_officiall?xtok=MXExNTM1YzJyYTg3cA=="
-    ),
-    YOUTUBE(
-        displayName = "YouTube",
-        officialUrl = "https://www.youtube.com/@MisterBot-7"
-    ),
-    GITHUB(
-        displayName = "GitHub",
-        officialUrl = "https://github.com/misterbot2024-source"
-    )
-}
-
 @Immutable
 data class AppPreferences(
     val darkModeEnabled: Boolean = true,

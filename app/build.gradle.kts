@@ -33,6 +33,13 @@ android {
     versionCode = 1
     versionName = "1.0.0 FINAL"
     buildConfigField("String", "PRIVACY_POLICY_URL", "\"$validatedPrivacyPolicyUrl\"")
+    listOf("WHATSAPP_COMMUNITY_URL", "TELEGRAM_CHANNEL_URL", "TELEGRAM_GROUP_URL").forEach { name ->
+      val raw = providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orElse("").get().trim()
+      require(raw.isEmpty() || raw.matches(Regex("https://(?:chat\\.whatsapp\\.com|t\\.me)/(?:joinchat/)?[A-Za-z0-9_+\\-]+/?"))) {
+        "Link de comunidade inválido: $name"
+      }
+      buildConfigField("String", name, "\"$raw\"")
+    }
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

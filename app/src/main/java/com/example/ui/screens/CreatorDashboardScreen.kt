@@ -21,10 +21,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Email
@@ -54,23 +52,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
-import com.example.data.model.SocialPlatform
+import com.example.data.model.OfficialCommunity
 import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
-import com.example.ui.components.SocialBrandIcon
 import com.example.ui.components.StatusBadge
-import com.example.ui.components.WhatsAppBrandIcon
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalKernelXColors
 
-private const val WHATSAPP_PHONE_DISPLAY = "+244 927 323 898"
-private const val WHATSAPP_DIRECT_URL = "https://wa.me/244927323898"
 private const val DEVELOPER_EMAIL = "sistemacodigolucrativo@gmail.com"
 
 @Composable
 fun CreatorDashboardScreen(
     onShowMessage: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    communityLinks: Map<OfficialCommunity, String> = OfficialCommunity.configuredLinks()
 ) {
     val ext = LocalKernelXColors.current
     val context = LocalContext.current
@@ -231,91 +226,6 @@ fun CreatorDashboardScreen(
                 }
             }
 
-            // 2. WhatsApp Direct Contact Card
-            item {
-                KernelCard(
-                    borderColor = ext.cyberGreen.copy(alpha = 0.55f),
-                    containerColor = ext.cardBackground
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(ext.cyberGreen.copy(alpha = 0.14f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                WhatsAppBrandIcon(size = 28.dp, tint = ext.cyberGreen)
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = "WHATSAPP DO PROJETO ORIGINAL",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = ext.cyberGreen
-                                )
-                                Text(
-                                    text = WHATSAPP_PHONE_DISPLAY,
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        IconButton(
-                            onClick = {
-                                clipboard.setText(AnnotatedString(WHATSAPP_PHONE_DISPLAY))
-                                onShowMessage("Número $WHATSAPP_PHONE_DISPLAY copiado.")
-                            },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("btn_copy_whatsapp")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.ContentCopy,
-                                contentDescription = "Copiar número do WhatsApp",
-                                tint = ext.cyanAccent
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Button(
-                        onClick = { openExternalUrl(WHATSAPP_DIRECT_URL) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                            .testTag("btn_contact_whatsapp"),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = ext.cyberGreen,
-                            contentColor = Color(0xFF04070E)
-                        )
-                    ) {
-                        WhatsAppBrandIcon(size = 20.dp, tint = Color(0xFF04070E))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "CONTACTAR NO WHATSAPP",
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
             // 3. E-mail Contact Card
             item {
                 KernelCard(
@@ -412,31 +322,27 @@ fun CreatorDashboardScreen(
                 }
             }
 
-            // 4. Official Social Networks Header
+            // Canais oficiais: nenhuma URL inventada ou contato herdado.
             item {
-                SectionHeader(
-                    title = "Redes sociais do projeto original",
-                    icon = Icons.Rounded.Code
-                )
+                SectionHeader(title = "Comunidades oficiais", icon = Icons.Rounded.Code)
             }
-
-            // 5. Fixed Official Social Network Cards (Facebook, Instagram, YouTube, GitHub)
-            val rows = SocialPlatform.entries.chunked(2)
-            items(rows.size) { rowIdx ->
-                val pair = rows[rowIdx]
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    pair.forEach { platform ->
-                        FixedSocialNetworkCard(
-                            platform = platform,
-                            onClick = { openExternalUrl(platform.officialUrl) },
-                            modifier = Modifier.weight(1f)
+            OfficialCommunity.entries.forEach { channel ->
+                item(key = channel.name) {
+                    val link = channel.validate(communityLinks[channel].orEmpty())
+                    KernelCard {
+                        Text(channel.displayName, style = MaterialTheme.typography.titleMedium)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            if (link == null) "Link ainda não configurado." else "Abra o canal oficial em um aplicativo externo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    }
-                    if (pair.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { link?.let(::openExternalUrl) },
+                            enabled = link != null,
+                            modifier = Modifier.fillMaxWidth().testTag("community_${channel.name.lowercase()}")
+                        ) { Text("Acessar") }
                     }
                 }
             }
@@ -492,64 +398,3 @@ fun CreatorDashboardScreen(
     }
 }
 
-@Composable
-private fun FixedSocialNetworkCard(
-    platform: SocialPlatform,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val ext = LocalKernelXColors.current
-    val brandAccent = when (platform) {
-        SocialPlatform.FACEBOOK -> Color(0xFF1877F2)
-        SocialPlatform.INSTAGRAM -> Color(0xFFE4405F)
-        SocialPlatform.YOUTUBE -> Color(0xFFFF0033)
-        SocialPlatform.GITHUB -> ext.electricBlue
-    }
-
-    KernelCard(
-        onClick = onClick,
-        borderColor = brandAccent.copy(alpha = 0.55f),
-        modifier = modifier.testTag("social_card_${platform.name.lowercase()}")
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(brandAccent.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                SocialBrandIcon(
-                    platform = platform,
-                    size = 22.dp,
-                    tint = brandAccent
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                contentDescription = "Abrir ${platform.displayName}",
-                tint = ext.cyanAccent,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = platform.displayName,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = platform.officialUrl,
-            style = MaterialTheme.typography.labelSmall,
-            color = ext.cyanAccent,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
