@@ -72,3 +72,7 @@ Informações declaradas pelo responsável nesta sessão. Responsabilidade técn
 
 
 Handoff corrente: identidade técnica confirmada; minuta 32 atualizada sem inventar titular/controlador. Próximo: confirmação legal, servidor e direitos, política/URL oficial; CI runtime precisa de nova correção de infraestrutura. Não publicar, mergear ou iniciar ciclo 02. Sem alteração funcional nesta unidade documental.
+
+
+## CI — segunda falha de infraestrutura e adequação (05/12/2026)
+[Run 47551349890](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47551349890), commit 29af2b2b130c701f01f1e374b12fc40c9051ea3c: testes unitários/lint, dependências, AAB, manifesto e validações estáticas 16 KB PASS nas etapas do workflow. Falha em emulador antes da execução do aplicativo: `qemu-system-x86_64: error while loading shared libraries: libpulse.so.0: cannot open shared object file: No such file or directory`, exit 127. Adequação: instalar libpulse0 no runner descartável e verificar bibliotecas dinâmicas do QEMU por ldd antes da inicialização. Não altera APK, não executa produção nem comprova runtime. A confirmação depende de nova execução; manter estados e não declarar homologação. A correção anterior de caminhos permitiu avançar até esse erro observado.

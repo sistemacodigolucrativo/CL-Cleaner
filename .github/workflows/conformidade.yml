@@ -138,6 +138,8 @@ jobs:
           test -f "$RUNNER_TEMP/audit-universal.apk"
           test -e /dev/kvm
           sudo chown "$(id -u):$(id -g)" /dev/kvm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           avd="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
           "$sdk" --list > audit/runtime/sdk-packages.txt
@@ -158,6 +160,13 @@ jobs:
           test -x "$adb_bin"
           test -x "$emulator_bin"
           "$adb_bin" version | tee audit/runtime/adb-version.txt
+          qemu_bin="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+          test -x "$qemu_bin"
+          ldd "$qemu_bin" | tee audit/runtime/qemu-libraries.txt
+          if grep -q "not found" audit/runtime/qemu-libraries.txt; then
+            echo "BLOQUEADO: bibliotecas do emulador ausentes" | tee audit/runtime/result.txt
+            exit 1
+          fi
           "$emulator_bin" -version | tee audit/runtime/emulator-version.txt
           echo no | "$avd" create avd --force --name kernelx-audit --package "$image"
           "$emulator_bin" -avd kernelx-audit -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel on -memory 4096 > audit/runtime/emulator.log 2>&1 &
