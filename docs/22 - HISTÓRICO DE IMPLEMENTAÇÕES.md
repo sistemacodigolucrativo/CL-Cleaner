@@ -27,3 +27,12 @@ Commits: ed7b8d9fd244b94c93b3cdbfa1b85b47133b6f9b (HTTPS/CI), 2ae7d978d6acdfe133
 
 ## Lote 03 — 05/12/2026
 Commits lote 03: a3c017d896173e0c8b802366d860edabd2b0a9f8 (CI emulador), b0cd06bfc40a425f94ab863860fc34b20751ab62 (TLS/exportação), 5be5e833123e175a9f07a23e708dd24964f612b0 (selo/URL), 2b09615b6b1993767ef28b3ac9031a6d965f49a9 (documentação e rastreabilidade). Resultados no 34. Sem homologação ou merge.
+
+
+## Identificação oficial confirmada em 05/12/2026
+
+- Nome oficial do aplicativo: **CL-Cleaner**.
+- Responsável técnico: **Marcelo R. Souza**.
+- E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
+
+Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.

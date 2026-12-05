@@ -1,5 +1,13 @@
 # 33 — Checklist Play Console e evidências externas
 
+## Identificação oficial confirmada em 05/12/2026
+
+- Nome oficial do aplicativo: **CL-Cleaner**.
+- Responsável técnico: **Marcelo R. Souza**.
+- E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
+
+Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+
 05/12/2026. Ciclo 1. **Respostas preliminares, não enviadas.** Referência de código becf4ad47b837edb1a60ad7deb6754e400e69aa5. Nenhum acesso autenticado ao Console; todas as tarefas P01–P15/B13 permanecem bloqueadas.
 
 | ID | Preparação | Evidência necessária |
@@ -11,9 +19,9 @@
 | P05 | Sem funções financeiras identificadas | Confirmar versão final |
 | P06 | Sem saúde humana; saúde da bateria é métrica técnica | Confirmar versão final |
 | P07 | Sem login/conta; rede opcional para update | Teste release e instruções revisor |
-| P08 | Título atual KERNEL X; descrição fiel: monitor Android, diagnóstico, benchmark; não alegar limpeza de terceiros, root, antivírus ou atestação | Ficha, imagens, direitos e identidade |
-| P09 | Identidade não verificada | Estado de conta, sem documento pessoal no Git |
-| P10 | Contato do código não comprova titular | Confirmar contato suporte/privacidade |
+| P08 | Nome oficial CL-Cleaner; identidade KERNEL X ainda no código; descrição fiel: monitor Android, diagnóstico, benchmark; não alegar limpeza de terceiros, root, antivírus ou atestação | Ficha, imagens, direitos e identidade |
+| P09 | Responsável técnico identificado; titular legal/conta não verificados | Estado de conta, sem documento pessoal no Git |
+| P10 | Contato oficial sistemacodigolucrativo@gmail.com informado; verificação Console pendente | Confirmar contato suporte/privacidade |
 | P11 | com.kernelx.app, versionCode 1 | Registro e histórico |
 | P12 | Teste fechado se aplicável (12 testadores/14 dias contínuos) | Tipo/data da conta, teste ou dispensa |
 | P13 | Verificação de dispositivo conforme conta | Estado Console |
@@ -50,3 +58,7 @@ Estado corrente: 27 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 6 EM TESTES; 1 EM AN
 4. Aprovar política final e URL pública válida; usar PRIVACY_POLICY_URL no build real. Não publicar minuta.
 5. Conferir tipo/data da conta, identidade, contatos, pacote/versionCode, público-alvo, comerciante, requisitos de teste e acesso produção. Não enviar senhas/documentos pessoais ao Git.
 6. Configurar assinatura de upload em ambiente seguro, gerar/revalidar AAB oficial, preencher formulários após evidências. Sem publicação/merge sem autorização.
+
+
+### Próximo desbloqueio
+Confirmar se o responsável técnico também é o titular legal/controlador ou informar o titular correto. Confirmar se existe servidor de atualização próprio, com dados/logs e retenção, e direitos sobre recursos importados. Nenhuma declaração enviada. B01/M03/P08/P09/P10 permanecem BLOQUEADO no escopo integral; identificação e contato técnico registrados.

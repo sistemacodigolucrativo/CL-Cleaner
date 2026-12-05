@@ -60,3 +60,15 @@ Estado corrente: 27 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 6 EM TESTES; 1 EM AN
 
 ## CI lote 03 — falha de infraestrutura e correção
 Run [47550669300](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47550669300), código a3c017d896173e0c8b802366d860edabd2b0a9f8: etapas de testes unitários/lint, dependências, AAB, inventário, bundletool/ELF/zipalign concluídas com sucesso. Etapa de emulador falhou com exit 127 e `timeout: failed to execute process: No such file or directory (os error 2)` logo após instalação da imagem `system-images;android-35;google_apis_ps16k;x86_64` e criação do AVD. Artifact 15945113745 examinado: emulator.log vazio, imagem registrada, nenhum resultado de UI/backup. Não houve teste runtime comprovado. Hipótese técnica: adb instalado mas fora do PATH/execução por timeout; workflow corrigido para exportar diretórios do SDK, verificar executáveis, registrar versões e chamar adb pelo caminho absoluto. Reexecução deve confirmar hipótese; não declarar teste emulador aprovado. Sem mudança no código funcional por essa correção. As execuções 47550779017 e 47550909948 anteriores à correção também devem ser consideradas separadamente. Estados 47 IDs mantidos; runtime, política oficial e homologação ainda pendentes.
+
+
+## Identificação oficial confirmada em 05/12/2026
+
+- Nome oficial do aplicativo: **CL-Cleaner**.
+- Responsável técnico: **Marcelo R. Souza**.
+- E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
+
+Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+
+
+Handoff corrente: identidade técnica confirmada; minuta 32 atualizada sem inventar titular/controlador. Próximo: confirmação legal, servidor e direitos, política/URL oficial; CI runtime precisa de nova correção de infraestrutura. Não publicar, mergear ou iniciar ciclo 02. Sem alteração funcional nesta unidade documental.

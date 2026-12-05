@@ -7,7 +7,7 @@ Cada ID CL- preserva requisito B/A/M/P; sem correções implementadas. Critério
 
 | Requisito | Tarefa | Implementação | Arquivos modificados | Teste/critério previsto | Resultado/evidência | Commit correção | Homologação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B01 | CL-B01 | Minuta / bloqueado | docs/09,16,33 | Texto reflete dados, finalidade, retenção, exclusão, segurança, contato e identidade; revisão pelo responsável | Minuta preparada; faltam titular, contato, retenção e aprovação; lote 03/34 | Lote 02 (Git) | Não homologado |
+| B01 | CL-B01 | Minuta / bloqueado | docs/09,16,33 | Texto reflete dados, finalidade, retenção, exclusão, segurança, contato e identidade; revisão pelo responsável | Nome CL-Cleaner, responsável técnico e contato confirmados; titular legal/controlador, retenção e aprovação pendentes; declaração 05/12/2026 | Commit de identificação oficial (consultar Git) | Não homologado |
 | B02 | CL-B02 | Bloqueado | docs/09,16,33 | Abrir URL pública sem login, geobloqueio ou edição pelo visitante; não PDF | Aguardando política final e hospedagem pública | Lote 02 (Git) | Não homologado |
 | B03 | CL-B03 | Validação/implementação parcial | SettingsScreen.kt, app/build.gradle.kts, KernelXTestSuite.kt | Link ou texto acessível; testar abertura e tema claro/escuro | Link por PRIVACY_POLICY_URL implementado; URL oficial/aprovação e CI pendentes; lote 03/34 | 5be5e833123e175a9f07a23e708dd24964f612b0 | Não homologado |
 | B04 | CL-B04 | Implementação parcial / bloqueado | docs/09,16,33 | bundleRelease produz AAB; registrar logs e hash, instalar APK derivado | Candidato AAB gerado; AAB oficial bloqueado por titularidade/chave/versão; AUD-004/34 | Lote 02 (Git) | Não homologado |
@@ -35,7 +35,7 @@ Cada ID CL- preserva requisito B/A/M/P; sem correções implementadas. Critério
 | A13 | CL-A13 | Validação/implementação parcial | docs/09,16,33 | Inspecionar código, permissões, rede, instalação; registrar limites | Runtime candidato acionado; depende de artefato final, servidor e homologação; lote 03/34 | Lote 02 (Git) | Não homologado |
 | M01 | CL-M01 | Validação/implementação parcial | .github/workflows/conformidade.yml, tools/audit/android_runtime.py | Testar backup/restauração; documentar categorias | Teste local de backup/restauração acionado; cloud/D2D não comprovados; lote 03/34 | a3c017d896173e0c8b802366d860edabd2b0a9f8 | Não homologado |
 | M02 | CL-M02 | Validado no candidato / revisão | docs/09,16,33 | Listar chaves, defaults e reset; testar persistência | Persistência/reset DataStore Robolectric aprovado; homologação; AUD-004/34 | Lote 02 (Git) | Não homologado |
-| M03 | CL-M03 | Bloqueado | docs/09,16,33 | Conferir titular; não editar marca sem autorização | Identidade divergente, aguarda titular | Lote 02 (Git) | Não homologado |
+| M03 | CL-M03 | Bloqueado | docs/09,16,33 | Conferir titular; não editar marca sem autorização | Identidade oficial/contato técnico confirmados; alinhar apresentação após confirmar titularidade e direitos; preservar créditos históricos; declaração 05/12/2026 | Commit de identificação oficial (consultar Git) | Não homologado |
 | M04 | CL-M04 | Bloqueado | docs/09,16,33 | Comparar versionCode com histórico real | VersionCode 1; histórico Play desconhecido | Lote 02 (Git) | Não homologado |
 | M05 | CL-M05 | Validado no candidato / revisão | docs/09,16,33 | Distinguir catálogo, plugin e SDK ativo; não remover automaticamente | Sem Firebase/GMS/Billing na árvore release examinada; repetir final; AUD-004/34 | Lote 02 (Git) | Não homologado |
 | M06 | CL-M06 | Validado no candidato / revisão | .github/workflows/conformidade.yml | Se autorizado, pipeline produz AAB sem expor segredos e sem publicar | CI de candidato com testes/lint/AAB/relatórios executado; assinatura oficial separada; AUD-004/34 | ed7b8d9fd244b94c93b3cdbfa1b85b47133b6f9b | Não homologado |
@@ -46,9 +46,9 @@ Cada ID CL- preserva requisito B/A/M/P; sem correções implementadas. Critério
 | P05 | CL-P05 | Preparação; bloqueado Console | docs/33 | Resposta conforme funções, evidência do formulário | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
 | P06 | CL-P06 | Preparação; bloqueado Console | docs/33 | Resposta conforme funções; saúde da bateria não é saúde humana | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
 | P07 | CL-P07 | Preparação; bloqueado Console | docs/33 | Instruções e ausência de login confirmadas | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
-| P08 | CL-P08 | Preparação; bloqueado Console | docs/33 | Ficha fiel, sem promessa ou identidade enganosa | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
-| P09 | CL-P09 | Preparação; bloqueado Console | docs/33 | Estado de verificação comprovado; sem documento pessoal no Git | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
-| P10 | CL-P10 | Preparação; bloqueado Console | docs/33 | Contatos corretos e verificados | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
+| P08 | CL-P08 | Preparação; bloqueado Console | docs/33 | Ficha fiel, sem promessa ou identidade enganosa | Nome oficial CL-Cleaner confirmado; ficha e direitos pendentes; declaração 05/12/2026 | Commit de identificação oficial (consultar Git) | Não homologado |
+| P09 | CL-P09 | Preparação; bloqueado Console | docs/33 | Estado de verificação comprovado; sem documento pessoal no Git | Responsável técnico identificado; titular da conta e verificação Play pendentes; declaração 05/12/2026 | Commit de identificação oficial (consultar Git) | Não homologado |
+| P10 | CL-P10 | Preparação; bloqueado Console | docs/33 | Contatos corretos e verificados | E-mail oficial informado; verificar contato no Play Console; declaração 05/12/2026 | Commit de identificação oficial (consultar Git) | Não homologado |
 | P11 | CL-P11 | Preparação; bloqueado Console | docs/33 | Conferir pacote e titularidade antes de release | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
 | P12 | CL-P12 | Preparação; bloqueado Console | docs/33 | Tipo/data da conta; se aplicável, 12 testadores por 14 dias contínuos | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
 | P13 | CL-P13 | Preparação; bloqueado Console | docs/33 | Registrar aplicabilidade e estado do dispositivo | Preliminar; não enviada | Lote 02 (Git) | Não homologado |
@@ -93,3 +93,12 @@ Situação do ciclo 01: 47 controles avaliados — 13 AGUARDANDO HOMOLOGAÇÃO, 
 - Fontes oficiais consultadas 05/12/2026: [16 KB](https://developer.android.com/guide/practices/page-sizes), [backup/restore](https://developer.android.com/identity/data/testingbackup), [UI Automator](https://developer.android.com/training/testing/other-components/ui-automator), [User Data](https://support.google.com/googleplay/android-developer/answer/10144311), [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469).
 
 Estado corrente: 27 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 6 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO. 47 IDs preservados. B01 bloqueado por fatos essenciais, não cancelado. A12 em testes no candidato, não release oficial. A02/A11 em testes. Próximo: verificar CI do HEAD, corrigir falhas comprovadas, obter informações do titular, endpoint/logs, direitos, política pública, assinatura e Console. Sem encerrar ciclo 01 ou iniciar 02.
+
+
+## Identificação oficial confirmada em 05/12/2026
+
+- Nome oficial do aplicativo: **CL-Cleaner**.
+- Responsável técnico: **Marcelo R. Souza**.
+- E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
+
+Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.

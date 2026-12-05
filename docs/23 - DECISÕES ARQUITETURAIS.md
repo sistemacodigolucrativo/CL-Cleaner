@@ -25,3 +25,15 @@ ADR-007: restringir consulta a HTTPS, preservar função; HTTP legado deixa de f
 
 ## Lote 03 — 05/12/2026
 ADR-012: testar candidato em emulador 16 KB, transporte local e dados sintéticos sem contas reais. ADR-013: TLS loopback JVM com confiança temporária apenas no teste, sem alteração do TLS de produção. ADR-014: retirar selo sem comprovação, manter créditos e permitir configurar URL oficial no build, sem publicar minuta. Alternativas manter selo, publicar minuta, usar conta/chave real ou presumir execução pelo alinhamento foram descartadas. Implementações autorizadas no ciclo, homologação pendente.
+
+
+## Identificação oficial confirmada em 05/12/2026
+
+- Nome oficial do aplicativo: **CL-Cleaner**.
+- Responsável técnico: **Marcelo R. Souza**.
+- E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
+
+Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+
+
+ADR-015: adotar CL-Cleaner como nome oficial declarado e registrar Marcelo R. Souza como responsável técnico com o contato fornecido. Preservar créditos históricos, titularidade não presumida e pacote atual; adequação da apresentação requer revisão de recursos, direitos e consistência. Aprovação: identidade técnica confirmada pelo responsável em 05/12/2026; titularidade e homologação pendentes.

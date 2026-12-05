@@ -1,10 +1,18 @@
 # 32 — MINUTA DE POLÍTICA DE PRIVACIDADE
 
-**DOCUMENTO INTERNO — RASCUNHO NÃO APROVADO, NÃO PUBLICAR NEM INCLUIR NO APLICATIVO AINDA.** CL-B01. 05/12/2026. Referência de código 832e183c85e0d44ea134ed48e994c2e14d4fe1cc. A identidade do titular, contato, logs/retenção de servidor, SDKs finais e práticas de backup devem ser confirmados antes de aprovação. O nome KERNEL X e pacote com.kernelx.app são os atualmente encontrados; repositório CL-CLEANER não comprova titularidade.
+## Identificação oficial confirmada em 05/12/2026
+
+- Nome oficial do aplicativo: **CL-Cleaner**.
+- Responsável técnico: **Marcelo R. Souza**.
+- E-mail oficial de contato e privacidade: **sistemacodigolucrativo@gmail.com**.
+
+Informações declaradas pelo responsável nesta sessão. Responsabilidade técnica não comprova titularidade legal, titularidade da conta Google Play, controle de dados ou cessão de direitos autorais. Esses itens permanecem pendentes de confirmação. O código importado contém a identidade KERNEL X, o pacote `com.kernelx.app` e créditos de Sílvio Pedro; não alterar créditos, recursos de marca, links pessoais, pacote, versão ou assinatura por suposição. A identidade oficial está definida para a documentação e futura adequação controlada dos elementos de produto. Não publicar a política nem declarar identidade verificada no Console.
+
+**DOCUMENTO INTERNO — RASCUNHO NÃO APROVADO, NÃO PUBLICAR NEM INCLUIR NO APLICATIVO AINDA.** CL-B01. 05/12/2026. Referência de código 832e183c85e0d44ea134ed48e994c2e14d4fe1cc. A identidade do titular, contato, logs/retenção de servidor, SDKs finais e práticas de backup devem ser confirmados antes de aprovação. O código de referência contém a identidade KERNEL X e o pacote com.kernelx.app. O nome oficial CL-Cleaner foi confirmado em 05/12/2026; a identidade legal/controlador e a titularidade não foram comprovadas.
 
 ## Texto-base sujeito a confirmação
 ### Identificação
-Esta política descreve como o aplicativo KERNEL X (com.kernelx.app) acessa e trata informações para monitoramento e diagnóstico do Android. Responsável: [CONFIRMAR NOME/RAZÃO SOCIAL DO TITULAR E CONTATO DE PRIVACIDADE]. Data de vigência: [DEFINIR NA APROVAÇÃO].
+Esta política descreve como o aplicativo CL-Cleaner (identificador atual: com.kernelx.app) acessa e trata informações para monitoramento e diagnóstico do Android. Responsável técnico: Marcelo R. Souza. Contato oficial de privacidade: sistemacodigolucrativo@gmail.com. Titular legal/controlador: [CONFIRMAR NOME OU RAZÃO SOCIAL E RESPONSABILIDADE LEGAL]. Data de vigência: [DEFINIR NA APROVAÇÃO].
 
 ### Informações acessadas e finalidades
 O aplicativo utiliza informações do dispositivo e do sistema, como processador, GPU, memória, armazenamento, bateria, temperatura, versão do Android, kernel, fabricante, modelo, arquitetura e informações da compilação. Utiliza informações dos processos acessíveis pelas APIs do Android, dentro das restrições do sistema. Essas informações servem para apresentar métricas e realizar diagnósticos e benchmarks. O código examinado processa esses dados no dispositivo; confirmar dependências e artefato final antes de afirmar ausência de transmissão por SDKs.
