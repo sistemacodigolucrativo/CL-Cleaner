@@ -28,3 +28,7 @@ Estado inicial histórico: 27 PLANEJADO, 20 BLOQUEADO, 0 HOMOLOGADO. Estado atua
 
 ## Lote 01
 A04/A05/A06/A07 aguardam revisão; A08/M01/M02 em testes (testes reais ainda pendentes); A02/M05/B12 em análise; B01 minuta em desenvolvimento. Próxima atividade: confirmar titular/contato, endpoint e retenção, viabilizar Gradle/dispositivo. Sem merge, release ou código alterado.
+
+
+## Estado corrente — lote 02
+1 EM DESENVOLVIMENTO; 25 BLOQUEADO; 2 IMPLEMENTADO; 11 EM TESTES; 4 EM ANÁLISE; 4 AGUARDANDO HOMOLOGAÇÃO; 0 HOMOLOGADO. 47 IDs mantidos. B03 parcialmente implementado, não concluído. Não usar contagem histórica como atual. CI e dependências externas pendentes.

@@ -79,3 +79,6 @@ Escopo e critérios atendidos; testes executados e registrados; sem regressões 
 
 ## Estado e limites atuais
 Ciclo 1 autorizado pelo responsável; começar pelo inventário/privacidade e critérios do plano. Não realizar merge, publicação, deploy de política ou submissão sem autorização expressa. Minuta interna [32](docs/32%20-%20MINUTA%20DE%20POL%C3%8DTICA%20DE%20PRIVACIDADE.md) não é política publicada. Consulte o handoff mais recente e SHA no Git; não autorreferenciar commit.
+
+## Lote 02 — estado corrente
+Ciclo 1 autorizado, em andamento. Leia [33 — CHECKLIST PLAY CONSOLE E EVIDÊNCIAS](docs/33%20-%20CHECKLIST%20PLAY%20CONSOLE%20E%20EVID%C3%8ANCIAS.md). HTTPS, aviso de privacidade, clareza de diagnóstico, licenças e CI implementados; não encerrar sem evidências externas. Sem merge/publicação.

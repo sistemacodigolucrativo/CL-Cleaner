@@ -28,3 +28,6 @@ Fontes específicas de registro de pacote, dispositivo e comerciante recuperadas
 
 ## Ciclo 1 — situação atual
 Política interna continua ausente; B01 em desenvolvimento com [Minuta interna — não publicar](32%20-%20MINUTA%20DE%20POL%C3%8DTICA%20DE%20PRIVACIDADE.md). Data Safety não preenchido; inventário estático no 09, SDKs e tráfego pendentes. User Data/Data Safety reconsultados em 05/12/2026. Nenhuma alegação de conformidade integral.
+
+
+Lote 02: A01 proteção HTTPS, A10 rótulos precisos, B03 aviso interno parcial, A09 avisos OFL e M06 workflow candidato. Política oficial, direitos de imagens, AAB final e Console pendentes. Ver 33.

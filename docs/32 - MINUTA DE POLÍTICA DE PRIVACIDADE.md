@@ -16,7 +16,7 @@ O usuário pode copiar especificações ou relatórios de diagnóstico para a á
 O aplicativo armazena localmente preferência de tema, intervalo de monitoramento e endereço opcional de atualização. É possível restaurar as configurações pelo recurso de limpeza de preferências. O Android pode incluir preferências no backup ou transferência, conforme configuração do sistema. [CONFIRMAR COMPORTAMENTO REAL, PRAZOS E PROCEDIMENTO DE EXCLUSÃO DO BACKUP]. O benchmark utiliza arquivo temporário com dados sintéticos e tenta excluí-lo ao final. Não há criação de conta identificada no código atual; confirmar versão distribuída.
 
 ### Rede e serviços externos
-Ao solicitar a verificação de atualizações com endereço configurado, o aplicativo realiza uma requisição GET para esse endereço. O código não acrescenta explicitamente dados de telemetria à requisição. O serviço pode receber endereço IP e informações técnicas da conexão, além do conteúdo da URL configurada. [CONFIRMAR SERVIDORES, OPERADORES, SEGURANÇA, LOGS, PRAZOS DE RETENÇÃO, COMPARTILHAMENTO E EXCLUSÃO]. Links de contato podem abrir aplicativos externos quando o usuário os seleciona.
+Ao solicitar a verificação de atualizações com endereço configurado, o aplicativo realiza uma requisição GET por HTTPS. Recusa HTTP, credenciais incorporadas e redirecionamentos inseguros; não inclua tokens ou dados pessoais na URL. O código não acrescenta explicitamente dados de telemetria à requisição. O serviço pode receber endereço IP e informações técnicas da conexão, além do conteúdo da URL configurada. [CONFIRMAR SERVIDORES, OPERADORES, SEGURANÇA, LOGS, PRAZOS DE RETENÇÃO, COMPARTILHAMENTO E EXCLUSÃO]. Links de contato podem abrir aplicativos externos quando o usuário os seleciona.
 
 ### Segurança, retenção e direitos
 [CONFIRMAR MEDIDAS REAIS DE PROTEÇÃO, POLÍTICA DE RETENÇÃO/EXCLUSÃO PARA CADA CATEGORIA, CONTATO E PROCEDIMENTO PARA SOLICITAÇÕES]. Não afirmar criptografia integral, ausência de coleta, ausência de compartilhamento, ausência de publicidade ou SDKs até a validação final.
@@ -31,3 +31,6 @@ Ao solicitar a verificação de atualizações com endereço configurado, o apli
 - Data Safety coerente (B13). Não publicar esta minuta por GitHub Pages ou como política oficial sem autorização.
 
 Fonte oficial reconsultada 05/12/2026: [User Data](https://support.google.com/googleplay/android-developer/answer/10144311) e [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469). [Inventário de segurança e privacidade](09%20-%20SEGURAN%C3%87A%20E%20PRIVACIDADE.md). [Prompt mestre](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md).
+
+
+Lote 02: aviso informativo de privacidade disponível em Definições; minuta continua não aprovada. Titular, contato, logs, retenção, backup e SDKs finais a confirmar.
