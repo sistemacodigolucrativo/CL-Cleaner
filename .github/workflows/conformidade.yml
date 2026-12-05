@@ -152,13 +152,20 @@ jobs:
           fi
           echo "$image" | tee audit/runtime/image.txt
           "$sdk" --install emulator platform-tools "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          adb_bin="$ANDROID_HOME/platform-tools/adb"
+          emulator_bin="$ANDROID_HOME/emulator/emulator"
+          test -x "$adb_bin"
+          test -x "$emulator_bin"
+          "$adb_bin" version | tee audit/runtime/adb-version.txt
+          "$emulator_bin" -version | tee audit/runtime/emulator-version.txt
           echo no | "$avd" create avd --force --name kernelx-audit --package "$image"
-          "$ANDROID_HOME/emulator/emulator" -avd kernelx-audit -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel on -memory 4096 > audit/runtime/emulator.log 2>&1 &
+          "$emulator_bin" -avd kernelx-audit -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel on -memory 4096 > audit/runtime/emulator.log 2>&1 &
           emulator_pid=$!
           export ANDROID_SERIAL=emulator-5554
           trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
-          timeout 240 adb wait-for-device
-          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          timeout 240 "$adb_bin" wait-for-device
+          timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
           adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
           test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
           adb shell wm size 1080x2400
