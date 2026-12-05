@@ -19,33 +19,33 @@ Critérios, prioridade, dependências, componentes e riscos por ID no [18 — PL
 
 | ID | Descrição | Estado | Próxima ação |
 | --- | --- | --- | --- |
-| CL-B01 | Elaborar política de privacidade | EM DESENVOLVIMENTO | Minuta atualizada; titular, contato, retenção e revisão pendentes |
+| CL-B01 | Elaborar política de privacidade | BLOQUEADO | Minuta preparada; faltam titular, contato, retenção e aprovação |
 | CL-B02 | Hospedar política de privacidade em URL pública | BLOQUEADO | Aguardando política final e hospedagem pública |
-| CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Aviso interno testado; falta política oficial aprovada/link (B01/B02) |
+| CL-B03 | Inserir acesso à política dentro do aplicativo | BLOQUEADO | Link por PRIVACY_POLICY_URL implementado; URL oficial/aprovação e CI pendentes |
 | CL-B04 | Gerar Android App Bundle de release | BLOQUEADO | Candidato AAB gerado; AAB oficial bloqueado por titularidade/chave/versão |
 | CL-B05 | Validar assinatura digital do release | BLOQUEADO | Chave CI não é chave de upload; certificado oficial pendente |
 | CL-B06 | Configurar e verificar Play App Signing | BLOQUEADO | Requer configuração Play App Signing no Console |
 | CL-B07 | Auditar manifesto mesclado de release | AGUARDANDO HOMOLOGAÇÃO | Manifestos do candidato auditados; revalidar artefato final |
 | CL-B08 | Verificar permissões adicionadas indiretamente pelas dependências | AGUARDANDO HOMOLOGAÇÃO | Permissão transitiva signature identificada e justificada; revalidar final |
 | CL-B09 | Comprovar compatibilidade com arquiteturas de 64 bits quando aplicável | AGUARDANDO HOMOLOGAÇÃO | arm64-v8a/x86_64 presentes, 32 bits correspondentes; revalidar final |
-| CL-B10 | Comprovar compatibilidade com páginas de memória de 16 KB | EM TESTES | ELF, PAGE_ALIGNMENT_16K e zipalign PASS (run 47549128098); execução real pendente |
+| CL-B10 | Comprovar compatibilidade com páginas de memória de 16 KB | EM TESTES | Alinhamento estático PASS; runtime 16 KB acionado no CI |
 | CL-B11 | Auditar dependências efetivamente incluídas no AAB | AGUARDANDO HOMOLOGAÇÃO | Relatório releaseRuntimeClasspath e entradas AAB analisados; revalidar final |
-| CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Inventário avançado; servidor, retenção, backup e artefato final pendentes |
+| CL-B12 | Concluir inventário de coleta, tratamento e compartilhamento | EM ANÁLISE | Inventário atualizado com TLS real local; backup, servidor e artefato final pendentes |
 | CL-B13 | Preencher e validar formulário Data Safety | BLOQUEADO | Data Safety preliminar no 33; não enviado |
-| CL-A01 | Avaliar substituição de HTTP por HTTPS no serviço de atualização | AGUARDANDO HOMOLOGAÇÃO | Código HTTPS e testes JVM/Robolectric aprovados; rede real pendente |
-| CL-A02 | Verificar informações transmitidas ao servidor de atualização | EM ANÁLISE | GET inspecionado e simulado; tráfego real e endpoint pendentes |
+| CL-A01 | Avaliar substituição de HTTP por HTTPS no serviço de atualização | AGUARDANDO HOMOLOGAÇÃO | HTTPS real JVM isolado PASS; rede Android e serviço real pendentes |
+| CL-A02 | Verificar informações transmitidas ao servidor de atualização | EM TESTES | 5 grupos TLS real JVM PASS; tráfego Android/endpoint de produção pendentes |
 | CL-A03 | Verificar armazenamento e retenção pelo servidor externo | BLOQUEADO | Obter logs/retenção do operador do endpoint |
 | CL-A04 | Documentar tratamento de informações de hardware | AGUARDANDO HOMOLOGAÇÃO | Inventário de hardware no 09; revisão |
 | CL-A05 | Documentar tratamento de informações de processos Android | AGUARDANDO HOMOLOGAÇÃO | Inventário de processos no 09; revisão |
 | CL-A06 | Documentar tratamento de informações de diagnóstico | AGUARDANDO HOMOLOGAÇÃO | Inventário de diagnóstico no 09; revisão |
 | CL-A07 | Documentar utilização de Build.FINGERPRINT | AGUARDANDO HOMOLOGAÇÃO | Fingerprint ausente nos textos exportáveis; revisão |
-| CL-A08 | Validar compartilhamento e exportação de relatórios | EM TESTES | Fluxo estático identificado; testar clipboard/chooser real |
+| CL-A08 | Validar compartilhamento e exportação de relatórios | EM TESTES | Teste clipboard/chooser e smoke em emulador acionados |
 | CL-A09 | Comprovar direitos de imagens, fontes, ícones e logotipos | BLOQUEADO | OFL/avisos adicionados; autoria imagens/ícones e proveniência TTF pendentes |
 | CL-A10 | Verificar alegações enganosas nas funcionalidades e diagnósticos | AGUARDANDO HOMOLOGAÇÃO | Rótulos corrigidos, teste de ausência/pressão aprovado; revisão funcional |
-| CL-A11 | Verificar interpretações de vínculo oficial com Google ou Android | EM ANÁLISE | Revisão das imagens principais e código; ficha/titularidade pendentes |
-| CL-A12 | Executar testes funcionais da versão release | BLOQUEADO | CI testa debug/lint; falta release final em dispositivo |
-| CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Depende do AAB final, runtime, rede e testes |
-| CL-M01 | Verificar comportamento do backup automático Android | EM TESTES | Backup habilitado; teste restauração real pendente |
+| CL-A11 | Verificar interpretações de vínculo oficial com Google ou Android | EM TESTES | Selo de verificação sem comprovação removido; CI, ficha e titularidade pendentes |
+| CL-A12 | Executar testes funcionais da versão release | EM TESTES | Candidato AAB em teste no emulador; release oficial e cobertura integral pendentes |
+| CL-A13 | Validar ausência de comportamentos proibidos no artefato final | BLOQUEADO | Runtime candidato acionado; depende de artefato final, servidor e homologação |
+| CL-M01 | Verificar comportamento do backup automático Android | EM TESTES | Teste local de backup/restauração acionado; cloud/D2D não comprovados |
 | CL-M02 | Documentar armazenamento local DataStore | AGUARDANDO HOMOLOGAÇÃO | Persistência/reset DataStore Robolectric aprovado; homologação |
 | CL-M03 | Padronizar informações de identificação do desenvolvedor | BLOQUEADO | Identidade divergente, aguarda titular |
 | CL-M04 | Validar histórico de versionamento do aplicativo | BLOQUEADO | VersionCode 1; histórico Play desconhecido |
@@ -87,3 +87,14 @@ Estados acima são correntes. B03 é implementação parcial (aviso informativo)
 Run [47549128098](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47549128098), commit `df902074134813a84858149e109cf340324098a9`, concluído com sucesso. Artifact 15945635113 baixado e inspecionado; SHA-256 do ZIP conferido: `7b3c778f416e8d39fca3dab13a5db24d0c5d1c6cc3168cce2c027b1b75e8ff56`. AAB de auditoria SHA-256 `914d98e2253b23f6c1be13f50e1f0a8630b4f55952b33c8c60cb1601f0838ea7`. `bundletool validate` PASS; configuração `PAGE_ALIGNMENT_16K`; relatório `elf-16kb.txt` termina em `ELF 16 KB static checks: PASS`; APK universal derivado, `zipalign -c -P 16 -v 4`: `Verification successful`. A validação estática do candidato passou; instalação e execução em ambiente Android com páginas de 16 KB não realizadas. CL-B10 permanece EM TESTES. AAB assinado com chave descartável de auditoria, não de publicação.
 
 Situação do ciclo 01: 47 controles avaliados — 13 AGUARDANDO HOMOLOGAÇÃO, 27 BLOQUEADO, 3 EM TESTES, 3 EM ANÁLISE, 1 EM DESENVOLVIMENTO, 0 HOMOLOGADO. Não declarar ciclo encerrado. Pendências externas: titular/nome oficial e contato de privacidade, confirmação do serviço de atualização e tratamento/retenção de dados, titularidade/licenças dos recursos, aprovação e URL pública da política, evidências e declarações do Play Console, configuração segura da assinatura de publicação (não compartilhar chaves/senhas), validação em dispositivo/emulador Android inclusive 16 KB. Sem merge, tag, release ou publicação.
+
+
+## Lote 03 — 05/12/2026
+- Base a810ccee0c4167aa351550c906aa9f4be06dd577. Autorizado continuar ciclo 01, sem merge/publicação.
+- [a3c017d](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/a3c017d896173e0c8b802366d860edabd2b0a9f8): CI de emulador 16 KB e tools/audit/android_runtime.py. Instala APK universal de auditoria assinado com chave descartável, exige PAGE_SIZE=16384 e emulador isolado; navegação 9 rotas, diagnóstico, benchmark, copiar, abrir/cancelar chooser, aviso privacidade, backup/restauração/reset com transporte local e preferência sintética. Sem conta real, envio de relatório ou backup cloud/D2D.
+- [b0cd06b](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/b0cd06bfc40a425f94ab863860fc34b20751ab62): teste Robolectric de conteúdo do clipboard e chooser; tag semântica lista diagnóstico; scripts test_tls.sh/TlsAudit.kt. Teste realizado localmente em JDK 21.0.12.1/Kotlin JVM 1.9.0, fonte UpdateChecker hash Git 8826eb791a30d0eecc4a2f204179a04de6ebdeb9 igual ao remoto. Cinco grupos PASS: rejeição de certificado não confiável antes de requisição, TLS 1.3 GET query sintética/corpo 0 bytes, sem Authorization/Cookie, cabeçalhos Accept/Connection/Host/User-agent, IP 127.0.0.1 e resposta limitada a 300 caracteres, redirect HTTPS, bloqueio de downgrade HTTP e HTTP direto. Confiança de certificado sintético só no processo de teste; sem alteração TLS de produção. Não prova tráfego Android ou retenção de produção. Scripts reproduzem protocolo; execução do clone exato ainda não comprovada.
+- [5be5e83](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/5be5e833123e175a9f07a23e708dd24964f612b0): retirado selo e descrição “Desenvolvedor verificado” sem prova; créditos e contatos preservados. PRIVACY_POLICY_URL por propriedade Gradle/variável de ambiente, vazia por padrão, valida HTTPS/host sem credenciais/fragmento; botão condicional e teste com URL sintética, sem publicar minuta. URL real e aprovação pendentes.
+- CI [47550669300](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47550669300), [47550779017](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47550779017), [47550909948](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47550909948). Última corresponde ao HEAD de código 5be5e83; na consulta estavam em execução. Não declarar novos testes aprovados sem resultado. Baseline anterior run 47549128098: 18 testes, lint 0 erros/70 avisos, AAB e 16 KB estático PASS. Não é homologação da revisão atual.
+- Fontes oficiais consultadas 05/12/2026: [16 KB](https://developer.android.com/guide/practices/page-sizes), [backup/restore](https://developer.android.com/identity/data/testingbackup), [UI Automator](https://developer.android.com/training/testing/other-components/ui-automator), [User Data](https://support.google.com/googleplay/android-developer/answer/10144311), [Data Safety](https://support.google.com/googleplay/android-developer/answer/10787469).
+
+Estado corrente: 27 BLOQUEADO; 13 AGUARDANDO HOMOLOGAÇÃO; 6 EM TESTES; 1 EM ANÁLISE; 0 HOMOLOGADO. 47 IDs preservados. B01 bloqueado por fatos essenciais, não cancelado. A12 em testes no candidato, não release oficial. A02/A11 em testes. Próximo: verificar CI do HEAD, corrigir falhas comprovadas, obter informações do titular, endpoint/logs, direitos, política pública, assinatura e Console. Sem encerrar ciclo 01 ou iniciar 02.
