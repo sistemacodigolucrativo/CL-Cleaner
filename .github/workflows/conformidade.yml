@@ -174,6 +174,20 @@ jobs:
           path: ${{ runner.temp }}/homologacao/
           if-no-files-found: error
           retention-days: 14
+      - name: Compilar instrumentação isolada de rede Release
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle :app:assembleReleaseAndroidTest -PCL_NETWORK_AUDIT=true --no-daemon
+          test_apk=$(find app/build/outputs/apk/androidTest/release -type f -name '*.apk' -print -quit)
+          test -s "$test_apk"
+          sdk_tools=$(dirname "$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -1)")
+          # Instrumentação de app não-debuggable: assinar com a mesma chave descartável do candidato.
+          "$sdk_tools/apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias upload \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$RUNNER_TEMP/network-audit-test.apk" "$test_apk"
+          "$sdk_tools/apksigner" verify "$RUNNER_TEMP/network-audit-test.apk"
       - name: Executar candidato em emulador Android de 16 KB
         if: ${{ success() }}
         timeout-minutes: 30
@@ -251,8 +265,11 @@ jobs:
           set +e
           python3 tools/audit/android_runtime.py "$RUNNER_TEMP/audit-universal.apk" audit/runtime
           result=$?
+          # Executar rede independentemente de uma falha de navegação; não mascarar nenhuma falha.
+          python3 tools/audit/android_network.py "$RUNNER_TEMP/audit-universal.apk" "$RUNNER_TEMP/network-audit-test.apk" audit/network
+          network_result=$?
           adb logcat -d -s AndroidRuntime:E libc:F > audit/runtime/crash-log.txt
-          exit "$result"
+          if [ "$result" -ne 0 ] || [ "$network_result" -ne 0 ]; then exit 1; fi
       - name: Guardar evidências (sem chave e sem AAB de distribuição)
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

@@ -29,6 +29,10 @@ val unsignedHomologation = providers.gradleProperty("CL_UNSIGNED_HOMOLOGATION")
 
 android {
   namespace = "com.example"
+  // Instrumentação de auditoria opt-in; o APK de produção não inclui testes nem certificados.
+  if (providers.gradleProperty("CL_NETWORK_AUDIT").orElse("false").get() == "true") {
+    testBuildType = "release"
+  }
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
