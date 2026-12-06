@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +43,9 @@ import com.example.ui.BenchmarkUiState
 import com.example.data.model.SystemOverviewState
 import com.example.data.model.RamSnapshot
 import com.example.data.model.StorageSnapshot
+import com.example.data.model.StorageCapacitySample
+import com.example.data.model.MetricInstance
+import com.example.data.model.MetricSampleTime
 import com.example.ui.screens.RamScreen
 import com.example.ui.screens.StorageScreen
 import com.example.data.model.AppPreferences
@@ -602,7 +606,13 @@ class KernelXTestSuite {
         assertTrue(missing.contains("Utilizada: Não disponível"))
         assertTrue(missing.contains("Utilizado: Não disponível"))
         val ram = RamSnapshot(totalBytes = 1024L, availableBytes = 1024L, usageAvailable = true)
-        val storage = StorageSnapshot(internalTotalBytes = 1024L, internalAvailableBytes = 1024L, usageAvailable = true)
+        val untracked = StorageSnapshot(internalTotalBytes = 1024L, internalAvailableBytes = 1024L, usageAvailable = true)
+        val untrackedReport = repo.buildDeviceReport(SystemOverviewState(storage = untracked), null, null)
+        assertTrue(untrackedReport.contains("Utilizado: Não disponível ou desatualizado"))
+        val sample = requireNotNull(StorageCapacitySample.create(1024L, 1024L,
+            MetricInstance.StorageVolume("test-volume"),
+            MetricSampleTime(SystemClock.elapsedRealtime(), System.currentTimeMillis()), 60_000L))
+        val storage = untracked.copy(internalReading = sample.usage)
         val present = repo.buildDeviceReport(SystemOverviewState(ram = ram, storage = storage), null, null)
         assertTrue(present.contains("Utilizada: 0 B (0%)"))
         assertTrue(present.contains("Utilizado: 0 B (0%)"))
