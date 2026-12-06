@@ -1,5 +1,15 @@
 # 28 — CI-CD E GITHUB ACTIONS
 
+## Checkpoint ET-01.04-A — terceira tentativa iniciada (06/12/2026)
+
+Este registro atualiza os estados anteriores de CI, preservando seu histórico. Na consulta, `correcoes` estava em `05dd54df9c373bb1f64bebc8aa202a9ea37e4574` e `main` em `db6a0784857b7627dc014c41d8546b8d577051fd`. A revisão técnica candidata é `2dafa420dd3a08efaa953c747bf827819e1d3ca0`; os três commits seguintes alteraram apenas documentação. O titular autorizou continuar a ET-01 e coordenar múltiplas ações.
+
+[Run 47643400577](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47643400577), tentativa 2, job 146063713671: **FAILURE** na execução em emulador, com `Elemento não localizado: Visão Geral`. O artefato 15984959684 registra 99 testes unitários, zero falhas e ignorados; lint, build e validações de 16 KB passaram. O relatório runtime bloqueou os outros quatro grupos. A hierarquia de UI mostra o diálogo `Pixel Launcher isn't responding`; também há exceção do Google Play Services. A causa definitiva não está comprovada. Instrumentação de rede: 12 requisições de teste PASS. Na tentativa 1 houve HTTP 429 na inicialização Robolectric, falha separada.
+
+Foi solicitada a reexecução dos jobs falhos e a tentativa seguinte começou como job **146066682971**, ainda em andamento na consulta, mesma run e SHA. Não considerar gate aprovado até verificar resultado completo, tentativa, logs e artefatos. Enquanto o CI executa, foram analisados os pontos independentes da ET-01.04-B: expiração dos detalhes de RAM, frequência antiga por núcleo e precedência de leitura térmica fresca; nenhuma integração técnica da 04-B realizada. Pontos exigem tratamento e testes sem antecipar ET-02/03/04.
+
+Ponto de continuidade: verificar resultado e evidências da nova tentativa; investigar falhas sem presumir que sejam de infraestrutura. Somente após gate 04-A, integrar 04-B, validar revisão integrada, seguir 01.05 e 01.06. Contagem permanece ET-01 **3/6**, plano **3/44**, zero ETs e zero ATs integralmente concluídos; AT-25 e publicação suspensos. Nenhuma homologação física/formal inferida.
+
 ## Diretriz vigente — continuidade ET-01 a ET-08 e paralelismo condicionado (06/12/2026)
 
 Atualização exclusivamente documental solicitada pelo titular. A referência normativa é a tabela de 44 passos do documento 40, seção 9.4; o mapa abaixo esclarece a ordem de dependências, não altera critérios de aceite, escopo, numeração, autorização ou contagem de ATs. Este bloco prevalece sobre interpretações de execução estritamente serial das ETs independentes e sobre estados operacionais antigos; conservar registros históricos e evidências.
