@@ -1,7 +1,7 @@
 # 31 — MATRIZ DE RASTREABILIDADE
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES. Revisão anterior aprovada `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos, 1 instrumentado/12 GET TLS1.3; lint 0 erros/78 avisos). Revisão funcional atual `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) em execução na consulta; não extrapolar resultados anteriores. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES, aguardando somente revalidação de dois grupos runtime. Revisão funcional `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) FAIL global: 29/29 unitários, lint 0 erros/78 avisos, build/16 KB, privacidade, backup e rede PASS; navegação e diagnóstico interrompidos por falha do ambiente Android (system_server SIGSEGV e DeadSystemException). [Revalidação focal 47588084448](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47588084448) em execução, reutiliza APK original, sem recompilar. Referência técnica Ciclo 01: 4e9d51b, run 47581328958 PASS. Não declarar homologação integral nem apagar FAIL original. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
 Os 47 IDs e evidências atuais na matriz abaixo permanecem íntegros. 24 aguardam homologação e 23 bloqueados; nenhum homologado. CL-A02/B12 validados no cenário candidato. A matriz de Ciclo 02 começa separadamente:
 
@@ -11,7 +11,9 @@ Os 47 IDs e evidências atuais na matriz abaixo permanecem íntegros. 24 aguarda
 
 Não rebaixar nem homologar itens por inferência.
 
-**Atualização C02-01 (prevalece sobre a abertura do ciclo):** Matriz C02-01 atual: IMPLEMENTADO / EM TESTES, commit a08112b; arquivos KernelXViewModel, KernelXApp, SettingsScreen, PreferenceWriteFeedback e testes. Critérios: só confirmar após store, erro sanitizado/registro PREFERENCES, cancelamento, sem mudança de defaults; 5 novos testes e regressão CI 47584968720 pendentes. Matriz dos 47 controles anteriores preservada.
+**Atualização C02-01 (prevalece sobre a abertura do ciclo):** Matriz C02-01 atual: IMPLEMENTADO / EM TESTES, commit a08112b; arquivos KernelXViewModel, KernelXApp, SettingsScreen, PreferenceWriteFeedback e testes. Critérios: só confirmar após store, erro sanitizado/registro PREFERENCES, cancelamento, sem mudança de defaults; 5 novos testes e regressão revalidação focal pendentes. Matriz dos 47 controles anteriores preservada.
+
+**Revalidação focal — estado atual:** C02-01: 29 unitários PASS, demais evidências aprovadas reutilizadas exclusivamente para o mesmo APK original. Somente navegação e diagnóstico serão revalidados no run focal 47588084448; resultado pendente. Ver doc 38. C02-01 EM TESTES; run 47584968720 + 47588084448, artefatos e hashes no doc 38.
 
 [Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
 

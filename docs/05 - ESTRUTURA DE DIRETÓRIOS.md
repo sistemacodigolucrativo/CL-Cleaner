@@ -1,15 +1,16 @@
 # 05 — ESTRUTURA DE DIRETÓRIOS
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES. Revisão anterior aprovada `4e9d51b45b22748d5d69924df104f8019111b4c6`, [run 47581328958](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47581328958) (24 testes unitários, 5 grupos, 1 instrumentado/12 GET TLS 1.3; lint 0 erros/78 avisos). Revisão funcional atual `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) em execução na consulta; não extrapolar resultados anteriores. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução, C02-01 IMPLEMENTADO / EM TESTES, aguardando somente revalidação de dois grupos runtime. Revisão funcional `a08112b656f526097e7a8a410273cc526426bc81`, [run 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) FAIL global: 29/29 unitários, lint 0 erros/78 avisos, build/16 KB, privacidade, backup e rede PASS; navegação e diagnóstico interrompidos por falha do ambiente Android (system_server SIGSEGV e DeadSystemException). [Revalidação focal 47588084448](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47588084448) em execução, reutiliza APK original, sem recompilar. Referência técnica Ciclo 01: 4e9d51b, run 47581328958 PASS. Não declarar homologação integral nem apagar FAIL original. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
-Inventário atual de código e recursos (88 blobs não Markdown, revisão funcional `a08112b656f526097e7a8a410273cc526426bc81`; CI atual pendente). Baseline Ciclo 01 aprovado tinha 86 blobs. C02-01 modificou 4 arquivos e acrescentou 2; histórico inicial abaixo não representa a árvore atual.
+Inventário atual (90 blobs não Markdown, revisão `82e0563d555633634776d2cedfb5027666886e3e`): revisão funcional a08112b preservada; apenas dois arquivos de automação focal adicionados. Comparar com HEAD a cada retomada.
 
 | Caminho | SHA Git | Bytes |
 | --- | --- | ---: |
 | `.env.example` | `8609a88b1c3a806fd8a82a9d119b7f40d6fe0cba` | 388 |
 | `.github/workflows/build.yml` | `90578cd589995846c4af0a555e8cb23d28c4323e` | 890 |
 | `.github/workflows/conformidade.yml` | `c66e8c1eedb7ba0c40f53a5b342966d393535de3` | 15719 |
+| `.github/workflows/revalidacao-c02-01.yml` | `bd31d6448313930ecf956ff7bb59e1b6728de22b` | 7014 |
 | `.gitignore` | `2cbead96443141841569282794b6230b99022fba` | 253 |
 | `app/.gitignore` | `796b96d1c402326528b4ba3c12ee9d92d0e212e9` | 7 |
 | `app/build.gradle.kts` | `951d1e7fd8d374654e77753d122445b8db0bec9e` | 7270 |
@@ -95,6 +96,7 @@ Inventário atual de código e recursos (88 blobs não Markdown, revisão funcio
 | `tools/audit/android_network.py` | `a9eafdd3d9ade6f615d33d813a0064a2625b2a53` | 6269 |
 | `tools/audit/android_runtime.py` | `1d9df8ca83734cf6b3659c1b73da0508ecb8e815` | 9355 |
 | `tools/audit/test_tls.sh` | `a9c6a8029ccf028329e83cf3c3ae610bbbc6ff93` | 1379 |
+| `tools/revalidation/c02_01_runtime.py` | `9a76097bebd8b699e655a591eb377e7199ef1205` | 9211 |
 
 [Relatório 37](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md) · [Ciclo 02](38%20-%20ABERTURA%20DO%20CICLO%2002.md).
 
