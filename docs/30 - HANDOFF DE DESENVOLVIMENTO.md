@@ -1,5 +1,11 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Adendo local — teste integrado com mutação efetiva (06/12/2026)
+
+A ponta de preparação local é `d022c1aa4a625fa74e94cdf1e7c2c927b8e5f082`, branch `work/et01-04b`, diretório temporário `/workspace/scratch/9d1e35af567d/cl-cleaner`. O teste integrado de cancelamento preparado exige que caches/histórico de fato tenham mudado antes da CancellationException e verifica sua restauração posterior. O ponto de injeção é interno, nulo por padrão e precisa ser revisado. Ainda NÃO foi integrado, compilado nem executado. O mesmo branch local contém histórico ET-01.05, que deve permanecer separado até fechamento dos gates da 01.04; selecionar apenas SystemTelemetryRepository.kt e KernelXTestSuite.kt ao integrar o teste de cancelamento, depois de confirmar CI e equivalência do HEAD.
+
+O candidato `d334532` segue no [run 47652686995](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47652686995), tentativa posterior à falha HTTP 429; verificar resultado real e artefatos. Contagem formal ET-01 3/6, plano 3/44. Sem homologação/publicação.
+
 ## Adendo de preparação — teste integrado de cancelamento e tempo do histórico (06/12/2026)
 
 A ponta **local e não integrada** é `69da0e1d6416dbb083ab6dba85c092f236caa2d4`, branch `work/et01-04b`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`; o ambiente temporário pode desaparecer. Inclui duas frentes separadas que NÃO devem ser integradas juntas antes dos respectivos gates:
