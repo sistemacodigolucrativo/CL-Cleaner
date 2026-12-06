@@ -59,7 +59,7 @@ fun StorageScreen(
                     SectionHeader(
                         title = "Armazenamento Interno",
                         icon = Icons.Rounded.SdStorage,
-                        badgeText = "${storage.internalUsedPercent.roundToInt()}% OCUPADO"
+                        badgeText = storage.internalUsedPercent.takeIf { storage.usageAvailable }?.let { "${it.roundToInt()}% OCUPADO" } ?: "N/D"
                     )
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(
@@ -67,20 +67,20 @@ fun StorageScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         StorageDonutChart(
-                            usedPercent = storage.internalUsedPercent,
+                            usedPercent = storage.internalUsedPercent.takeIf { storage.usageAvailable },
                             centerLabel = "UTILIZADO",
                             size = 148.dp
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            TelemetrySpecRow("Capacidade Total", formatBytes(storage.internalTotalBytes))
-                            TelemetrySpecRow("Espaço Utilizado", formatBytes(storage.internalUsedBytes), valueColor = ext.cyanAccent)
-                            TelemetrySpecRow("Espaço Disponível", formatBytes(storage.internalAvailableBytes), valueColor = ext.cyberGreen)
-                            TelemetrySpecRow("Ocupação", "${String.format(java.util.Locale.US, "%.1f", storage.internalUsedPercent)}%")
+                            TelemetrySpecRow("Capacidade Total", storage.internalTotalBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) })
+                            TelemetrySpecRow("Espaço Utilizado", storage.internalUsedBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyanAccent)
+                            TelemetrySpecRow("Espaço Disponível", storage.internalAvailableBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyberGreen)
+                            TelemetrySpecRow("Ocupação", storage.internalUsedPercent.takeIf { storage.usageAvailable }?.let { String.format(java.util.Locale.US, "%.1f%%", it) })
                         }
                     }
                     Spacer(modifier = Modifier.height(14.dp))
-                    LinearMetricBar(progressPercent = storage.internalUsedPercent, heightDp = 10)
+                    LinearMetricBar(progressPercent = storage.internalUsedPercent.takeIf { storage.usageAvailable }, heightDp = 10)
                 }
             }
 

@@ -336,14 +336,15 @@ fun RealtimeLineChart(
 
 @Composable
 fun StorageDonutChart(
-    usedPercent: Float,
+    usedPercent: Float?,
     centerLabel: String,
     modifier: Modifier = Modifier,
     size: Dp = 148.dp
 ) {
     val ext = LocalKernelXColors.current
+    val validPercent = usedPercent?.takeIf { it.isFinite() && it in 0f..100f }
     val animatedPctState = animateFloatAsState(
-        targetValue = usedPercent.coerceIn(0f, 100f),
+        targetValue = validPercent ?: 0f,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "storage_donut"
     )
@@ -351,8 +352,9 @@ fun StorageDonutChart(
         derivedStateOf { animatedPctState.value.roundToInt() }
     }
     val usedColor = when {
-        usedPercent >= 90f -> ext.crimsonCrit
-        usedPercent >= 78f -> ext.amberAlert
+        validPercent == null -> ext.cardBorder
+        validPercent >= 90f -> ext.crimsonCrit
+        validPercent >= 78f -> ext.amberAlert
         else -> ext.cyanAccent
     }
     val trackColor = ext.gridLine
@@ -387,7 +389,7 @@ fun StorageDonutChart(
                             style = trackStroke
                         )
                         val sweep = (animatedPctState.value / 100f) * 360f
-                        if (sweep > 0.5f) {
+                        if (validPercent != null && validPercent > 0f && sweep > 0.5f) {
                             drawArc(
                                 brush = sweepBrush,
                                 startAngle = -90f,
@@ -403,7 +405,7 @@ fun StorageDonutChart(
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "$displayIntPct%",
+                text = if (validPercent == null) "N/D" else "$displayIntPct%",
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontFamily = JetBrainsMonoFontFamily,
                     fontWeight = FontWeight.Bold

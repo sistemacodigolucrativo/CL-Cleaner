@@ -65,15 +65,15 @@ fun AndroidSystemScreen(
                     SectionHeader(
                         title = "Sistema Operativo Android",
                         icon = Icons.Rounded.Android,
-                        badgeText = "API ${sys.apiLevel}"
+                        badgeText = if (sys.apiLevel > 0) "API ${sys.apiLevel}" else "N/D"
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     TelemetrySpecRow("Versão do Android", sys.androidVersion, valueColor = ext.cyanAccent)
-                    TelemetrySpecRow("Nível de API (SDK)", "${sys.apiLevel}")
+                    TelemetrySpecRow("Nível de API (SDK)", sys.apiLevel.takeIf { it > 0 }?.toString())
                     TelemetrySpecRow("Patch de Segurança", sys.securityPatch)
                     TelemetrySpecRow("Arquitetura do Sistema", sys.osArch)
                     TelemetrySpecRow("Máquina Virtual (Runtime)", sys.javaVmVersion)
-                    TelemetrySpecRow("Tempo de Funcionamento", formatUptime(sys.uptimeMillis))
+                    TelemetrySpecRow("Tempo de Funcionamento", if (sys.apiLevel > 0) formatUptime(sys.uptimeMillis) else null)
                 }
             }
 
@@ -162,7 +162,7 @@ fun AndroidSystemScreen(
                             appendLine("Kernel: ${sys.kernelVersion}")
                             appendLine("Arquitetura: ${sys.osArch}")
                             appendLine("Hardware: ${sys.hardware} / Board: ${sys.board}")
-                            appendLine("Uptime: ${formatUptime(sys.uptimeMillis)}")
+                            appendLine("Uptime: ${if (sys.apiLevel > 0) formatUptime(sys.uptimeMillis) else "Não disponível"}")
                         }
                         clipboard.setText(AnnotatedString(summary))
                         onShowMessage("Especificações do sistema copiadas.")

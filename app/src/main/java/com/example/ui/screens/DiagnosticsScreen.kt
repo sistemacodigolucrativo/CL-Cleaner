@@ -377,8 +377,7 @@ fun DiagnosticsScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     LinearMetricBar(
-                        progressPercent = (diagnosticState as? DiagnosticUiState.Completed)?.report?.healthScorePercent?.toFloat()
-                            ?: (100f - state.ram.usagePercent).coerceIn(10f, 100f),
+                        progressPercent = (diagnosticState as? DiagnosticUiState.Completed)?.report?.healthScorePercent?.toFloat(),
                         heightDp = 6
                     )
                     Spacer(modifier = Modifier.height(12.dp))

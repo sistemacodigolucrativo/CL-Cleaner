@@ -169,10 +169,10 @@ fun TelemetrySpecRow(
 ) {
     val isUnavailable = value.isNullOrBlank() || value.equals("Não disponível", ignoreCase = true)
     val displayValue = if (isUnavailable) "Não disponível" else value!!
-    val resolvedColor = valueColor ?: if (isUnavailable) {
+    val resolvedColor = if (isUnavailable) {
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     } else {
-        MaterialTheme.colorScheme.onSurface
+        valueColor ?: MaterialTheme.colorScheme.onSurface
     }
 
     Row(
@@ -206,20 +206,22 @@ fun TelemetrySpecRow(
 
 @Composable
 fun LinearMetricBar(
-    progressPercent: Float,
+    progressPercent: Float?,
     modifier: Modifier = Modifier,
     heightDp: Int = 8,
     accentColor: Color = LocalKernelXColors.current.cyanAccent
 ) {
     val ext = LocalKernelXColors.current
+    val validProgress = progressPercent?.takeIf { it.isFinite() && it in 0f..100f }
     val animatedState = animateFloatAsState(
-        targetValue = (progressPercent.coerceIn(0f, 100f)) / 100f,
+        targetValue = (validProgress ?: 0f) / 100f,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "linear_metric"
     )
     val endColor = when {
-        progressPercent >= 90f -> ext.crimsonCrit
-        progressPercent >= 78f -> ext.amberAlert
+        validProgress == null -> ext.cardBorder
+        validProgress >= 90f -> ext.crimsonCrit
+        validProgress >= 78f -> ext.amberAlert
         else -> accentColor
     }
     val trackColor = ext.gridLine
@@ -238,11 +240,13 @@ fun LinearMetricBar(
             color = trackColor,
             cornerRadius = corner
         )
-        val fillRatio = animatedState.value.coerceAtLeast(0.02f)
-        drawRoundRect(
-            brush = barBrush,
-            size = Size(width = size.width * fillRatio, height = size.height),
-            cornerRadius = corner
-        )
+        val fillRatio = animatedState.value
+        if (validProgress != null && validProgress > 0f && fillRatio > 0f) {
+            drawRoundRect(
+                brush = barBrush,
+                size = Size(width = size.width * fillRatio, height = size.height),
+                cornerRadius = corner
+            )
+        }
     }
 }

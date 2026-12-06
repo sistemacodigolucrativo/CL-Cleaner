@@ -163,7 +163,7 @@ fun DashboardScreen(
                             )
                         }
                         Text(
-                            text = formatUptime(state.systemInfo.uptimeMillis),
+                            text = if (state.systemInfo.apiLevel > 0) formatUptime(state.systemInfo.uptimeMillis) else "N/D",
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontWeight = FontWeight.Bold
@@ -195,10 +195,10 @@ fun DashboardScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             CircularTelemetryGauge(
-                                progress = state.ram.usagePercent,
+                                progress = state.ram.usagePercent.takeIf { state.ram.usageAvailable },
                                 title = "MEMÓRIA RAM",
-                                centerValueText = "${state.ram.usagePercent.roundToInt()}%",
-                                subtitleText = "${formatBytes(state.ram.usedBytes)} / ${formatBytes(state.ram.totalBytes)}",
+                                centerValueText = state.ram.usagePercent.takeIf { state.ram.usageAvailable }?.let { "${it.roundToInt()}%" } ?: "N/D",
+                                subtitleText = if (state.ram.usageAvailable) "${formatBytes(state.ram.usedBytes)} / ${formatBytes(state.ram.totalBytes)}" else "Não disponível",
                                 primaryColor = ext.cyanAccent,
                                 secondaryColor = ext.electricBlue
                             )
@@ -232,10 +232,10 @@ fun DashboardScreen(
                 ) {
                     DashboardMetricTile(
                         title = "Memória RAM",
-                        primaryValue = "${state.ram.usagePercent.roundToInt()}%",
-                        line1 = "Usada: ${formatBytes(state.ram.usedBytes)}",
-                        line2 = "Livre: ${formatBytes(state.ram.availableBytes)}",
-                        progressPercent = state.ram.usagePercent,
+                        primaryValue = state.ram.usagePercent.takeIf { state.ram.usageAvailable }?.let { "${it.roundToInt()}%" } ?: "N/D",
+                        line1 = "Usada: ${if (state.ram.usageAvailable) formatBytes(state.ram.usedBytes) else "N/D"}",
+                        line2 = "Livre: ${if (state.ram.usageAvailable) formatBytes(state.ram.availableBytes) else "N/D"}",
+                        progressPercent = state.ram.usagePercent.takeIf { state.ram.usageAvailable },
                         icon = Icons.Rounded.Memory,
                         accent = ext.cyanAccent,
                         testTag = "dash_card_ram",
@@ -247,7 +247,7 @@ fun DashboardScreen(
                         primaryValue = state.cpu.usagePercent?.let { "${it.roundToInt()}%" } ?: "N/D",
                         line1 = "${state.cpu.coreCount} núcleos • ${state.cpu.supportedAbis.firstOrNull() ?: "ABI"}",
                         line2 = state.cpu.usageSourceLabel,
-                        progressPercent = state.cpu.usagePercent ?: 0f,
+                        progressPercent = state.cpu.usagePercent,
                         icon = Icons.Rounded.DeveloperBoard,
                         accent = ext.electricBlue,
                         testTag = "dash_card_cpu",
@@ -275,7 +275,7 @@ fun DashboardScreen(
                         primaryValue = tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "N/D",
                         line1 = "Estado: ${state.thermal.thermalStatusLabel}",
                         line2 = state.thermal.tempSource,
-                        progressPercent = tempC?.let { ((it / 70f) * 100f).coerceIn(0f, 100f) } ?: 0f,
+                        progressPercent = tempC?.let { ((it / 70f) * 100f).coerceIn(0f, 100f) },
                         icon = Icons.Rounded.Thermostat,
                         accent = tempColor,
                         testTag = "dash_card_thermal",
@@ -291,7 +291,7 @@ fun DashboardScreen(
                         line2 = state.battery.temperatureCelsius?.let {
                             "Temp: ${String.format(Locale.US, "%.1f °C", it)}"
                         } ?: "Temp: Não disponível",
-                        progressPercent = battPct?.toFloat() ?: 0f,
+                        progressPercent = battPct?.toFloat(),
                         icon = if (state.battery.isCharging) Icons.Rounded.BatteryChargingFull else Icons.Rounded.BatteryStd,
                         accent = if (state.battery.isCharging) ext.cyberGreen else ext.cyanAccent,
                         testTag = "dash_card_battery",
@@ -327,7 +327,7 @@ fun DashboardScreen(
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "${state.storage.internalUsedPercent.roundToInt()}%",
+                                text = state.storage.internalUsedPercent.takeIf { state.storage.usageAvailable }?.let { "${it.roundToInt()}%" } ?: "N/D",
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontWeight = FontWeight.Bold
@@ -344,19 +344,19 @@ fun DashboardScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    LinearMetricBar(progressPercent = state.storage.internalUsedPercent, heightDp = 10)
+                    LinearMetricBar(progressPercent = state.storage.internalUsedPercent.takeIf { state.storage.usageAvailable }, heightDp = 10)
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Utilizado: ${formatBytes(state.storage.internalUsedBytes)}",
+                            text = "Utilizado: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalUsedBytes) else "N/D"}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "Disponível: ${formatBytes(state.storage.internalAvailableBytes)}",
+                            text = "Disponível: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalAvailableBytes) else "N/D"}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontFamily = JetBrainsMonoFontFamily
                             ),
@@ -444,7 +444,7 @@ private fun DashboardMetricTile(
     primaryValue: String,
     line1: String,
     line2: String,
-    progressPercent: Float,
+    progressPercent: Float?,
     icon: ImageVector,
     accent: Color,
     testTag: String,
@@ -485,7 +485,7 @@ private fun DashboardMetricTile(
                     fontFamily = JetBrainsMonoFontFamily,
                     fontWeight = FontWeight.Bold
                 ),
-                color = accent
+                color = if (progressPercent == null) MaterialTheme.colorScheme.onSurfaceVariant else accent
             )
         }
         Spacer(modifier = Modifier.height(10.dp))

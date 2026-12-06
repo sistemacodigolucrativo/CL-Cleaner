@@ -62,8 +62,20 @@ fun RamScreen(
                     SectionHeader(
                         title = "Análise da Memória RAM",
                         icon = Icons.Rounded.Memory,
-                        badgeText = if (ram.lowMemory) "MEMÓRIA BAIXA" else "ESTÁVEL",
-                        badgeColor = if (ram.lowMemory) ext.crimsonCrit else ext.cyberGreen
+                        badgeText = when {
+                            ram.lowMemory -> "MEMÓRIA BAIXA"
+                            !ram.usageAvailable -> "N/D"
+                            ram.usagePercent >= 92f -> "CRÍTICO"
+                            ram.usagePercent >= 80f -> "ATENÇÃO"
+                            else -> "ESTÁVEL"
+                        },
+                        badgeColor = when {
+                            ram.lowMemory -> ext.crimsonCrit
+                            !ram.usageAvailable -> MaterialTheme.colorScheme.onSurfaceVariant
+                            ram.usagePercent >= 92f -> ext.crimsonCrit
+                            ram.usagePercent >= 80f -> ext.amberAlert
+                            else -> ext.cyberGreen
+                        }
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(
@@ -71,22 +83,22 @@ fun RamScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CircularTelemetryGauge(
-                            progress = ram.usagePercent,
+                            progress = ram.usagePercent.takeIf { ram.usageAvailable },
                             title = "OCUPAÇÃO",
-                            centerValueText = "${ram.usagePercent.roundToInt()}%",
-                            subtitleText = formatBytes(ram.totalBytes),
+                            centerValueText = ram.usagePercent.takeIf { ram.usageAvailable }?.let { "${it.roundToInt()}%" } ?: "N/D",
+                            subtitleText = if (ram.usageAvailable) formatBytes(ram.totalBytes) else "Não disponível",
                             size = 136.dp
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            TelemetrySpecRow("RAM Total", formatBytes(ram.totalBytes))
-                            TelemetrySpecRow("RAM Utilizada", formatBytes(ram.usedBytes), valueColor = ext.cyanAccent)
-                            TelemetrySpecRow("RAM Disponível", formatBytes(ram.availableBytes), valueColor = ext.cyberGreen)
-                            TelemetrySpecRow("Limiar Crítico", formatBytes(ram.thresholdBytes))
+                            TelemetrySpecRow("RAM Total", ram.totalBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) })
+                            TelemetrySpecRow("RAM Utilizada", ram.usedBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyanAccent)
+                            TelemetrySpecRow("RAM Disponível", ram.availableBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyberGreen)
+                            TelemetrySpecRow("Limiar Crítico", ram.thresholdBytes.takeIf { it > 0L }?.let { formatBytes(it) })
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
-                    LinearMetricBar(progressPercent = ram.usagePercent, heightDp = 10)
+                    LinearMetricBar(progressPercent = ram.usagePercent.takeIf { ram.usageAvailable }, heightDp = 10)
                 }
             }
 

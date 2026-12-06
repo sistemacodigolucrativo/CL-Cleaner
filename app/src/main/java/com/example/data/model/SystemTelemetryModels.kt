@@ -2,6 +2,8 @@ package com.example.data.model
 
 import androidx.compose.runtime.Immutable
 
+enum class TelemetrySubsystem { RAM, CPU, STORAGE, BATTERY, THERMAL, SYSTEM }
+
 enum class TelemetryScope {
     OVERVIEW,
     RAM,
@@ -163,7 +165,9 @@ data class SystemOverviewState(
     val cpuHistory: List<Float> = emptyList(),
     val overallStatus: SystemHealthStatus = SystemHealthStatus.NOT_EVALUATED,
     val overallSummary: String = "A inicializar telemetria...",
-    val lastUpdatedMillis: Long = 0L
+    val lastUpdatedMillis: Long = 0L,
+    // Failures observed at the collector boundary; missing data alone is not access denial.
+    val collectionIssues: Map<TelemetrySubsystem, MetricIssue> = emptyMap()
 )
 
 enum class DiagnosticStatus {

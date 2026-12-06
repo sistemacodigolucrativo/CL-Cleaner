@@ -53,7 +53,7 @@ class ExampleRobolectricTest {
         assertEquals("Não disponível", ram.measuredValue)
         assertEquals(DiagnosticStatus.UNAVAILABLE, storage.status)
         assertEquals("Não disponível", storage.measuredValue)
-        val high = repo.runFullDiagnostics(SystemOverviewState(ram = RamSnapshot(totalBytes = 1000L, usagePercent = 96f)))
+        val high = repo.runFullDiagnostics(SystemOverviewState(ram = RamSnapshot(totalBytes = 1000L, availableBytes = 40L, usedBytes = 960L, usagePercent = 96f, usageAvailable = true)))
         val highRam = high.checks.first { it.id == "ram_check" }
         assertEquals(DiagnosticStatus.CRITICAL, highRam.status)
         assertTrue(highRam.detail.contains("elevada"))

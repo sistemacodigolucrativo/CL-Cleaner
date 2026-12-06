@@ -31,6 +31,9 @@ import com.example.data.model.StorageVolumeInfo
 import com.example.data.model.SystemHealthStatus
 import com.example.data.model.SystemOverviewState
 import com.example.data.model.TelemetryScope
+import com.example.data.model.TelemetrySubsystem
+import com.example.data.model.MetricIssue
+import kotlinx.coroutines.CancellationException
 import com.example.data.model.ThermalSnapshot
 import com.example.data.model.ThermalZoneReading
 import kotlinx.coroutines.Dispatchers
@@ -129,59 +132,58 @@ class SystemTelemetryRepository(private val context: Context) {
             val includeAllStorage = scope == TelemetryScope.STORAGE || scope == TelemetryScope.DIAGNOSTICS
             val includeAllThermal = scope == TelemetryScope.BATTERY || scope == TelemetryScope.DIAGNOSTICS
 
-            val (ram, cpu, storage, battAndThermal) = coroutineScope {
+            val (ramOutcome, cpuOutcome, storageOutcome, battAndThermal) = coroutineScope {
                 val ramDeferred = async {
-                    collectRamSnapshot(
-                        includeDetails = includeRamDetails,
-                        nowMs = nowMs,
-                        forceRefresh = forceRefresh
-                    )
+                    collectIsolated { collectRamSnapshot(includeRamDetails, nowMs, forceRefresh) }
                 }
                 val cpuDeferred = async {
-                    collectCpuSnapshot(
-                        includePerCoreFreqs = includeCoreFreqs,
-                        includeGpu = includeGpu,
-                        nowMs = nowMs,
-                        forceRefresh = forceRefresh
-                    )
+                    collectIsolated { collectCpuSnapshot(includeCoreFreqs, includeGpu, nowMs, forceRefresh) }
                 }
                 val storageDeferred = async {
-                    collectStorageSnapshot(
-                        includeSecondaryVolumes = includeAllStorage,
-                        nowMs = nowMs,
-                        forceRefresh = forceRefresh
-                    )
+                    collectIsolated { collectStorageSnapshot(includeAllStorage, nowMs, forceRefresh) }
                 }
                 val battThermalDeferred = async {
-                    val battery = collectBatterySnapshot()
-                    val thermal = collectThermalSnapshot(
-                        batteryTemp = battery.temperatureCelsius,
-                        scanAllZones = includeAllThermal,
-                        nowMs = nowMs,
-                        forceRefresh = forceRefresh
-                    )
+                    val battery = collectIsolated { collectBatterySnapshot() }
+                    val thermal = collectIsolated {
+                        collectThermalSnapshot(
+                            batteryTemp = battery.valueOrNull()?.temperatureCelsius,
+                            scanAllZones = includeAllThermal,
+                            nowMs = nowMs,
+                            forceRefresh = forceRefresh
+                        )
+                    }
                     battery to thermal
                 }
-                QuadResult(
-                    ramDeferred.await(),
-                    cpuDeferred.await(),
-                    storageDeferred.await(),
-                    battThermalDeferred.await()
-                )
+                QuadResult(ramDeferred.await(), cpuDeferred.await(), storageDeferred.await(), battThermalDeferred.await())
             }
 
-            val (battery, thermal) = battAndThermal
-            val systemInfo = getOrBuildSystemInfo(nowMs)
+            val (batteryOutcome, thermalOutcome) = battAndThermal
+            val systemOutcome = collectIsolated { getOrBuildSystemInfo(nowMs) }
+            val ram = ramOutcome.valueOrNull() ?: RamSnapshot()
+            val cpu = cpuOutcome.valueOrNull() ?: CpuSnapshot(usageSourceLabel = "Não disponível")
+            val storage = storageOutcome.valueOrNull() ?: StorageSnapshot()
+            val battery = batteryOutcome.valueOrNull() ?: BatterySnapshot()
+            val thermal = thermalOutcome.valueOrNull() ?: ThermalSnapshot()
+            val systemInfo = systemOutcome.valueOrNull() ?: AndroidSystemInfo()
+            val collectionIssues = buildMap<TelemetrySubsystem, MetricIssue> {
+                listOf(
+                    TelemetrySubsystem.RAM to ramOutcome,
+                    TelemetrySubsystem.CPU to cpuOutcome,
+                    TelemetrySubsystem.STORAGE to storageOutcome,
+                    TelemetrySubsystem.BATTERY to batteryOutcome,
+                    TelemetrySubsystem.THERMAL to thermalOutcome,
+                    TelemetrySubsystem.SYSTEM to systemOutcome
+                ).forEach { (subsystem, outcome) ->
+                    if (outcome is CollectionOutcome.Failure) put(subsystem, outcome.issue)
+                }
+            }
 
-            ramHistoryBuffer.addLast(ram.usagePercent)
-            if (ramHistoryBuffer.size > MAX_HISTORY) ramHistoryBuffer.removeFirst()
+            // Transitional contiguous history: never draw a false zero or bridge a missing sample.
+            // ET-01.05 will retain timestamped segments and explicit gaps.
+            appendContiguousSample(ramHistoryBuffer, ram.usagePercent.takeIf { ram.usageAvailable }, MAX_HISTORY)
             lastRamHistoryList = ramHistoryBuffer.toList()
-
-            cpu.usagePercent?.let { cpuVal ->
-                cpuHistoryBuffer.addLast(cpuVal)
-                if (cpuHistoryBuffer.size > MAX_HISTORY) cpuHistoryBuffer.removeFirst()
-                lastCpuHistoryList = cpuHistoryBuffer.toList()
-            }
+            appendContiguousSample(cpuHistoryBuffer, cpu.usagePercent, MAX_HISTORY)
+            lastCpuHistoryList = cpuHistoryBuffer.toList()
 
             val (healthStatus, summary) = evaluateSystemHealth(ram, cpu, storage, battery, thermal)
 
@@ -196,7 +198,8 @@ class SystemTelemetryRepository(private val context: Context) {
                 cpuHistory = lastCpuHistoryList,
                 overallStatus = healthStatus,
                 overallSummary = summary,
-                lastUpdatedMillis = System.currentTimeMillis()
+                lastUpdatedMillis = System.currentTimeMillis(),
+                collectionIssues = collectionIssues
             )
         }
     }
@@ -249,7 +252,9 @@ class SystemTelemetryRepository(private val context: Context) {
                     val pids = IntArray(running.size) { running[it].pid }
                     val debugInfos = try {
                         am.getProcessMemoryInfo(pids)
-                    } catch (_: Throwable) {
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
                         null
                     }
                     running.forEachIndexed { index, proc ->
@@ -269,7 +274,9 @@ class SystemTelemetryRepository(private val context: Context) {
                         "Processos visíveis reportados pelo ActivityManager (${freshProcesses.size})."
                     }
                 }
-            } catch (_: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
                 processNote = "Acesso aos processos em execução bloqueado pelas políticas de segurança do Android."
             }
             processes = freshProcesses.sortedByDescending { it.totalPssKb ?: 0 }
@@ -318,7 +325,9 @@ class SystemTelemetryRepository(private val context: Context) {
                     }
                 }
             }
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
         }
         return result
     }
@@ -427,7 +436,9 @@ class SystemTelemetryRepository(private val context: Context) {
                     }
                 }
             }
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
         }
         return map
     }
@@ -475,7 +486,9 @@ class SystemTelemetryRepository(private val context: Context) {
                 } else {
                     procStatReadable = false
                 }
-            } catch (_: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
                 procStatReadable = false
             }
         }
@@ -495,7 +508,9 @@ class SystemTelemetryRepository(private val context: Context) {
                 } else {
                     procLoadAvgReadable = false
                 }
-            } catch (_: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
                 procLoadAvgReadable = false
             }
         }
@@ -613,7 +628,9 @@ class SystemTelemetryRepository(private val context: Context) {
                         }
                     }
                 }
-            } catch (_: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
             }
         }
 
@@ -634,7 +651,9 @@ class SystemTelemetryRepository(private val context: Context) {
         return try {
             val stat = StatFs(path)
             stat.totalBytes to stat.availableBytes
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             null
         }
     }
@@ -642,7 +661,9 @@ class SystemTelemetryRepository(private val context: Context) {
     private fun collectBatterySnapshot(): BatterySnapshot {
         val intent = try {
             appContext.registerReceiver(null, batteryIntentFilter)
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             null
         }
         val bm = batteryManager
@@ -700,7 +721,9 @@ class SystemTelemetryRepository(private val context: Context) {
         val currentNow = try {
             bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
                 ?.takeIf { it != Int.MIN_VALUE && it != 0 }
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             null
         }
 
@@ -741,7 +764,9 @@ class SystemTelemetryRepository(private val context: Context) {
                             }
                         }
                 }
-            } catch (_: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
             }
             cachedThermalZoneEntries = discovered
             discovered.firstOrNull { (type, _) ->
@@ -808,7 +833,9 @@ class SystemTelemetryRepository(private val context: Context) {
             try {
                 val h = pm.getThermalHeadroom(0)
                 if (!h.isNaN() && h >= 0f) h else null
-            } catch (_: Throwable) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
                 null
             }
         } else lastThermalSnapshot?.thermalHeadroom
@@ -859,7 +886,9 @@ class SystemTelemetryRepository(private val context: Context) {
         val procVersion = try {
             val file = File("/proc/version")
             if (file.canRead()) file.readText().trim().takeIf { it.isNotBlank() } else null
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             null
         }
 
@@ -962,8 +991,9 @@ class SystemTelemetryRepository(private val context: Context) {
         val checks = mutableListOf<DiagnosticCheckItem>()
 
         val ramStatus = when {
-            state.ram.totalBytes <= 0L -> DiagnosticStatus.UNAVAILABLE
-            state.ram.lowMemory || state.ram.usagePercent >= 90f -> DiagnosticStatus.CRITICAL
+            state.ram.lowMemory -> DiagnosticStatus.CRITICAL
+            !state.ram.usageAvailable -> DiagnosticStatus.UNAVAILABLE
+            state.ram.usagePercent >= 90f -> DiagnosticStatus.CRITICAL
             state.ram.usagePercent >= 78f -> DiagnosticStatus.WARNING
             else -> DiagnosticStatus.PASS
         }
@@ -978,7 +1008,7 @@ class SystemTelemetryRepository(private val context: Context) {
                     DiagnosticStatus.WARNING -> "Utilização de memória acima do limiar de aviso."
                     DiagnosticStatus.PASS -> "Utilização abaixo do limiar de aviso."
                 },
-                measuredValue = if (ramStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
+                measuredValue = if (!state.ram.usageAvailable) "Não disponível"
                     else "${state.ram.usagePercent.roundToInt()}% utilizada",
                 status = ramStatus
             )
@@ -986,7 +1016,7 @@ class SystemTelemetryRepository(private val context: Context) {
 
         val is64Bit = state.cpu.supportedAbis.any { it.contains("64") }
         val cpuStatus = when {
-            state.cpu.usagePercent == null -> DiagnosticStatus.WARNING
+            state.cpu.usagePercent == null || state.cpu.usageSourceLabel != "Kernel /proc/stat" -> DiagnosticStatus.UNAVAILABLE
             state.cpu.usagePercent >= 90f -> DiagnosticStatus.WARNING
             else -> DiagnosticStatus.PASS
         }
@@ -996,13 +1026,14 @@ class SystemTelemetryRepository(private val context: Context) {
                 category = "Processador",
                 title = "Arquitetura e Carga de Processamento",
                 detail = "${state.cpu.coreCount} núcleos • ABI ${if (is64Bit) "64-bit" else "32-bit"} • Fonte: ${state.cpu.usageSourceLabel}",
-                measuredValue = state.cpu.usagePercent?.let { "${it.roundToInt()}%" } ?: "Não disponível",
+                measuredValue = if (cpuStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
+                    else state.cpu.usagePercent?.let { "${it.roundToInt()}%" } ?: "Não disponível",
                 status = cpuStatus
             )
         )
 
         val storageStatus = when {
-            state.storage.internalTotalBytes <= 0L -> DiagnosticStatus.UNAVAILABLE
+            !state.storage.usageAvailable -> DiagnosticStatus.UNAVAILABLE
             state.storage.internalUsedPercent >= 94f -> DiagnosticStatus.CRITICAL
             state.storage.internalUsedPercent >= 84f -> DiagnosticStatus.WARNING
             else -> DiagnosticStatus.PASS
@@ -1025,10 +1056,10 @@ class SystemTelemetryRepository(private val context: Context) {
 
         val battTemp = state.battery.temperatureCelsius
         val battStatus = when {
-            state.battery.levelPercent == null -> DiagnosticStatus.UNAVAILABLE
             state.battery.healthLabel == "Sobreaquecimento" || (battTemp != null && battTemp >= 48f) -> DiagnosticStatus.CRITICAL
-            state.battery.levelPercent <= 15 && !state.battery.isCharging -> DiagnosticStatus.WARNING
             battTemp != null && battTemp >= 42f -> DiagnosticStatus.WARNING
+            state.battery.levelPercent == null -> DiagnosticStatus.UNAVAILABLE
+            state.battery.levelPercent <= 15 && !state.battery.isCharging -> DiagnosticStatus.WARNING
             else -> DiagnosticStatus.PASS
         }
         checks.add(
@@ -1048,7 +1079,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val devTemp = state.thermal.deviceTempCelsius
         val thermalStatus = when {
             devTemp == null && state.thermal.thermalStatusLabel.contains("Não disponível") -> DiagnosticStatus.UNAVAILABLE
-            (devTemp != null && devTemp >= 50f) || state.thermal.thermalStatusLabel in listOf("Crítica", "Emergência") -> DiagnosticStatus.CRITICAL
+            (devTemp != null && devTemp >= 50f) || state.thermal.thermalStatusLabel in listOf("Crítica", "Emergência", "Corte Térmico") -> DiagnosticStatus.CRITICAL
             (devTemp != null && devTemp >= 43f) || state.thermal.thermalStatusLabel in listOf("Elevada", "Severa") -> DiagnosticStatus.WARNING
             else -> DiagnosticStatus.PASS
         }
@@ -1071,7 +1102,8 @@ class SystemTelemetryRepository(private val context: Context) {
                 title = "Plataforma Android & Kernel",
                 detail = "Android ${state.systemInfo.androidVersion} (API ${state.systemInfo.apiLevel}) • Kernel ${state.systemInfo.kernelVersion} • Verificação apenas de versão; não é uma atestação de segurança.",
                 measuredValue = state.systemInfo.securityPatch ?: "Patch N/D",
-                status = if (apiOk) DiagnosticStatus.PASS else DiagnosticStatus.WARNING
+                status = if (state.systemInfo.apiLevel <= 0) DiagnosticStatus.UNAVAILABLE
+                    else if (apiOk) DiagnosticStatus.PASS else DiagnosticStatus.WARNING
             )
         )
 
@@ -1207,18 +1239,21 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("Gerado em: $dateStr")
             appendLine("Estado Geral: ${state.overallStatus.label}")
             appendLine("Resumo: ${state.overallSummary}")
+            state.collectionIssues.forEach { (subsystem, issue) ->
+                appendLine("Coleta ${subsystem.name}: ${issue.name}")
+            }
             appendLine()
             appendLine("[SISTEMA ANDROID]")
             appendLine("Dispositivo: ${state.systemInfo.manufacturer} ${state.systemInfo.model} (${state.systemInfo.device})")
             appendLine("Android: ${state.systemInfo.androidVersion} (API ${state.systemInfo.apiLevel})")
             appendLine("Kernel Linux: ${state.systemInfo.kernelVersion}")
             appendLine("Arquitetura: ${state.systemInfo.osArch}")
-            appendLine("Uptime: ${formatUptime(state.systemInfo.uptimeMillis)}")
+            appendLine("Uptime: ${if (state.systemInfo.apiLevel > 0) formatUptime(state.systemInfo.uptimeMillis) else "Não disponível"}")
             appendLine()
             appendLine("[MEMÓRIA RAM]")
-            appendLine("Total: ${formatBytes(state.ram.totalBytes)}")
-            appendLine("Utilizada: ${formatBytes(state.ram.usedBytes)} (${state.ram.usagePercent.roundToInt()}%)")
-            appendLine("Disponível: ${formatBytes(state.ram.availableBytes)}")
+            appendLine("Total: ${if (state.ram.usageAvailable) formatBytes(state.ram.totalBytes) else "Não disponível"}")
+            appendLine("Utilizada: ${if (state.ram.usageAvailable) "${formatBytes(state.ram.usedBytes)} (${state.ram.usagePercent.roundToInt()}%)" else "Não disponível"}")
+            appendLine("Disponível: ${if (state.ram.usageAvailable) formatBytes(state.ram.availableBytes) else "Não disponível"}")
             appendLine()
             appendLine("[PROCESSADOR & GPU]")
             appendLine("Modelo: ${state.cpu.modelName}")
@@ -1227,9 +1262,9 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("GPU: ${state.cpu.gpu.renderer ?: "Não disponível"}")
             appendLine()
             appendLine("[ARMAZENAMENTO INTERNO]")
-            appendLine("Capacidade: ${formatBytes(state.storage.internalTotalBytes)}")
-            appendLine("Utilizado: ${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)")
-            appendLine("Disponível: ${formatBytes(state.storage.internalAvailableBytes)}")
+            appendLine("Capacidade: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalTotalBytes) else "Não disponível"}")
+            appendLine("Utilizado: ${if (state.storage.usageAvailable) "${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)" else "Não disponível"}")
+            appendLine("Disponível: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalAvailableBytes) else "Não disponível"}")
             appendLine()
             appendLine("[BATERIA & TÉRMICA]")
             appendLine("Nível: ${state.battery.levelPercent?.let { "$it%" } ?: "Não disponível"} (${state.battery.statusLabel})")
@@ -1272,7 +1307,9 @@ class SystemTelemetryRepository(private val context: Context) {
             val file = File(path)
             if (!file.canRead()) null
             else file.readText().trim().toLongOrNull()
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             null
         }
     }

@@ -40,6 +40,10 @@ import com.example.ui.screens.DiagnosticsScreen
 import com.example.ui.DiagnosticUiState
 import com.example.ui.BenchmarkUiState
 import com.example.data.model.SystemOverviewState
+import com.example.data.model.RamSnapshot
+import com.example.data.model.StorageSnapshot
+import com.example.ui.screens.RamScreen
+import com.example.ui.screens.StorageScreen
 import com.example.data.model.AppPreferences
 import com.example.data.model.UpdateCheckResult
 import com.example.ui.theme.KernelXTheme
@@ -554,6 +558,54 @@ class KernelXTestSuite {
             assertFalse(layout.hasVisualOverflow)
             assertEquals(androidx.compose.ui.text.style.TextAlign.Center, layout.layoutInput.style.textAlign)
         }
+    }
+
+    @Test
+    fun `missing RAM does not display zero or stable`() {
+        composeRule.setContent { KernelXTheme { RamScreen(SystemOverviewState()) } }
+        assertTrue(composeRule.onAllNodesWithText("N/D").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeRule.onAllNodesWithText("0%").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("ESTÁVEL").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `missing storage does not display zero`() {
+        composeRule.setContent { KernelXTheme { StorageScreen(SystemOverviewState()) } }
+        assertTrue(composeRule.onAllNodesWithText("N/D").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeRule.onAllNodesWithText("0%").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("0.0%").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `legitimate zero RAM utilization remains visible`() {
+        val ram = RamSnapshot(totalBytes = 1024L, availableBytes = 1024L, usageAvailable = true)
+        composeRule.setContent { KernelXTheme { RamScreen(SystemOverviewState(ram = ram)) } }
+        assertTrue(composeRule.onAllNodesWithText("0%").fetchSemanticsNodes().isNotEmpty())
+        composeRule.onNodeWithText("ESTÁVEL").assertIsDisplayed()
+    }
+
+    @Test
+    fun `legitimate zero storage utilization remains visible`() {
+        val storage = StorageSnapshot(internalTotalBytes = 1024L, internalAvailableBytes = 1024L, usageAvailable = true)
+        composeRule.setContent { KernelXTheme { StorageScreen(SystemOverviewState(storage = storage)) } }
+        assertTrue(composeRule.onAllNodesWithText("0%").fetchSemanticsNodes().isNotEmpty())
+        composeRule.onNodeWithText("0% OCUPADO").assertIsDisplayed()
+    }
+
+    @Test
+    fun `report distinguishes missing capacity from legitimate zero usage`() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val repo = SystemTelemetryRepository(context)
+        val missing = repo.buildDeviceReport(SystemOverviewState(), null, null)
+        assertTrue(missing.contains("Total: Não disponível"))
+        assertTrue(missing.contains("Capacidade: Não disponível"))
+        assertTrue(missing.contains("Utilizada: Não disponível"))
+        assertTrue(missing.contains("Utilizado: Não disponível"))
+        val ram = RamSnapshot(totalBytes = 1024L, availableBytes = 1024L, usageAvailable = true)
+        val storage = StorageSnapshot(internalTotalBytes = 1024L, internalAvailableBytes = 1024L, usageAvailable = true)
+        val present = repo.buildDeviceReport(SystemOverviewState(ram = ram, storage = storage), null, null)
+        assertTrue(present.contains("Utilizada: 0 B (0%)"))
+        assertTrue(present.contains("Utilizado: 0 B (0%)"))
     }
 
     @Test

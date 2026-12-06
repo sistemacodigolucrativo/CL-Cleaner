@@ -42,9 +42,10 @@ fun BatteryScreen(
     val thermal = state.thermal
 
     val battColor = when {
+        batt.levelPercent == null -> MaterialTheme.colorScheme.onSurfaceVariant
         batt.isCharging -> ext.cyberGreen
-        (batt.levelPercent ?: 100) <= 15 -> ext.crimsonCrit
-        (batt.levelPercent ?: 100) <= 30 -> ext.amberAlert
+        batt.levelPercent <= 15 -> ext.crimsonCrit
+        batt.levelPercent <= 30 -> ext.amberAlert
         else -> ext.cyanAccent
     }
 
