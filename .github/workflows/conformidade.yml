@@ -6,6 +6,8 @@ on:
     paths:
       - 'app/**'
       - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
       - 'tools/audit/**'
       - '*.gradle.kts'
       - '.github/workflows/conformidade.yml'
@@ -25,8 +27,16 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.3.1
+      - name: Verificar Gradle Wrapper 9.3.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x gradlew
+          sh -n gradlew
+          echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+          grep -Fx 'distributionSha256Sum=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06' gradle/wrapper/gradle-wrapper.properties
+          ./gradlew --version | tee "$RUNNER_TEMP/gradle-wrapper-version.txt"
+          grep -Fx 'Gradle 9.3.1' "$RUNNER_TEMP/gradle-wrapper-version.txt"
       - name: Gerar chave debug e chave descartável para auditoria
         shell: bash
         run: |
@@ -37,17 +47,17 @@ jobs:
           echo "STORE_PASSWORD=audit-only-not-production" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=audit-only-not-production" >> "$GITHUB_ENV"
       - name: Testes unitários e lint
-        run: gradle :app:testDebugUnitTest :app:lintRelease --no-daemon
+        run: ./gradlew :app:testDebugUnitTest :app:lintRelease --no-daemon
       - name: Resolver dependências release
         if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p audit
-          gradle :app:dependencies --configuration releaseRuntimeClasspath --no-daemon | tee audit/release-runtime-dependencies.txt
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon | tee audit/release-runtime-dependencies.txt
       - name: Compilar candidato AAB com assinatura descartável
         if: ${{ !cancelled() }}
-        run: gradle :app:processReleaseMainManifest :app:bundleRelease --no-daemon
+        run: ./gradlew :app:processReleaseMainManifest :app:bundleRelease --no-daemon
       - name: Inventário e verificação técnica do candidato
         if: ${{ !cancelled() }}
         shell: bash
@@ -136,7 +146,7 @@ jobs:
           # Preserve the exact signed universal APK used by the runtime test.
           # Build unsigned Release separately for local signing by the owner.
           mkdir -p "$RUNNER_TEMP/homologacao"
-          gradle :app:assembleRelease -PCL_UNSIGNED_HOMOLOGATION=true --no-daemon
+          ./gradlew :app:assembleRelease -PCL_UNSIGNED_HOMOLOGATION=true --no-daemon
           unsigned="app/build/outputs/apk/release/app-release-unsigned.apk"
           test -s "$unsigned"
           sdk_tools=$(dirname "$(find "${ANDROID_HOME}/build-tools" -type f -name zipalign | sort -V | tail -1)")
@@ -179,7 +189,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gradle :app:assembleReleaseAndroidTest -PCL_NETWORK_AUDIT=true --no-daemon
+          ./gradlew :app:assembleReleaseAndroidTest -PCL_NETWORK_AUDIT=true --no-daemon
           test_apk=$(find app/build/outputs/apk/androidTest/release -type f -name '*.apk' -print -quit)
           test -s "$test_apk"
           sdk_tools=$(dirname "$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -1)")

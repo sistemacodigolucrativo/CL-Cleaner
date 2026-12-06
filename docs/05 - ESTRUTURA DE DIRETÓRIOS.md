@@ -1,15 +1,15 @@
 # 05 — ESTRUTURA DE DIRETÓRIOS
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (FAIL histórico preservado). C02-02 VALIDADO AUTOMATICAMENTE na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) SUCCESS: 36/36 unitários (7/7 novos), lint 0 erros/78 avisos, 5/5 grupos runtime em 16 KB e rede instrumentada PASS. ZIP de evidências 15963486357 conferido; detalhes no doc 38. 92 blobs não Markdown idênticos entre a revisão testada e HEAD c9714f90 antes da consolidação documental. Nenhum novo teste necessário nesta alteração exclusivamente documental. C02-03 em análise proposta: DT-05, reprodutibilidade Gradle (wrapper incompleto); definir escopo e critérios antes de implementar, sem atualizar versões/dependências por conveniência. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (FAIL histórico preservado). C02-02 VALIDADO AUTOMATICAMENTE na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) SUCCESS: 36/36 unitários (7/7 novos), lint 0 erros/78 avisos, 5/5 grupos runtime em 16 KB e rede instrumentada PASS. ZIP de evidências 15963486357 conferido; detalhes no doc 38. 92 blobs não Markdown idênticos entre a revisão testada e HEAD c9714f90 antes da consolidação documental. Na consolidação anterior, exclusivamente documental, não foi necessário novo teste. C02-03 IMPLEMENTADO / EM TESTES (autorizado pelo titular): DT-05, Gradle Wrapper oficial 9.3.1 completo, SHA-256 do JAR conferido, checksum da distribuição fixado e workflows migrados para ./gradlew. Sem mudanças em app, versões ou dependências. Conferir execução de conformidade desta revisão, registrar resultados no doc 38 e corrigir somente falhas comprovadas; não iniciar C02-04 antes disso. A evidência C02-02 permanece válida para seu binário, não para novo build. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
-Inventário atual (92 blobs não Markdown), revisão funcional `bb1a81d616247767733e2291d5e03b9a9b6a7d92`; CI SUCCESS. C02-02 modificou 1 arquivo e acrescentou 2; histórico anterior preservado.
+Inventário atual (95 blobs não Markdown), árvore técnica d2b3d9b2a732f1fea6eaea8b3e9acf3ac322b7fb; C02-03 inclui 3 novos blobs e 3 alterações de infraestrutura; código de produção preservado. CI pendente.
 
 | Caminho | SHA Git | Bytes |
 | --- | --- | ---: |
 | `.env.example` | `8609a88b1c3a806fd8a82a9d119b7f40d6fe0cba` | 388 |
-| `.github/workflows/build.yml` | `90578cd589995846c4af0a555e8cb23d28c4323e` | 890 |
-| `.github/workflows/conformidade.yml` | `c66e8c1eedb7ba0c40f53a5b342966d393535de3` | 15719 |
+| `.github/workflows/build.yml` | `dcada5e61d227ca940d0d7f0dd53928741f5b5e0` | 1442 |
+| `.github/workflows/conformidade.yml` | `6c96d8a48f8065d8a3b356a2835a00d89244cd72` | 16323 |
 | `.github/workflows/revalidacao-c02-01.yml` | `bd31d6448313930ecf956ff7bb59e1b6728de22b` | 7014 |
 | `.gitignore` | `2cbead96443141841569282794b6230b99022fba` | 253 |
 | `app/.gitignore` | `796b96d1c402326528b4ba3c12ee9d92d0e212e9` | 7 |
@@ -91,7 +91,10 @@ Inventário atual (92 blobs não Markdown), revisão funcional `bb1a81d616247767
 | `build.gradle.kts` | `a0be215ded5e16d0df2d57ded20f8f2fbec65583` | 361 |
 | `gradle.properties` | `bf26ee594cd72b1b12305714ccc42eed92e58f73` | 1546 |
 | `gradle/libs.versions.toml` | `ab356f2bb8392c4523cacc68c9510c780af0c3e1` | 6979 |
-| `gradle/wrapper/gradle-wrapper.properties` | `37f78a6af8379e9ac907b8527c9c68807bf42d20` | 252 |
+| `gradle/wrapper/gradle-wrapper.jar` | `61285a659d17295f1de7c53e24fdf13ad755c379` | 46175 |
+| `gradle/wrapper/gradle-wrapper.properties` | `c16a8a4a05e519a92f6e938e67c8b430f4ca2bd0` | 339 |
+| `gradlew` | `61b77d7f371ff8d139d0a518d103a6492dc59696` | 8640 |
+| `gradlew.bat` | `bd8a8c0556a94aa0c97aa4ddd44bd20756205bb1` | 2825 |
 | `metadata.json` | `cc62f4df43570fb496aa349b689f3fc0ece439a0` | 236 |
 | `settings.gradle.kts` | `4767f04463b756661de9840677f2a9209886adf0` | 550 |
 | `tools/audit/TlsAudit.kt` | `d9308e22944f020d53b1053ac35186e4327e0100` | 4700 |
