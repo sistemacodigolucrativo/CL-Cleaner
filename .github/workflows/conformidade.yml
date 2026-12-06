@@ -27,6 +27,10 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Persist reusable dependencies only on the long-lived development branch.
+          cache-read-only: ${{ github.ref != 'refs/heads/docs/governanca-continuacao' }}
+          cache-cleanup: on-success
       - name: Verificar Gradle Wrapper 9.3.1
         shell: bash
         run: |
@@ -47,19 +51,27 @@ jobs:
           echo "STORE_PASSWORD=audit-only-not-production" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=audit-only-not-production" >> "$GITHUB_ENV"
       - name: Testes unitários e lint
-        run: ./gradlew :app:testDebugUnitTest :app:lintRelease --no-daemon
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/build
+          ./gradlew :app:testDebugUnitTest :app:lintRelease --no-daemon 2>&1 | tee audit/build/unit-lint.log
       - name: Resolver dependências release
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p audit
           ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --no-daemon | tee audit/release-runtime-dependencies.txt
       - name: Compilar candidato AAB com assinatura descartável
-        if: ${{ !cancelled() }}
-        run: ./gradlew :app:processReleaseMainManifest :app:bundleRelease --no-daemon
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/build
+          ./gradlew :app:processReleaseMainManifest :app:bundleRelease --no-daemon 2>&1 | tee audit/build/bundle-release.log
       - name: Inventário e verificação técnica do candidato
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         shell: bash
         run: |
           set -euo pipefail
@@ -77,7 +89,7 @@ jobs:
           done < audit/manifest-paths.txt > audit/release-manifests.txt
           printf '%s\n' 'CANDIDATO DE AUDITORIA: assinatura descartável; proibido enviar ao Play Console.' > audit/README.txt
       - name: Validar bundletool, alinhamento ELF e APK de 16 KB
-        if: ${{ !cancelled() }}
+        if: ${{ success() }}
         shell: bash
         run: |
           set -euo pipefail
