@@ -1,5 +1,11 @@
 # 40 — Plano técnico de correções do CL-CLEANER
 
+## Adendo de revisão térmica ET-01.04 — não integrado (06/12/2026)
+
+Na revisão do candidato `9495685`, identificou-se um possível reaparecimento de headroom antigo após atualização forçada sem nova chamada à API, caso a leitura posterior reutilize cache. A correção foi preparada apenas no commit local `e4ba117d8e180710c858062c291b9d8a5d55aa2c`, sucessor de `c80fa12` em `/workspace/scratch/9d1e35af567d/cl-cleaner`, branch local `work/et01-04b`. A proposta invalida o valor antigo quando o refresh forçado não pode chamar a API, sem mudar o timestamp da última tentativa. É rascunho, não compilado nem testado, não presente no GitHub e sujeito à perda do ambiente temporário. Mesmo um CI SUCCESS do candidato anterior não valida esta revisão nem fecha o critério de falha/refresh; revisar e criar teste de regressão antes de encerrá-lo.
+
+O [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983) do candidato `9495685` estava em execução na consulta. Após resultado, inspecionar relatórios e árvore; se bem-sucedido, integrar e validar pelo novo SHA o rascunho de pausa/relatório e a correção térmica, observando seus riscos. Se falhar, tratar falha primeiro. Progresso formal permanece 3/44 e ET-01 3/6.
+
 ## Adendo de preparação local ET-01.04 (06/12/2026)
 
 O checkpoint local mais recente do rascunho de aviso de pausa e relatório é `c80fa12f9fb1a68fff36cbc4166493f5a6d795d2`, sucessor de `585d433` na branch local `work/et01-04b`; não é commit remoto. O teste funcional preparado confere o aviso nas rotas de telemetria ativas e exclui Sistema Android, Creator Dashboard e Definições, classificadas como escopo estático. O comportamento da tela de sistema e de dados após mudança de escopo ainda deve ser avaliado. Python compilou sintaticamente; Kotlin, UI e fluxo funcional não foram executados. O candidato térmico `9495685` segue em validação no [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983); conferir resultado real antes de qualquer integração. Código local temporário pode deixar de estar disponível.
