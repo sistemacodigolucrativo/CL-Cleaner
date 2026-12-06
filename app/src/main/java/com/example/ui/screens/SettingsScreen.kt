@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +58,8 @@ import com.example.BuildConfig
 import com.example.data.model.AppPreferences
 import com.example.data.model.UpdateCheckResult
 import com.example.data.update.UpdateChecker
+import com.example.data.preferences.PreferenceBackup
+import com.example.ui.BackupUiState
 import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.TelemetrySpecRow
@@ -73,7 +78,12 @@ fun SettingsScreen(
     onNavigateToCreator: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
-    privacyPolicyUrl: String = BuildConfig.PRIVACY_POLICY_URL
+    privacyPolicyUrl: String = BuildConfig.PRIVACY_POLICY_URL,
+    backupState: BackupUiState = BackupUiState.Idle,
+    onExportBackup: (Uri) -> Unit = {},
+    onInspectBackup: (Uri) -> Unit = {},
+    onConfirmBackup: () -> Unit = {},
+    onCancelBackup: () -> Unit = {}
 ) {
     val ext = LocalKernelXColors.current
     val uriHandler = LocalUriHandler.current
@@ -81,6 +91,12 @@ fun SettingsScreen(
     val clipboard = LocalClipboardManager.current
     val errorReport = remember(context) { LocalErrorReport(context) }
     var reportPreview by remember { mutableStateOf<String?>(null) }
+    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) onExportBackup(uri)
+    }
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onInspectBackup(uri)
+    }
     val configuredPolicyUrl = remember(privacyPolicyUrl) {
         runCatching {
             URI(privacyPolicyUrl).takeIf {
@@ -351,6 +367,37 @@ fun SettingsScreen(
                 }
             }
 
+            item {
+                KernelCard {
+                    SectionHeader(title = "Backup e restauração", icon = Icons.Rounded.Info)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Salve suas preferências em um arquivo escolhido por você. O backup é manual e contém tema, intervalo e URL de atualização; não inclui diagnósticos nem registros de erro.")
+                    Text("O arquivo JSON não é criptografado pelo aplicativo. Não inclua senhas, tokens ou dados pessoais na URL. Guarde o arquivo em um local de confiança.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = {
+                            try { exportPicker.launch(PreferenceBackup.FILE_NAME) }
+                            catch (_: Exception) { onShowMessage("Não foi possível abrir o seletor de arquivos.") }
+                        },
+                        enabled = backupState == BackupUiState.Idle,
+                        modifier = Modifier.fillMaxWidth().testTag("btn_export_backup")
+                    ) { Text("Exportar backup") }
+                    OutlinedButton(
+                        onClick = {
+                            try { importPicker.launch(arrayOf("*/*")) }
+                            catch (_: Exception) { onShowMessage("Não foi possível abrir o seletor de arquivos.") }
+                        },
+                        enabled = backupState == BackupUiState.Idle,
+                        modifier = Modifier.fillMaxWidth().testTag("btn_import_backup")
+                    ) { Text("Importar backup") }
+                    if (backupState == BackupUiState.Busy) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+                }
+            }
+
             // Clear Local Preferences
             item {
                 KernelCard(borderColor = ext.crimsonCrit.copy(alpha = 0.45f)) {
@@ -414,12 +461,34 @@ fun SettingsScreen(
         )
     }
 
+    (backupState as? BackupUiState.Preview)?.let { preview ->
+        AlertDialog(
+            onDismissRequest = onCancelBackup,
+            title = { Text("Restaurar backup?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("As três preferências atuais serão substituídas após sua confirmação.")
+                    Text("Tema: " + if (preview.preferences.darkModeEnabled) "Escuro" else "Claro")
+                    Text("Intervalo: " + preview.preferences.samplingIntervalMs / 1000.0 + " s")
+                    Text("URL de atualização: " + if (preview.preferences.updateServiceUrl.isBlank()) "Não configurada" else "Configurada no arquivo")
+                    Text("A importação não consulta a URL nem envia relatórios.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onConfirmBackup, modifier = Modifier.testTag("btn_confirm_backup")) { Text("Restaurar") }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelBackup, modifier = Modifier.testTag("btn_cancel_backup")) { Text("Cancelar") }
+            }
+        )
+    }
+
     if (showPrivacyInfo) {
         AlertDialog(
             onDismissRequest = { showPrivacyInfo = false },
             title = { Text("Privacidade e dados") },
             text = {
-                Text("O monitoramento e os diagnósticos utilizam informações do dispositivo. Você pode copiar ou compartilhar relatórios por sua própria ação. O serviço de atualização opcional consulta a URL HTTPS que você configurar; o servidor pode receber dados técnicos da conexão. Tema, intervalo e URL são armazenados localmente e podem fazer parte do backup do Android, conforme suas configurações. Você pode apagar as preferências na seção Preferências Locais. O último registro técnico de erro fica apenas no dispositivo, fora do backup, e pode ser apagado ou encaminhado por e-mail por sua ação.")
+                Text("O monitoramento e os diagnósticos utilizam informações do dispositivo. Você pode copiar ou compartilhar relatórios por sua própria ação. O serviço de atualização opcional consulta a URL HTTPS que você configurar; o servidor pode receber dados técnicos da conexão. Tema, intervalo e URL são armazenados localmente. O backup é manual: você escolhe o destino do arquivo e pode importar suas preferências após confirmação. O arquivo não é criptografado pelo aplicativo. O backup automático do aplicativo está desativado. Você pode apagar as preferências na seção Preferências Locais. O último registro técnico de erro fica apenas no dispositivo, fora do backup, e pode ser apagado ou encaminhado por e-mail por sua ação.")
             },
             confirmButton = {
                 TextButton(onClick = { showPrivacyInfo = false }) { Text("Fechar") }

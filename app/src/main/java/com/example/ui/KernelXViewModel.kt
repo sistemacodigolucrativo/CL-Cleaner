@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.collector.SystemTelemetryRepository
@@ -11,6 +12,7 @@ import com.example.data.model.SystemOverviewState
 import com.example.data.model.TelemetryScope
 import com.example.data.model.UpdateCheckResult
 import com.example.data.preferences.KernelPreferencesRepository
+import com.example.data.preferences.PreferenceBackup
 import com.example.data.update.UpdateChecker
 import com.example.data.support.LocalErrorReport
 import kotlinx.coroutines.CancellationException
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
@@ -44,6 +47,12 @@ sealed interface BenchmarkUiState {
     data object Running : BenchmarkUiState
     data object Error : BenchmarkUiState
     data class Completed(val result: BenchmarkResult) : BenchmarkUiState
+}
+
+sealed interface BackupUiState {
+    data object Idle : BackupUiState
+    data object Busy : BackupUiState
+    data class Preview(val preferences: AppPreferences) : BackupUiState
 }
 
 class KernelXViewModel(application: Application) : AndroidViewModel(application) {
@@ -82,6 +91,8 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     val benchmarkState: StateFlow<BenchmarkUiState> = benchmarks.state
 
     private val preferenceWrites = Mutex()
+    private val _backupState = MutableStateFlow<BackupUiState>(BackupUiState.Idle)
+    val backupState: StateFlow<BackupUiState> = _backupState.asStateFlow()
     private val updateChecks = UpdateCheckCoordinator(
         scope = viewModelScope,
         canPersist = { it.isEmpty() || runCatching { UpdateChecker.normalizeHttpsUrl(it) }.isSuccess },
@@ -255,6 +266,66 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
     fun checkForUpdates(serviceUrl: String) {
         updateChecks.start(serviceUrl)
+    }
+
+    fun exportBackup(uri: Uri) {
+        if (_backupState.value != BackupUiState.Idle) return
+        _backupState.value = BackupUiState.Busy
+        viewModelScope.launch {
+            try {
+                val snapshot = preferenceWrites.withLock { prefsRepo.preferencesFlow.first() }
+                PreferenceBackup.write(getApplication<Application>().contentResolver, uri, snapshot)
+                preferenceFeedback.send("Backup exportado com sucesso.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorReport.record(LocalErrorReport.Operation.PREFERENCES, e)
+                preferenceFeedback.send("Não foi possível salvar o backup. O arquivo pode estar incompleto.")
+            } finally {
+                _backupState.value = BackupUiState.Idle
+            }
+        }
+    }
+
+    fun inspectBackup(uri: Uri) {
+        if (_backupState.value != BackupUiState.Idle) return
+        _backupState.value = BackupUiState.Busy
+        viewModelScope.launch {
+            try {
+                val safe = PreferenceBackup.read(getApplication<Application>().contentResolver, uri)
+                _backupState.value = BackupUiState.Preview(safe)
+            } catch (e: CancellationException) {
+                _backupState.value = BackupUiState.Idle
+                throw e
+            } catch (e: Exception) {
+                errorReport.record(LocalErrorReport.Operation.PREFERENCES, e)
+                _backupState.value = BackupUiState.Idle
+                preferenceFeedback.send("Backup inválido ou inacessível. Nenhuma preferência alterada.")
+            }
+        }
+    }
+
+    fun cancelBackupImport() {
+        if (_backupState.value is BackupUiState.Preview) _backupState.value = BackupUiState.Idle
+    }
+
+    fun confirmBackupImport() {
+        val preview = _backupState.value as? BackupUiState.Preview ?: return
+        _backupState.value = BackupUiState.Busy
+        updateChecks.invalidate()
+        viewModelScope.launch {
+            try {
+                preferenceWrites.withLock { prefsRepo.restorePreferences(preview.preferences) }
+                preferenceFeedback.send("Backup importado com sucesso.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorReport.record(LocalErrorReport.Operation.PREFERENCES, e)
+                preferenceFeedback.send("Não foi possível restaurar as preferências.")
+            } finally {
+                _backupState.value = BackupUiState.Idle
+            }
+        }
     }
 
     fun clearAllPreferences() {

@@ -654,6 +654,7 @@ private fun KernelScaffold(
             composable(KernelDestination.SETTINGS.route) {
                 val preferences by viewModel.preferences.collectAsStateWithLifecycle()
                 val updateCheckResult by viewModel.updateCheckResult.collectAsStateWithLifecycle()
+                val backupState by viewModel.backupState.collectAsStateWithLifecycle()
                 SettingsScreen(
                     preferences = preferences,
                     updateCheckResult = updateCheckResult,
@@ -663,7 +664,12 @@ private fun KernelScaffold(
                     onCheckUpdates = viewModel::checkForUpdates,
                     onClearPreferences = viewModel::clearAllPreferences,
                     onNavigateToCreator = navToCreator,
-                    onShowMessage = onShowMessage
+                    onShowMessage = onShowMessage,
+                    backupState = backupState,
+                    onExportBackup = viewModel::exportBackup,
+                    onInspectBackup = viewModel::inspectBackup,
+                    onConfirmBackup = viewModel::confirmBackupImport,
+                    onCancelBackup = viewModel::cancelBackupImport
                 )
             }
         }

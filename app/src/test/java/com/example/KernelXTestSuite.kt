@@ -7,6 +7,8 @@ import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.hasTestTag
@@ -25,6 +27,8 @@ import com.example.data.support.LocalErrorReport
 import com.example.data.model.OfficialCommunity
 import com.example.data.model.TelemetryScope
 import com.example.data.preferences.KernelPreferencesRepository
+import com.example.data.preferences.PreferenceBackup
+import com.example.ui.BackupUiState
 import com.example.ui.KernelXApp
 import com.example.ui.KernelXViewModel
 import com.example.ui.screens.CreatorDashboardScreen
@@ -102,6 +106,65 @@ class KernelXTestSuite {
         assertTrue(cleared.darkModeEnabled)
         assertEquals(1500L, cleared.samplingIntervalMs)
         assertEquals("", cleared.updateServiceUrl)
+    }
+
+    @Test
+    fun `manual backup restores exactly the saved preferences in one transaction`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val repo = KernelPreferencesRepository(context)
+        repo.clearAllPreferences()
+        try {
+            val original = AppPreferences(false, 3000L, "https://example.invalid/update")
+            repo.restorePreferences(original)
+            val fileBytes = PreferenceBackup.encode(repo.preferencesFlow.first())
+            repo.clearAllPreferences()
+            assertEquals(AppPreferences(), repo.preferencesFlow.first())
+            repo.restorePreferences(PreferenceBackup.decode(fileBytes))
+            assertEquals(original, repo.preferencesFlow.first())
+            assertTrue(runCatching { repo.restorePreferences(original.copy(samplingIntervalMs = 42L)) }.isFailure)
+            assertEquals(original, repo.preferencesFlow.first())
+        } finally {
+            repo.clearAllPreferences()
+        }
+    }
+
+    @Test
+    fun `backup preview asks before replacing preferences and can cancel`() {
+        var state by androidx.compose.runtime.mutableStateOf<com.example.ui.BackupUiState>(
+            BackupUiState.Preview(AppPreferences(false, 3000L, "https://example.invalid/update"))
+        )
+        var confirmed = 0
+        var cancelled = 0
+        composeRule.setContent {
+            KernelXTheme(darkTheme = false) {
+                SettingsScreen(
+                    preferences = AppPreferences(),
+                    updateCheckResult = UpdateCheckResult.Idle,
+                    onToggleDarkMode = {},
+                    onSelectSamplingInterval = {},
+                    onSaveUpdateServiceUrl = {},
+                    onCheckUpdates = {},
+                    onClearPreferences = {},
+                    onNavigateToCreator = {},
+                    onShowMessage = {},
+                    backupState = state,
+                    onConfirmBackup = { confirmed++; state = BackupUiState.Idle },
+                    onCancelBackup = { cancelled++; state = BackupUiState.Idle }
+                )
+            }
+        }
+        composeRule.onNodeWithText("Restaurar backup?").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_cancel_backup").performClick()
+        composeRule.runOnIdle {
+            assertEquals(0, confirmed)
+            assertEquals(1, cancelled)
+            state = BackupUiState.Preview(AppPreferences())
+        }
+        composeRule.onNodeWithTag("btn_confirm_backup").performClick()
+        composeRule.runOnIdle {
+            assertEquals(1, confirmed)
+            assertEquals(1, cancelled)
+        }
     }
 
     @Test

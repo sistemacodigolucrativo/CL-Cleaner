@@ -196,7 +196,8 @@ def privacy():
     tap("Fechar")
 
 def backup():
-    # Local transport only, no account, no cloud or D2D claim.
+    # Manual SAF picker smoke and cancellation; round-trip payload/atomic DataStore
+    # covered separately by JVM tests. Actual provider save/import needs physical validation.
     navigate("Visão Geral")
     navigate("Definições")
     tap("3.0s")
@@ -207,39 +208,30 @@ def backup():
             break
         assert time.monotonic() < deadline, "Sampling selection not confirmed"
         time.sleep(1)
-    shell("input", "keyevent", "3")
-    time.sleep(2)
-    shell("bmgr", "enable", "true")
-    transport_result = shell("bmgr", "transport", "com.android.localtransport/.LocalTransport")
-    assert "Selected transport" in transport_result, transport_result
-    shell("settings", "put", "secure", "backup_local_transport_parameters", "is_encrypted=true")
-    report = shell("bmgr", "backupnow", PKG, timeout=120)
-    (OUT / "backup-local.txt").write_text(report, encoding="utf-8")
-    assert f"Package {PKG} with result: Success" in report, report
-    assert shell("getprop", "ro.kernel.qemu") == "1"
-    assert "Success" in adb("uninstall", PKG)
-    assert "Success" in adb("install", APK, timeout=120)
-    time.sleep(8)
-    launch()
-    navigate("Definições")
-    deadline = time.monotonic() + 45
-    while True:
-        n, _ = find("3.0s")
-        if selected(n):
-            break
-        if time.monotonic() > deadline:
-            raise AssertionError("Sampling preference not restored")
-        time.sleep(2)
-    (OUT / "backup-restoration.txt").write_text(
-        "PASS: 3.0s selected after uninstall, reinstall and relaunch in isolated emulator.\n",
-        encoding="utf-8")
-    # Explicitly reset via app, never use data from a physical device.
+    for label, action in (("Exportar backup", "android.intent.action.CREATE_DOCUMENT"),
+                          ("Importar backup", "android.intent.action.OPEN_DOCUMENT")):
+        tap(label, scroll=10)
+        deadline = time.monotonic() + 25
+        while True:
+            activity = shell("dumpsys", "activity", "activities")
+            nodes = ui()
+            packages = {n.get("package", "") for n in nodes}
+            picker = any("documentsui" in pkg.lower() for pkg in packages)
+            if picker and action in activity:
+                (OUT / ("picker-" + action.split(".")[-1] + ".txt")).write_text(activity, encoding="utf-8")
+                break
+            assert time.monotonic() < deadline, "Native document picker not confirmed: " + action
+            time.sleep(1)
+        shell("input", "keyevent", "4")
+        wait_find("Definições", top=True)
+        wait_find(label, scroll=5)
+    find("3.0s", scroll=10, reverse=True)
+    n, _ = find("3.0s")
+    assert selected(n), "Picker cancellation modified preferences"
     tap("Limpar Preferências Locais", scroll=10)
     tap("Limpar")
     navigate("Visão Geral")
     navigate("Definições")
-    # Navigation preserves LazyColumn scroll state; the sampling chips can
-    # remain above the viewport after returning from the reset card.
     find("1.5s", scroll=10, reverse=True)
     deadline = time.monotonic() + 15
     while True:
@@ -248,14 +240,14 @@ def backup():
             break
         assert time.monotonic() < deadline, "Reset not confirmed"
         time.sleep(1)
-    (OUT / "backup-reset.txt").write_text(
-        "PASS: default 1.5s selected after explicit reset and navigation.\n",
+    (OUT / "backup-manual-picker-reset.txt").write_text(
+        "PASS: native CREATE_DOCUMENT/OPEN_DOCUMENT picker opened and cancelled; 3.0s preserved; explicit reset returned to 1.5s. No cloud/D2D or complete provider round-trip claim.\n",
         encoding="utf-8")
 
 record("install_launch_16kb", setup)
 if results[0]["status"] == "PASS":
     for name, fn in (("nine_routes", routes), ("diagnostics_benchmark_share_cancel", diagnostics),
-                     ("privacy_dialog", privacy), ("local_backup_restore_reset", backup)):
+                     ("privacy_dialog", privacy), ("manual_backup_picker_cancel_reset", backup)):
         # Recover clean activity state after an earlier failure, preserving app preferences.
         try:
             shell("am", "force-stop", PKG)
@@ -268,7 +260,7 @@ if results[0]["status"] == "PASS":
             print("Restart warning: " + str(e), flush=True)
         record(name, fn)
 else:
-    for name in ("nine_routes", "diagnostics_benchmark_share_cancel", "privacy_dialog", "local_backup_restore_reset"):
+    for name in ("nine_routes", "diagnostics_benchmark_share_cancel", "privacy_dialog", "manual_backup_picker_cancel_reset"):
         results.append({"test": name, "status": "BLOCKED", "detail": "Installation or 16 KB environment failed"})
 (OUT / "runtime-results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
 sys.exit(0 if all(r["status"] == "PASS" for r in results) else 1)
