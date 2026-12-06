@@ -2,12 +2,6 @@ package com.example.data.model
 
 import androidx.compose.runtime.Immutable
 
-enum class SystemHealthStatus(val label: String) {
-    OPTIMAL("ÓTIMO"),
-    WARNING("ATENÇÃO"),
-    CRITICAL("CRÍTICO")
-}
-
 enum class TelemetryScope {
     OVERVIEW,
     RAM,
@@ -40,7 +34,9 @@ data class RamSnapshot(
     val cachedBytes: Long? = null,
     val buffersBytes: Long? = null,
     val activeProcesses: List<ProcessRamInfo> = emptyList(),
-    val processVisibilityNote: String = ""
+    val processVisibilityNote: String = "",
+    // Transitional flag: a complete, validated pair from one source was collected.
+    val usageAvailable: Boolean = false
 )
 
 @Immutable
@@ -99,7 +95,9 @@ data class StorageSnapshot(
     val internalUsedBytes: Long = 0L,
     val internalAvailableBytes: Long = 0L,
     val internalUsedPercent: Float = 0f,
-    val volumes: List<StorageVolumeInfo> = emptyList()
+    val volumes: List<StorageVolumeInfo> = emptyList(),
+    // A failed or invalid StatFs sample must not count as a normal reading.
+    val usageAvailable: Boolean = false
 )
 
 @Immutable
@@ -163,7 +161,7 @@ data class SystemOverviewState(
     val systemInfo: AndroidSystemInfo = AndroidSystemInfo(),
     val ramHistory: List<Float> = emptyList(),
     val cpuHistory: List<Float> = emptyList(),
-    val overallStatus: SystemHealthStatus = SystemHealthStatus.OPTIMAL,
+    val overallStatus: SystemHealthStatus = SystemHealthStatus.NOT_EVALUATED,
     val overallSummary: String = "A inicializar telemetria...",
     val lastUpdatedMillis: Long = 0L
 )

@@ -14,6 +14,9 @@ import android.os.SystemClock
 import com.example.R
 import com.example.data.model.AndroidSystemInfo
 import com.example.data.model.BatterySnapshot
+import com.example.data.model.CheckSeverity
+import com.example.data.model.assessHealth
+import com.example.data.model.validUsagePair
 import com.example.data.model.BenchmarkResult
 import com.example.data.model.CpuCoreInfo
 import com.example.data.model.CpuSnapshot
@@ -220,15 +223,19 @@ class SystemTelemetryRepository(private val context: Context) {
                 (nowMs - lastRamDetailsAtMs) >= RAM_DETAILS_CACHE_TTL_MS
             )
 
-        val procMem = if (needFreshDetails || memInfo.totalMem <= 0L) {
+        val frameworkPair = validUsagePair(memInfo.totalMem, memInfo.availMem)
+        // Never combine total from one source with available memory from another.
+        // A valid zero available is not a failed reading.
+        val procMem = if (needFreshDetails || frameworkPair == null) {
             parseProcMemInfo()
         } else {
             lastRamDetails?.memInfoDetails.orEmpty()
         }
-        val total = if (memInfo.totalMem > 0L) memInfo.totalMem else (procMem["MemTotal"] ?: 0L)
-        val avail = if (memInfo.availMem > 0L) memInfo.availMem else (procMem["MemAvailable"] ?: 0L)
-        val used = (total - avail).coerceAtLeast(0L)
-        val percent = if (total > 0L) ((used.toDouble() / total.toDouble()) * 100.0).toFloat().coerceIn(0f, 100f) else 0f
+        val pair = frameworkPair ?: validUsagePair(procMem["MemTotal"], procMem["MemAvailable"])
+        val total = pair?.first ?: 0L
+        val avail = pair?.second ?: 0L
+        val used = total - avail
+        val percent = if (pair != null) ((used.toDouble() / total.toDouble()) * 100.0).toFloat() else 0f
 
         var processes = lastRamDetails?.activeProcesses.orEmpty()
         var processNote = lastRamDetails?.processVisibilityNote
@@ -281,7 +288,8 @@ class SystemTelemetryRepository(private val context: Context) {
             cachedBytes = procMem["Cached"],
             buffersBytes = procMem["Buffers"],
             activeProcesses = processes,
-            processVisibilityNote = processNote
+            processVisibilityNote = processNote,
+            usageAvailable = pair != null
         )
         if (needFreshDetails) {
             lastRamDetails = snapshot
@@ -528,7 +536,8 @@ class SystemTelemetryRepository(private val context: Context) {
         }
 
         val dataDir = Environment.getDataDirectory()
-        val dataStats = safeStatFs(dataDir.path)
+        val rawDataStats = safeStatFs(dataDir.path)
+        val dataStats = validUsagePair(rawDataStats?.first, rawDataStats?.second)
         val total = dataStats?.first ?: 0L
         val avail = dataStats?.second ?: 0L
         val used = (total - avail).coerceAtLeast(0L)
@@ -539,7 +548,8 @@ class SystemTelemetryRepository(private val context: Context) {
                 internalTotalBytes = total,
                 internalUsedBytes = used,
                 internalAvailableBytes = avail,
-                internalUsedPercent = pct
+                internalUsedPercent = pct,
+                usageAvailable = dataStats != null
             )
             lastStorageSnapshot = updated
             lastStorageAtMs = nowMs
@@ -612,7 +622,8 @@ class SystemTelemetryRepository(private val context: Context) {
             internalUsedBytes = used,
             internalAvailableBytes = avail,
             internalUsedPercent = pct,
-            volumes = volumes
+            volumes = volumes,
+            usageAvailable = dataStats != null
         ).also {
             lastStorageSnapshot = it
             lastStorageAtMs = nowMs
@@ -886,34 +897,65 @@ class SystemTelemetryRepository(private val context: Context) {
     ): Pair<SystemHealthStatus, String> {
         val criticalReasons = mutableListOf<String>()
         val warningReasons = mutableListOf<String>()
-
-        if (ram.lowMemory || ram.usagePercent >= 92f) {
-            criticalReasons.add("RAM em pressão crítica (${ram.usagePercent.roundToInt()}%)")
-        } else if (ram.usagePercent >= 80f) {
-            warningReasons.add("Utilização elevada de RAM (${ram.usagePercent.roundToInt()}%)")
+        fun critical(reason: String): CheckSeverity {
+            criticalReasons.add(reason)
+            return CheckSeverity.CRITICAL
+        }
+        fun warning(reason: String): CheckSeverity {
+            warningReasons.add(reason)
+            return CheckSeverity.WARNING
         }
 
-        if (storage.internalUsedPercent >= 95f) {
-            criticalReasons.add("Armazenamento quase esgotado (${storage.internalUsedPercent.roundToInt()}%)")
-        } else if (storage.internalUsedPercent >= 85f) {
-            warningReasons.add("Pouco espaço disponível em disco")
+        val ramCheck = when {
+            ram.lowMemory -> critical("Android indica pressão crítica de memória")
+            !ram.usageAvailable -> null
+            ram.usagePercent >= 92f -> critical("RAM em pressão crítica (${ram.usagePercent.roundToInt()}%)")
+            ram.usagePercent >= 80f -> warning("Utilização elevada de RAM (${ram.usagePercent.roundToInt()}%)")
+            else -> CheckSeverity.NORMAL
+        }
+        val storageCheck = when {
+            !storage.usageAvailable -> null
+            storage.internalUsedPercent >= 95f -> critical("Armazenamento quase esgotado (${storage.internalUsedPercent.roundToInt()}%)")
+            storage.internalUsedPercent >= 85f -> warning("Pouco espaço disponível em disco")
+            else -> CheckSeverity.NORMAL
         }
 
-        val temp = thermal.deviceTempCelsius ?: battery.temperatureCelsius
-        if (temp != null) {
-            if (temp >= 52f) criticalReasons.add("Temperatura crítica (${String.format(Locale.US, "%.1f", temp)} °C)")
-            else if (temp >= 43f) warningReasons.add("Temperatura elevada (${String.format(Locale.US, "%.1f", temp)} °C)")
+        // Keep the existing temperature thresholds in this transitional evaluator.
+        // A battery-only temperature cannot establish normal system thermal status.
+        // ET-03 will replace legacy source labels and thermal heuristics.
+        val temp = (thermal.deviceTempCelsius ?: battery.temperatureCelsius)?.takeIf { it.isFinite() }
+        val batteryOnly = thermal.deviceTempCelsius == null || thermal.tempSource.startsWith("Sensor da Bateria")
+        val tempLabel = if (batteryOnly) "Temperatura da bateria" else "Temperatura do sensor"
+        val thermalCheck = when {
+            thermal.thermalStatusLabel in listOf("Crítica", "Emergência", "Corte Térmico") ->
+                critical("Android indica estado térmico ${thermal.thermalStatusLabel}")
+            temp != null && temp >= 52f -> critical("$tempLabel crítica (${String.format(Locale.US, "%.1f", temp)} °C)")
+            thermal.thermalStatusLabel in listOf("Elevada", "Severa") ->
+                warning("Android indica estado térmico ${thermal.thermalStatusLabel}")
+            temp != null && temp >= 43f -> warning("$tempLabel elevada (${String.format(Locale.US, "%.1f", temp)} °C)")
+            thermal.thermalStatusLabel == "Normal" -> CheckSeverity.NORMAL
+            thermal.thermalStatusLabel == "Moderada" -> warning("Android indica estado térmico moderado")
+            else -> null
         }
-
-        if ((cpu.usagePercent ?: 0f) >= 90f) {
-            warningReasons.add("Carga elevada da CPU (${cpu.usagePercent?.roundToInt()}%)")
+        // The legacy alternatives measure other quantities, not global CPU utilization.
+        val globalCpu = cpu.usagePercent?.takeIf {
+            cpu.usageSourceLabel == "Kernel /proc/stat" && it.isFinite() && it in 0f..100f
         }
-
-        return when {
-            criticalReasons.isNotEmpty() -> SystemHealthStatus.CRITICAL to criticalReasons.joinToString(" • ")
-            warningReasons.isNotEmpty() -> SystemHealthStatus.WARNING to warningReasons.joinToString(" • ")
-            else -> SystemHealthStatus.OPTIMAL to "Todos os subsistemas monitorizados operam dentro dos parâmetros normais."
+        val cpuCheck = when {
+            globalCpu == null -> null
+            globalCpu >= 90f -> warning("Carga elevada da CPU (${globalCpu.roundToInt()}%)")
+            else -> CheckSeverity.NORMAL
         }
+        val assessment = assessHealth(listOf(ramCheck, storageCheck, thermalCheck, cpuCheck))
+        val coverage = "Verificações disponíveis: ${assessment.assessed}/${assessment.expected}."
+        val summary = when (assessment.status) {
+            SystemHealthStatus.CRITICAL -> criticalReasons.joinToString(" • ") + ". " + coverage
+            SystemHealthStatus.WARNING -> warningReasons.joinToString(" • ") + ". " + coverage
+            SystemHealthStatus.NOT_EVALUATED -> "Sem medições suficientes para avaliar o sistema. " + coverage
+            SystemHealthStatus.PARTIAL -> "Avaliação parcial: existem medições indisponíveis. " + coverage
+            SystemHealthStatus.OPTIMAL -> "Sem alertas nas verificações disponíveis. " + coverage
+        }
+        return assessment.status to summary
     }
 
     suspend fun runFullDiagnostics(state: SystemOverviewState): DiagnosticReport = withContext(Dispatchers.IO) {

@@ -76,6 +76,7 @@ fun DashboardScreen(
         SystemHealthStatus.OPTIMAL -> ext.cyberGreen
         SystemHealthStatus.WARNING -> ext.amberAlert
         SystemHealthStatus.CRITICAL -> ext.crimsonCrit
+        SystemHealthStatus.NOT_EVALUATED, SystemHealthStatus.PARTIAL -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Box(
