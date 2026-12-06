@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
+import com.example.R
 import com.example.data.model.AndroidSystemInfo
 import com.example.data.model.BatterySnapshot
 import com.example.data.model.BenchmarkResult
@@ -1210,7 +1211,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 appendLine("Armazenamento Write/Read: ${String.format(Locale.US, "%.1f / %.1f", benchmarkResult.storageWriteMbPerSec, benchmarkResult.storageReadMbPerSec)} MB/s")
             }
             appendLine("===================================================")
-            appendLine("CL-Cleaner — © 2026 Sílvio Pedro. Todos os direitos reservados.")
+            appendLine(appContext.getString(R.string.project_credit))
         }
     }
 

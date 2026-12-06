@@ -21,6 +21,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.collector.SystemTelemetryRepository
 import com.example.data.support.LocalErrorReport
@@ -499,6 +502,67 @@ class KernelXTestSuite {
         composeRule.onNodeWithTag("bottom_tab_diagnostics").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("btn_run_diagnostics").assertIsDisplayed()
+    }
+
+    @Test
+    fun `brand logo and footer are present in navigation and creator screen`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = KernelXViewModel(app)
+        composeRule.setContent {
+            KernelXTheme(darkTheme = true) {
+                KernelXApp(viewModel = viewModel)
+            }
+        }
+        composeRule.onNodeWithTag("brand_logo_topbar").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_menu_button").performClick()
+        composeRule.onNodeWithTag("brand_logo_drawer").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("drawer_footer").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("drawer_footer_credit").assertIsDisplayed()
+        composeRule.onNodeWithTag("drawer_item_creator").performScrollTo().performClick()
+        composeRule.onNodeWithTag("brand_logo_creator").assertIsDisplayed()
+        composeRule.onNodeWithTag("creator_lazy_list").performScrollToNode(hasTestTag("creator_footer"))
+        composeRule.onNodeWithTag("creator_footer_credit").assertIsDisplayed()
+        composeRule.onNodeWithTag("creator_footer_version").assertIsDisplayed()
+        assertTrue(composeRule.onAllNodesWithText("Sílvio Pedro", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w320dp-h640dp")
+    fun `shared footer wraps without truncation in narrow light layout with enlarged font`() {
+        composeRule.setContent {
+            KernelXTheme(darkTheme = false) {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
+                    androidx.compose.ui.unit.Density(density.density, 1.5f)) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier.width(200.dp)
+                    ) {
+                        com.example.ui.components.CleanerFooter(tag = "narrow_footer")
+                    }
+                }
+            }
+        }
+        composeRule.onNodeWithTag("narrow_footer_credit").assertIsDisplayed()
+        composeRule.onNodeWithTag("narrow_footer_version").assertIsDisplayed()
+        for (tag in listOf("narrow_footer_credit", "narrow_footer_version")) {
+            val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            composeRule.onNodeWithTag(tag).performSemanticsAction(
+                androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult
+            ) { action -> assertTrue(action(results)) }
+            assertTrue(results.isNotEmpty())
+            val layout = results.single()
+            assertFalse(layout.hasVisualOverflow)
+            assertEquals(androidx.compose.ui.text.style.TextAlign.Center, layout.layoutInput.style.textAlign)
+        }
+    }
+
+    @Test
+    fun `exported device report uses declared project identity without mock credits`() {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val report = SystemTelemetryRepository(context).buildDeviceReport(SystemOverviewState(), null, null)
+        assertTrue(report.contains(context.getString(R.string.project_credit)))
+        assertFalse(report.contains("Sílvio Pedro", ignoreCase = true))
+        assertFalse(report.contains("KERNEL X", ignoreCase = true))
     }
 
     @Test

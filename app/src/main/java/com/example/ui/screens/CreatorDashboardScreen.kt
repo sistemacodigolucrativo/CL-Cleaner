@@ -6,7 +6,6 @@ import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,13 +45,17 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import com.example.data.model.OfficialCommunity
+import com.example.ui.components.CleanerLogo
+import com.example.ui.components.CleanerFooter
 import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusBadge
@@ -165,21 +168,10 @@ fun CreatorDashboardScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.Top
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.clcleaner_logo),
-                                    contentDescription = "Logotipo CL-Cleaner",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .size(72.dp)
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .border(
-                                            1.5.dp,
-                                            ext.cyanAccent.copy(alpha = 0.75f),
-                                            RoundedCornerShape(18.dp)
-                                        )
-                                )
+                                CleanerLogo(72.dp, Modifier.testTag("brand_logo_creator"))
+                                Spacer(modifier = Modifier.width(8.dp))
 
-                                Column(horizontalAlignment = Alignment.End) {
+                                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                                     StatusBadge(
                                         text = "CREATOR DASHBOARD",
                                         color = ext.cyanAccent,
@@ -197,7 +189,7 @@ fun CreatorDashboardScreen(
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "Marcelo R. Souza",
+                                    text = stringResource(R.string.project_owner),
                                     style = MaterialTheme.typography.headlineMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -217,7 +209,7 @@ fun CreatorDashboardScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Projeto originado do código KERNEL X, com créditos históricos a Sílvio Pedro.",
+                                text = "Monitoramento, diagnóstico e testes de desempenho para Android.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -347,47 +339,42 @@ fun CreatorDashboardScreen(
                 }
             }
 
-            // 6. Acknowledgements & Copyright Footer
+            // Acknowledgements and consistent project identity.
             item {
                 KernelCard(borderColor = ext.electricBlue.copy(alpha = 0.45f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.Favorite,
-                            contentDescription = "Agradecimentos aos utilizadores",
+                            contentDescription = null,
                             tint = ext.cyanAccent,
                             modifier = Modifier.size(20.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "AGRADECIMENTOS AOS UTILIZADORES",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = ext.cyanAccent
+                            color = ext.cyanAccent,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Obrigado por utilizares o CL-Cleaner. Este projeto foi desenvolvido com dedicação e paixão pela tecnologia. O teu apoio é importante para continuar a melhorar esta aplicação.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ext.cardElevated)
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "© 2026 Sílvio Pedro. Todos os direitos reservados.",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            text = "Obrigado por utilizares o CL-Cleaner. Este projeto foi desenvolvido com dedicação e paixão pela tecnologia. O teu apoio é importante para continuar a melhorar esta aplicação.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        Text(
-                            text = "CL-Cleaner • Versão ${BuildConfig.VERSION_NAME}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = ext.cyanAccent
+                        Spacer(modifier = Modifier.height(14.dp))
+                        CleanerFooter(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(ext.cardElevated)
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            tag = "creator_footer"
                         )
                     }
                 }
