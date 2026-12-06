@@ -1,7 +1,7 @@
 # 27 — VERSIONAMENTO E RELEASES
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (29/29 unitários, 5/5 runtime, rede PASS; FAIL histórico preservado). C02-02 IMPLEMENTADO / EM TESTES na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) iniciado; resultado ainda não comprovado. Sete testes adicionados, 36 unitários esperados. Revisão funcional nova exige evidência própria; reutilizar resultados anteriores apenas quando tecnicamente válidos. Próximo passo: verificar CI e registrar resultados no doc 38. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (FAIL histórico preservado). C02-02 VALIDADO AUTOMATICAMENTE na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) SUCCESS: 36/36 unitários (7/7 novos), lint 0 erros/78 avisos, 5/5 grupos runtime em 16 KB e rede instrumentada PASS. ZIP de evidências 15963486357 conferido; detalhes no doc 38. 92 blobs não Markdown idênticos entre a revisão testada e HEAD c9714f90 antes da consolidação documental. Nenhum novo teste necessário nesta alteração exclusivamente documental. C02-03 em análise proposta: DT-05, reprodutibilidade Gradle (wrapper incompleto); definir escopo e critérios antes de implementar, sem atualizar versões/dependências por conveniência. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
 Baseline main preservada 832e183c85e0d44ea134ed48e994c2e14d4fe1cc. Candidato congelado de referência 4e9d51b45b22748d5d69924df104f8019111b4c6 (PR #1 rascunho); comparação árvore atual anterior à consolidação f82d629 com código CI: 86 blobs não Markdown idênticos. applicationId com.sistemacodigolucrativo.clcleaner, versionCode 1 e versionName 1.0.0 FINAL; registro no Console não verificado. Chave oficial ainda não criada, nunca reutilizar descartável. APKs de homologação não são release oficial. Aprovação específica continua necessária para merge/publicação/assinatura.
 
@@ -14,7 +14,7 @@ Baseline main preservada 832e183c85e0d44ea134ed48e994c2e14d4fe1cc. Candidato con
 
 **Atualização C02-02:**
 
-C02-02 nova revisão funcional bb1a81d, CI pendente. a08112b permanece referência aprovada de C02-01; sem release/tag/merge.
+C02-02 nova revisão funcional bb1a81d, CI SUCCESS. a08112b permanece referência aprovada de C02-01; sem release/tag/merge.
 
 ## Registros anteriores e referências preservadas
 > Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.

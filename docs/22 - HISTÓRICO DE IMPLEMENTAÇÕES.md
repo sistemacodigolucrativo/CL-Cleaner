@@ -1,7 +1,7 @@
 # 22 — HISTÓRICO DE IMPLEMENTAÇÕES
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (29/29 unitários, 5/5 runtime, rede PASS; FAIL histórico preservado). C02-02 IMPLEMENTADO / EM TESTES na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) iniciado; resultado ainda não comprovado. Sete testes adicionados, 36 unitários esperados. Revisão funcional nova exige evidência própria; reutilizar resultados anteriores apenas quando tecnicamente válidos. Próximo passo: verificar CI e registrar resultados no doc 38. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (FAIL histórico preservado). C02-02 VALIDADO AUTOMATICAMENTE na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) SUCCESS: 36/36 unitários (7/7 novos), lint 0 erros/78 avisos, 5/5 grupos runtime em 16 KB e rede instrumentada PASS. ZIP de evidências 15963486357 conferido; detalhes no doc 38. 92 blobs não Markdown idênticos entre a revisão testada e HEAD c9714f90 antes da consolidação documental. Nenhum novo teste necessário nesta alteração exclusivamente documental. C02-03 em análise proposta: DT-05, reprodutibilidade Gradle (wrapper incompleto); definir escopo e critérios antes de implementar, sem atualizar versões/dependências por conveniência. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
 Registro atual: c1bd8a6 (applicationId), 8844beb (canais), fdc52f7 (suporte local), 464ea06 (marca), 214f6c0 (reset teste), 972605c (APK unsigned), 4e9d51b (instrumentação Android), f82d629 (evidências aprovadas A02/B12). Abertura do ciclo 02: consolidação documental, análise estática C02-01, sem mudança funcional, main/PR preservados. Revisão de evidências no 34/37; código exato do CI permanece idêntico.
 
@@ -14,7 +14,7 @@ Registro atual: c1bd8a6 (applicationId), 8844beb (canais), fdc52f7 (suporte loca
 
 **Atualização C02-02:**
 
-Commit bb1a81d: coordenação de consulta, invalidação explícita, serialização das escritas, classificação de falhas; 7 testes novos; CI pendente.
+Commit bb1a81d: coordenação de consulta, invalidação explícita, serialização das escritas, classificação de falhas; 7 testes novos aprovados; CI SUCCESS.
 
 ## Registros anteriores e referências preservadas
 > Estados, datas e ordens de etapas anteriores abaixo são histórico. As regras permanentes, IDs, critérios e tabelas de rastreabilidade vigentes permanecem válidos; prevalece o estado operacional acima.

@@ -1,7 +1,7 @@
 # 28 — CI-CD E GITHUB ACTIONS
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (29/29 unitários, 5/5 runtime, rede PASS; FAIL histórico preservado). C02-02 IMPLEMENTADO / EM TESTES na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) iniciado; resultado ainda não comprovado. Sete testes adicionados, 36 unitários esperados. Revisão funcional nova exige evidência própria; reutilizar resultados anteriores apenas quando tecnicamente válidos. Próximo passo: verificar CI e registrar resultados no doc 38. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (FAIL histórico preservado). C02-02 VALIDADO AUTOMATICAMENTE na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) SUCCESS: 36/36 unitários (7/7 novos), lint 0 erros/78 avisos, 5/5 grupos runtime em 16 KB e rede instrumentada PASS. ZIP de evidências 15963486357 conferido; detalhes no doc 38. 92 blobs não Markdown idênticos entre a revisão testada e HEAD c9714f90 antes da consolidação documental. Nenhum novo teste necessário nesta alteração exclusivamente documental. C02-03 em análise proposta: DT-05, reprodutibilidade Gradle (wrapper incompleto); definir escopo e critérios antes de implementar, sem atualizar versões/dependências por conveniência. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
 Dois workflows: build.yml original assembleDebug na main/manual, conformidade.yml na branch atual com Gradle 9.3.1/JDK21, teste/lint/AAB descartável, APK universal/unsigned, inventário, 16 KB, instrumentação de rede Android, backup e artefatos. Run 47581328958 PASS inclusive grupos anteriormente instáveis. Artefatos 15958099745 evidências e 15958112906 APK; temporários, sem chave privada. Não substituir infraestrutura nem usar chave real. C02-01 exige CI e teste de falha específicos antes de aceite.
 
@@ -14,7 +14,7 @@ Dois workflows: build.yml original assembleDebug na main/manual, conformidade.ym
 
 **Atualização C02-02:**
 
-Run 47591454842 iniciado pelo workflow existente; validar novo binário, sem alteração de infraestrutura nesta tarefa.
+Run 47591454842 SUCCESS; 36/36 unitários, 5/5 grupos runtime, rede PASS e evidência conferida no doc 38; sem alteração de infraestrutura nesta tarefa.
 
 ## Registros anteriores e referências preservadas
 > Estados e instruções de etapas anteriores abaixo são histórico. Regras permanentes, critérios, IDs e tabelas atuais permanecem válidos; prevalece o estado operacional acima.
