@@ -167,6 +167,12 @@ def setup():
     tap("Pausar monitorização")
     find("Retomar monitorização")
     find("Monitorização pausada.", exact=False)
+    tap("Retomar monitorização")
+    find("Pausar monitorização")
+    assert not any(match(node, "Monitorização pausada.", exact=False) for node in ui()), \
+        "Aviso de pausa persistiu após retomar a monitorização"
+    tap("Pausar monitorização")
+    find("Monitorização pausada.", exact=False)
 
 def routes():
     for title in ("Memória RAM", "Processador (CPU)", "Armazenamento", "Bateria",

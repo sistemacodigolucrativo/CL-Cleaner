@@ -3,6 +3,7 @@ package com.example
 import com.example.data.collector.CollectionOutcome
 import com.example.data.collector.collectIsolated
 import com.example.data.collector.appendContiguousSample
+import com.example.data.collector.rollbackOnCancellation
 import com.example.data.model.MetricIssue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -62,6 +63,32 @@ class CollectionOutcomeTest {
             child.await()
             fail("Cancelled result must not be published")
         } catch (_: CancellationException) {}
+    }
+
+    @Test fun cancellationRollsBackPartialCacheWithoutPublishing() = runTest {
+        val cache = mutableListOf(7)
+        val child = async {
+            rollbackOnCancellation({ cache.toList() }, { saved -> cache.clear(); cache.addAll(saved) }) {
+                cache.add(8)
+                currentCoroutineContext().cancel()
+                42
+            }
+        }
+        try {
+            child.await()
+            fail("Cancelled collection must not return a value")
+        } catch (_: CancellationException) {}
+        assertEquals(listOf(7), cache)
+    }
+
+    @Test fun successfulCollectionKeepsItsCache() = runTest {
+        val cache = mutableListOf(7)
+        val result = rollbackOnCancellation({ cache.toList() }, { saved -> cache.clear(); cache.addAll(saved) }) {
+            cache.add(8)
+            42
+        }
+        assertEquals(42, result)
+        assertEquals(listOf(7, 8), cache)
     }
 
     @Test fun unavailableSampleClearsContiguousHistoryAndZeroIsRetained() {

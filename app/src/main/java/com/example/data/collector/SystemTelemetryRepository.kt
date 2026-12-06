@@ -119,6 +119,52 @@ class SystemTelemetryRepository(private val context: Context) {
     private var lastThermalHeadroom: TimedHeadroom? = null
     private var lastThermalHeadroomAttemptAtMs: Long? = null
 
+    /** Dynamic values modified under collectMutex. Static GPU warm-up is intentionally separate. */
+    private data class DynamicCacheCheckpoint(
+        val prevCpuTotal: Long, val prevCpuIdle: Long, val prevProcessCpuMs: Long, val prevWallMs: Long,
+        val procStatReadable: Boolean?, val procLoadAvgReadable: Boolean?,
+        val staticSystem: AndroidSystemInfo?, val staticCpu: StaticCpuMetadata?,
+        val primaryZoneFile: File?, val primaryZoneType: String?,
+        val thermalZoneEntries: List<Pair<String, File>>?, val thermalProbeDone: Boolean,
+        val ramDetails: RamSnapshot?, val ramDetailsAt: Long?,
+        val cores: List<CpuCoreInfo>, val coresAt: Long?,
+        val primaryStorage: StorageCapacitySample?, val secondaryStorage: List<StorageVolumeInfo>,
+        val secondaryStorageAt: Long?, val zones: List<TimedThermalZone>, val fullThermalScanAt: Long?,
+        val headroom: TimedHeadroom?, val headroomAttemptAt: Long?,
+        val ramHistory: List<Float>, val cpuHistory: List<Float>,
+        val lastRamHistory: List<Float>, val lastCpuHistory: List<Float>
+    )
+
+    private fun captureDynamicCache() = DynamicCacheCheckpoint(
+        prevCpuTotal, prevCpuIdle, prevProcessCpuMs, prevWallMs, procStatReadable, procLoadAvgReadable,
+        cachedStaticSystemInfo, cachedStaticCpuMetadata, cachedPrimaryThermalZoneFile,
+        cachedPrimaryThermalZoneType, cachedThermalZoneEntries, thermalZoneProbeDone,
+        lastRamDetails, lastRamDetailsAtMs, lastCoresSnapshot, lastCoresAtMs,
+        lastPrimaryStorage, lastSecondaryStorage, lastSecondaryStorageAtMs,
+        lastThermalZones, lastFullThermalScanAtMs, lastThermalHeadroom, lastThermalHeadroomAttemptAtMs,
+        ramHistoryBuffer.toList(), cpuHistoryBuffer.toList(), lastRamHistoryList, lastCpuHistoryList
+    )
+
+    private fun restoreDynamicCache(before: DynamicCacheCheckpoint) {
+        prevCpuTotal = before.prevCpuTotal; prevCpuIdle = before.prevCpuIdle
+        prevProcessCpuMs = before.prevProcessCpuMs; prevWallMs = before.prevWallMs
+        procStatReadable = before.procStatReadable; procLoadAvgReadable = before.procLoadAvgReadable
+        cachedStaticSystemInfo = before.staticSystem; cachedStaticCpuMetadata = before.staticCpu
+        cachedPrimaryThermalZoneFile = before.primaryZoneFile; cachedPrimaryThermalZoneType = before.primaryZoneType
+        cachedThermalZoneEntries = before.thermalZoneEntries; thermalZoneProbeDone = before.thermalProbeDone
+        lastRamDetails = before.ramDetails; lastRamDetailsAtMs = before.ramDetailsAt
+        lastCoresSnapshot = before.cores; lastCoresAtMs = before.coresAt
+        lastPrimaryStorage = before.primaryStorage; lastSecondaryStorage = before.secondaryStorage
+        lastSecondaryStorageAtMs = before.secondaryStorageAt
+        lastThermalZones = before.zones; lastFullThermalScanAtMs = before.fullThermalScanAt
+        lastThermalHeadroom = headroomAfterCancellation(before.headroom, before.headroomAttemptAt,
+            lastThermalHeadroomAttemptAtMs)
+        ramHistoryBuffer.clear(); ramHistoryBuffer.addAll(before.ramHistory)
+        cpuHistoryBuffer.clear(); cpuHistoryBuffer.addAll(before.cpuHistory)
+        lastRamHistoryList = before.lastRamHistory; lastCpuHistoryList = before.lastCpuHistory
+        // Do not roll back lastThermalHeadroomAttemptAtMs: the OS call already occurred.
+    }
+
     private data class StaticCpuMetadata(
         val modelName: String,
         val hardware: String,
@@ -138,6 +184,7 @@ class SystemTelemetryRepository(private val context: Context) {
         includeGpu: Boolean = (scope == TelemetryScope.CPU || scope == TelemetryScope.DIAGNOSTICS)
     ): SystemOverviewState = withContext(Dispatchers.IO) {
         collectMutex.withLock {
+            rollbackOnCancellation(::captureDynamicCache, ::restoreDynamicCache) {
             val nowMs = SystemClock.elapsedRealtime()
             val includeRamDetails = scope == TelemetryScope.RAM || scope == TelemetryScope.DIAGNOSTICS
             val includeCoreFreqs = scope == TelemetryScope.CPU || scope == TelemetryScope.DIAGNOSTICS
@@ -221,6 +268,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 lastUpdatedMillis = System.currentTimeMillis(),
                 collectionIssues = collectionIssues
             )
+            }
         }
     }
 

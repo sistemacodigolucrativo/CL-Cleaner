@@ -9,6 +9,7 @@ import com.example.data.collector.validThermalZones
 import com.example.data.collector.reportStorageIsCurrent
 import com.example.data.collector.TimedHeadroom
 import com.example.data.collector.headroomBeforeRefresh
+import com.example.data.collector.headroomAfterCancellation
 import com.example.data.collector.ramDetailsAtPublication
 import com.example.data.collector.cpuAtPublication
 import com.example.data.collector.storageAtPublication
@@ -100,6 +101,8 @@ class TelemetryCachePolicyTest {
         assertNull(beforeAttempt)
         // If the attempt fails, the cleared value remains absent on the next read.
         assertNull(headroomBeforeRefresh(beforeAttempt, false, false))
+        assertEquals(old, headroomAfterCancellation(old, 100L, 100L))
+        assertNull(headroomAfterCancellation(old, 100L, 110L))
     }
 
     @Test fun slowCollectionCannotPublishExpiredCachedDetailsOrCpuEstimate() {

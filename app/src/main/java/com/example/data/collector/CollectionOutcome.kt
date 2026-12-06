@@ -33,6 +33,21 @@ internal suspend fun <T : Any> collectIsolated(block: suspend () -> T): Collecti
     }
 }
 
+/** Restore in-memory collection state after cancellation; normal failures keep their explicit outcomes. */
+internal suspend fun <S, T> rollbackOnCancellation(capture: () -> S, restore: (S) -> Unit,
+                                                   block: suspend () -> T): T {
+    coroutineContext.ensureActive()
+    val before = capture()
+    return try {
+        val result = block()
+        coroutineContext.ensureActive()
+        result
+    } catch (cancelled: CancellationException) {
+        restore(before)
+        throw cancelled
+    }
+}
+
 /** Temporary contiguous history until ET-01.05 can retain timestamped gaps. */
 internal fun appendContiguousSample(buffer: ArrayDeque<Float>, sample: Float?, maxSize: Int) {
     require(maxSize > 0)

@@ -58,6 +58,10 @@ internal fun headroomBeforeRefresh(previous: TimedHeadroom?, forceRefresh: Boole
                                    headroomAttempted: Boolean): TimedHeadroom? =
     if (forceRefresh || headroomAttempted) null else previous
 
+internal fun headroomAfterCancellation(previous: TimedHeadroom?, previousAttemptMs: Long?,
+                                       currentAttemptMs: Long?): TimedHeadroom? =
+    if (previousAttemptMs == currentAttemptMs) previous else null
+
 /** Recheck at the end of collection, not only at its start. */
 internal fun ramDetailsAtPublication(ram: RamSnapshot, sampledAtMs: Long?, nowMs: Long,
                                      ttlMs: Long): RamSnapshot =
