@@ -5,7 +5,7 @@
 
 Último CI aprovado: 24 testes unitários, 5 grupos runtime, 1 instrumentado de rede (12 GET TLS1.3), lint 0 erros/78 avisos. 16 KB, navegação, diagnóstico/benchmark, compartilhamento/cancelamento, privacidade e backup/restauração/reset PASS; navegação física aprovada pelo titular; demais verificações físicas, e-mail real sem envio, revisão final e assinatura oficial pendentes. Não alterar FAIL históricos; testes da próxima revisão exigem nova evidência.
 
-**Atualização C02-01:** Cinco novos testes planejados/implementados (4 PreferenceWriteFeedbackTest e 1 Compose KernelXTestSuite): sucesso suspenso, falhas sintéticas nas quatro operações, cancelamento, reset e sucesso silencioso, validação URL/cancelamento de diálogo e ausência de feedback antecipado. 29 unitários esperados se todos descobertos; somente declarar contagem real após CI. Regressão runtime/rede/backup existente mantida.
+**Registro histórico da implementação C02-01 (resultado superado pela validação consolidada):** Cinco novos testes planejados/implementados (4 PreferenceWriteFeedbackTest e 1 Compose KernelXTestSuite): sucesso suspenso, falhas sintéticas nas quatro operações, cancelamento, reset e sucesso silencioso, validação URL/cancelamento de diálogo e ausência de feedback antecipado. 29 unitários esperados se todos descobertos; somente declarar contagem real após CI. Regressão runtime/rede/backup existente mantida.
 
 **Resultado consolidado C02-01:** revalidação focal 2/2 PASS no mesmo APK; aprovação automatizada composta, resultado documentado no 38. Não repetir grupos aprovados sem mudança que invalide evidência.
 

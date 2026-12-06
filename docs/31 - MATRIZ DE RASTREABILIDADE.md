@@ -11,7 +11,7 @@ Os 47 IDs e evidências atuais na matriz abaixo permanecem íntegros. 24 aguarda
 
 Não rebaixar nem homologar itens por inferência.
 
-**Atualização C02-01 (prevalece sobre a abertura do ciclo):** Matriz C02-01 atual: IMPLEMENTADO / EM TESTES, commit a08112b; arquivos KernelXViewModel, KernelXApp, SettingsScreen, PreferenceWriteFeedback e testes. Critérios: só confirmar após store, erro sanitizado/registro PREFERENCES, cancelamento, sem mudança de defaults; 5 novos testes e regressão revalidação focal pendentes. Matriz dos 47 controles anteriores preservada.
+**Registro histórico da implementação C02-01 (resultado superado pela validação consolidada):** Matriz C02-01 atual: IMPLEMENTADO / EM TESTES, commit a08112b; arquivos KernelXViewModel, KernelXApp, SettingsScreen, PreferenceWriteFeedback e testes. Critérios: só confirmar após store, erro sanitizado/registro PREFERENCES, cancelamento, sem mudança de defaults; 5 novos testes e regressão revalidação focal pendentes. Matriz dos 47 controles anteriores preservada.
 
 **Resultado consolidado C02-01:** revalidação focal 2/2 PASS, mesmo APK original verificado. Aprovação automatizada composta; ver evidências no doc 38. Próxima tarefa: selecionar prioridade seguinte de estabilidade, não repetir validação sem motivo.
 

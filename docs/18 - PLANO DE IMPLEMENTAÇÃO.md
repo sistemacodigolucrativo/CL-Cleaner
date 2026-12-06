@@ -5,7 +5,7 @@
 
 Ciclo 01: 47 IDs, critérios e estados canônicos preservados na tabela abaixo; 24 aguardam homologação e 23 bloqueados. Ciclo 02: início da análise C02-01 (ver doc 38). Não renumerar controles nem transferir para HOMOLOGADO por conveniência. Escopo de novas funcionalidades ainda não definido/autorizado; próxima entrega técnica: plano focado de confiabilidade de gravação e reset, confirmação de falhas por teste e regressão.
 
-**Atualização C02-01:** C02-01 implementado; aguarda comprovação de compilação, cinco testes novos e regressão completa no run 47584968720.
+**Registro histórico da implementação C02-01 (resultado superado pela validação consolidada):** C02-01 implementado; aguarda comprovação de compilação, cinco testes novos e regressão completa no run 47584968720.
 
 **Resultado consolidado C02-01:** revalidação focal 2/2 PASS no mesmo APK; aprovação automatizada composta, resultado documentado no 38. Não repetir grupos aprovados sem mudança que invalide evidência.
 

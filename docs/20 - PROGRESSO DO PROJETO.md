@@ -5,7 +5,7 @@
 
 Marcos atuais: Ciclo 00 executado; Ciclo 01 preparação técnica encerrada; CI 47581328958 verde, navegação física aprovada, 24 aguardando homologação e 23 bloqueados, nenhum controle original em desenvolvimento/teste/análise. Ciclo 02 EM ANÁLISE, C02-01 selecionada por evidência; sem alteração de código nesta abertura. Documentação revisada em todos os 38 Markdown existentes e novo 38 de abertura. Homologação integral não concedida.
 
-**Atualização C02-01:** C02-01 implementado: 3 arquivos de produção modificados, 1 helper novo, 1 suíte de teste modificada e 1 suíte nova. CI 47584968720 em execução; não declarar homologação. Nenhum novo requisito de lançamento autorizado.
+**Registro histórico da implementação C02-01 (resultado superado pela validação consolidada):** C02-01 implementado: 3 arquivos de produção modificados, 1 helper novo, 1 suíte de teste modificada e 1 suíte nova. CI 47584968720 em execução; não declarar homologação. Nenhum novo requisito de lançamento autorizado.
 
 **Resultado consolidado C02-01:** revalidação focal 2/2 PASS no mesmo APK; aprovação automatizada composta, resultado documentado no 38. Não repetir grupos aprovados sem mudança que invalide evidência.
 
