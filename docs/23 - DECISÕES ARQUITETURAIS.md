@@ -1,5 +1,30 @@
 # 23 — DECISÕES ARQUITETURAIS
 
+## Diretriz vigente — continuidade ET-01 a ET-08 e paralelismo condicionado (06/12/2026)
+
+Atualização exclusivamente documental solicitada pelo titular. A referência normativa é a tabela de 44 passos do documento 40, seção 9.4; o mapa abaixo esclarece a ordem de dependências, não altera critérios de aceite, escopo, numeração, autorização ou contagem de ATs. Este bloco prevalece sobre interpretações de execução estritamente serial das ETs independentes e sobre estados operacionais antigos; conservar registros históricos e evidências.
+
+| ET | Escopo principal | Passos | Gate de entrada | Estado na consulta |
+|---|---|---:|---|---|
+| ET-01 | Fundação de telemetria, disponibilidade, cache, histórico e concorrência | 6 | Início autorizado | EM DESENVOLVIMENTO — 3/6 fechados |
+| ET-02 | CPU global, métricas alternativas, núcleos e consumidores | 5 | ET-01.06 | PLANEJADO |
+| ET-03 | Térmica, sensores, cache, bateria e estados oficiais | 6 | ET-01.06 | PLANEJADO |
+| ET-04 | RAM, processos, armazenamento e GPU | 5 | ET-01.06 | PLANEJADO |
+| ET-05 | Metodologia e benchmarks CPU/RAM/I/O, pontuação | 6 | ET-02.05 + ET-04.05 | PLANEJADO |
+| ET-06 | Diagnóstico, pontuação, indicadores e relatórios | 5 | ET-02.05 + ET-03.06 + ET-04.05 + ET-05.06 | PLANEJADO |
+| ET-07 | Cadência, consumo, cancelamento, atualização e backup | 6 | ET-06.05; ET-07.04 requer decisão do titular | PLANEJADO |
+| ET-08 | Validação consolidada, compatibilidade, física, regressão e fechamento | 5 | Gates finais das ET-01 a ET-07 | PLANEJADO |
+| Total | 8 ETs | 44 | — | 3/44 (6,82%) |
+
+Após aprovação de ET-01.06, ET-02, ET-03 e ET-04 tornam-se elegíveis para um lote de execução coordenada, mediante autorização de início conforme governança existente. Nenhuma delas depende do gate da outra para iniciar. ET-05 não exige ET-03.06 para iniciar: depende somente dos gates ET-02.05 e ET-04.05 (requisitos de segurança térmica da metodologia continuam obrigatórios). ET-06 aguarda todas as quatro ETs indicadas. ET-07 e ET-08 preservam seus gates. Preparação read-only, fixtures e desenho podem antecipar gates; implementação integrada dependente não pode.
+
+**Modelo operacional:** manter Trilha A (um candidato técnico congelado por SHA em CI) e Trilha B (um lote independente autorizado em preparação/desenvolvimento), WIP inicial de 1 + 1, um integrador para branch/arquivos compartilhados. Três frentes elegíveis não significam três CIs simultâneos, três escritores concorrentes, autorização implícita de novas ETs ou execução autônoma de agentes. Dentro de lote autorizado, não pedir aceite a cada subtarefa independente. Planejar ownership, baseline, risco e critérios; resolver alterações compartilhadas em uma revisão coordenada. Integrar por gate, conferir diff e lease, revalidar a revisão técnica integrada. Falha de CI bloqueia dependentes; preservar preparação independente. Monitor horário read-only não integra código, não dispara CI, não substitui verificação dos relatórios.
+
+**Checkpoint verificado:** HEAD inicial `d621ca768c08072696484c2f3a62b42f3615e423`, main `db6a0784857b7627dc014c41d8546b8d577051fd`. ET-01.01/02/03 concluídas tecnicamente; ET-01.04-A implementada, CI [47643400577](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47643400577), SHA `2dafa420dd3a08efaa953c747bf827819e1d3ca0`, tentativa 2, job 146063713671, IN_PROGRESS. Nove etapas aprovadas, inventário/verificação técnica do candidato em execução na consulta; unit/lint e AAB já passaram nesta tentativa, ainda sem confirmação de relatório individual ou SUCCESS integrado. Tentativa 1 falhou por HTTP 429 em inicialização Robolectric; evidências separadas. ET-01.04-B preparada, não integrada; ET-01.05/06 pendentes. Progresso 3/44 (6,82%), ET-01 3/6 (50%), 0/8 ETs concluídas, 0/25 AT solucionados; AT-25 suspenso. Monitor CI CL-CLEANER ID 6b1534c2eb4c8191b09c744cd5f8f893 ativo, última execução registrada 11:02:52 UTC. Conferir remoto e tentativa atual em cada retomada; não repetir testes por rotina nem contar preparação como conclusão.
+
+Decisão arquitetural/operacional: DAG de dependências explícito, WIP 1+1 e integrador único preservados; não há nova autorização de implantação.
+
+
 ## Checkpoint vigente — ET-01.04-A (06/12/2026)
 
 Este checkpoint prevalece sobre estados operacionais anteriores, preservados como histórico. Titular autorizou continuidade. HEAD inicial d292c772e483cd765155252b32b1e5f3ce15baac. ET-01.03-A e B com gates aprovados. [Run 47641303680](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47641303680), tentativa 1, SHA `71e8006e6138728b533781af9a7f4462813cacf0`, job 146056103587, SUCCESS em 11:09:56 UTC, 20/20 etapas. Artefato 15984068166 baixado: 92 testes, 0 falhas, 0 ignorados; CollectionOutcomeTest 7/7 e KernelXTestSuite 27/27 (incluindo cinco novos testes). Lint 78 avisos, runtime 5/5, instrumentação de rede 12 requisições PASS. crash-log registra SIGSEGV em .gms.persistent, sem falha de grupo runtime; não afirmar ambiente sem crashes. APK de homologação 15984730041, não distribuição. Comparação do SHA 71e8006 com HEAD inicial: um commit, somente 16 Markdown. **ET-01.03 concluída no escopo transversal** (estado/alertas, distinção zero/ausência, isolamento recuperável e erro tipado no limite, apresentação e testes); precisão e migração completa dos adaptadores e histórico temporal permanecem nas ETs seguintes. 3/44 passos (6,82%), ET-01 3/6 (50%), 0/8 ETs concluídas e 0/25 ATs solucionados.

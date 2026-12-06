@@ -1,5 +1,53 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Diretriz vigente — continuidade ET-01 a ET-08 e paralelismo condicionado (06/12/2026)
+
+Atualização exclusivamente documental solicitada pelo titular. A referência normativa é a tabela de 44 passos do documento 40, seção 9.4; o mapa abaixo esclarece a ordem de dependências, não altera critérios de aceite, escopo, numeração, autorização ou contagem de ATs. Este bloco prevalece sobre interpretações de execução estritamente serial das ETs independentes e sobre estados operacionais antigos; conservar registros históricos e evidências.
+
+| ET | Escopo principal | Passos | Gate de entrada | Estado na consulta |
+|---|---|---:|---|---|
+| ET-01 | Fundação de telemetria, disponibilidade, cache, histórico e concorrência | 6 | Início autorizado | EM DESENVOLVIMENTO — 3/6 fechados |
+| ET-02 | CPU global, métricas alternativas, núcleos e consumidores | 5 | ET-01.06 | PLANEJADO |
+| ET-03 | Térmica, sensores, cache, bateria e estados oficiais | 6 | ET-01.06 | PLANEJADO |
+| ET-04 | RAM, processos, armazenamento e GPU | 5 | ET-01.06 | PLANEJADO |
+| ET-05 | Metodologia e benchmarks CPU/RAM/I/O, pontuação | 6 | ET-02.05 + ET-04.05 | PLANEJADO |
+| ET-06 | Diagnóstico, pontuação, indicadores e relatórios | 5 | ET-02.05 + ET-03.06 + ET-04.05 + ET-05.06 | PLANEJADO |
+| ET-07 | Cadência, consumo, cancelamento, atualização e backup | 6 | ET-06.05; ET-07.04 requer decisão do titular | PLANEJADO |
+| ET-08 | Validação consolidada, compatibilidade, física, regressão e fechamento | 5 | Gates finais das ET-01 a ET-07 | PLANEJADO |
+| Total | 8 ETs | 44 | — | 3/44 (6,82%) |
+
+Após aprovação de ET-01.06, ET-02, ET-03 e ET-04 tornam-se elegíveis para um lote de execução coordenada, mediante autorização de início conforme governança existente. Nenhuma delas depende do gate da outra para iniciar. ET-05 não exige ET-03.06 para iniciar: depende somente dos gates ET-02.05 e ET-04.05 (requisitos de segurança térmica da metodologia continuam obrigatórios). ET-06 aguarda todas as quatro ETs indicadas. ET-07 e ET-08 preservam seus gates. Preparação read-only, fixtures e desenho podem antecipar gates; implementação integrada dependente não pode.
+
+**Modelo operacional:** manter Trilha A (um candidato técnico congelado por SHA em CI) e Trilha B (um lote independente autorizado em preparação/desenvolvimento), WIP inicial de 1 + 1, um integrador para branch/arquivos compartilhados. Três frentes elegíveis não significam três CIs simultâneos, três escritores concorrentes, autorização implícita de novas ETs ou execução autônoma de agentes. Dentro de lote autorizado, não pedir aceite a cada subtarefa independente. Planejar ownership, baseline, risco e critérios; resolver alterações compartilhadas em uma revisão coordenada. Integrar por gate, conferir diff e lease, revalidar a revisão técnica integrada. Falha de CI bloqueia dependentes; preservar preparação independente. Monitor horário read-only não integra código, não dispara CI, não substitui verificação dos relatórios.
+
+**Checkpoint verificado:** HEAD inicial `d621ca768c08072696484c2f3a62b42f3615e423`, main `db6a0784857b7627dc014c41d8546b8d577051fd`. ET-01.01/02/03 concluídas tecnicamente; ET-01.04-A implementada, CI [47643400577](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47643400577), SHA `2dafa420dd3a08efaa953c747bf827819e1d3ca0`, tentativa 2, job 146063713671, IN_PROGRESS. Nove etapas aprovadas, inventário/verificação técnica do candidato em execução na consulta; unit/lint e AAB já passaram nesta tentativa, ainda sem confirmação de relatório individual ou SUCCESS integrado. Tentativa 1 falhou por HTTP 429 em inicialização Robolectric; evidências separadas. ET-01.04-B preparada, não integrada; ET-01.05/06 pendentes. Progresso 3/44 (6,82%), ET-01 3/6 (50%), 0/8 ETs concluídas, 0/25 AT solucionados; AT-25 suspenso. Monitor CI CL-CLEANER ID 6b1534c2eb4c8191b09c744cd5f8f893 ativo, última execução registrada 11:02:52 UTC. Conferir remoto e tentativa atual em cada retomada; não repetir testes por rotina nem contar preparação como conclusão.
+
+### Mapa operacional de dependências (sem alteração do plano de 44 passos)
+
+```mermaid
+flowchart TD
+    A["ET-01.06: gate da fundação"] --> B["ET-02: CPU"]
+    A --> C["ET-03: térmica e bateria"]
+    A --> D["ET-04: RAM, armazenamento e GPU"]
+    B --> E["ET-05: benchmarks"]
+    D --> E
+    B --> F["ET-06: diagnóstico e relatórios"]
+    C --> F
+    D --> F
+    E --> F
+    F --> G["ET-07: eficiência e estabilidade"]
+    G --> H["ET-08: validação consolidada"]
+```
+
+A seta final ET-07 → ET-08 pressupõe a conferência explícita dos sete gates anteriores, não apenas um sucesso da ET-07. O diagrama é resumido; pré-requisitos internos e critérios por passo permanecem na seção 9.4. Não inserir barreira artificial ET-03 → ET-05.
+
+**Procedimento obrigatório de retomada e transição:** (1) ler o prompt mestre e o doc 40; (2) consultar HEAD de correcoes/main, diff técnico, CI por SHA/run/attempt, logs e relatórios; (3) verificar 04-A antes de integrar 04-B, depois 05 e 06, sem saltar passos; (4) quando ET-01.06 for aprovado, registrar evidências, checklist de seis passos, riscos residuais e percentual 6/44 (13,64%) apenas naquele momento; (5) preparar o lote ET-02/03/04 com ownership de CPU, térmica/bateria e RAM/disco/GPU, contratos comuns congelados e autorização de início do lote; (6) executar apenas atividades READY com independência verificada, preservar WIP inicial, usar janela CI para trabalho independente; (7) liberar ET-05 assim que ET-02.05 e ET-04.05 estiverem comprovadamente aprovadas e houver autorização; (8) manter rastreabilidade dos ATs e pendências, sem declarar homologação física, merge, release, políticas ou publicação sem autorização específica.
+
+Uma futura ampliação do WIP, criação de branches de trabalho, delegação externa ou alteração de workflow requer avaliação de capacidade, risco e autorização aplicável; não presumir recurso disponível ou trabalho em segundo plano. Esta atualização não inicia ET-02–08, não modifica regras de negócio e não altera o candidato em CI.
+
+Handoff: consultar o remoto antes de agir e seguir a transição condicionada pelo gate; não utilizar memória ou histórico de chat como fonte substituta.
+
+
 ## Adendo vigente — ET-01.04-A: retry por HTTP 429 (06/12/2026)
 
 Substitui apenas o estado da validação abaixo, preservando histórico. [Run 47643400577](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47643400577), SHA técnico `2dafa420dd3a08efaa953c747bf827819e1d3ca0`, tentativa 1, job 146062681613: FAILURE na etapa unit/lint; demais etapas de build/runtime não executadas. Artefato 15985356043 inspecionado: 65 entradas de teste, 4 falhas de inicialização classMethod (ExampleRobolectricTest, KernelXTestSuite, LocalErrorReportTest, PreferenceBackupTest), não execução das suítes completas. Causa verificada: HTTP 429 no fetch Maven de org.robolectric:android-all-instrumented:14-robolectric-10818077-i7 (MavenArtifactFetcher.java:129). StorageCapacitySampleTest 7/7 PASS; não atribuir 99 testes aprovados nem SUCCESS global. A reexecução dos jobs falhos foi solicitada e confirmada com success=true, mesma revisão; API inicialmente retornou queued, run_attempt ainda 1 (confirmar incremento para 2). Não mudar dependências/workflow para mascarar falha externa; se reincidir, examinar evidência antes de retry. HEAD documental anterior dafba551 contém 16 Markdown exclusivamente em relação ao SHA candidato; nenhuma integração técnica nova. Progresso 3/44 (6,82%), ET-01 3/6 (50%), 0/25 AT solucionados; ET-01.04-A aguardando gate, 04-B preparada read-only. Monitor ativo e última execução 11:02:52 UTC confirmada. Main preservada; AT-25 suspenso.
