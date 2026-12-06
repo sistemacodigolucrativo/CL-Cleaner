@@ -1,5 +1,42 @@
 # 31 — MATRIZ DE RASTREABILIDADE
 
+## Frente de correções — estado operacional vigente (06/12/2026)
+
+A `main` permanece a versão estável integrada; a branch `correcoes` é a referência de trabalho desta frente, criada a partir de main @ `db6a0784857b7627dc014c41d8546b8d577051fd`. Auditoria [39](39%20-%20AUDITORIA%20TECNICA%20DE%20TELEMETRIA%20E%20FUNCIONALIDADES.md) registrada @ `3cea4fd2c6ec5db5e015111226aaaf5943fe3f8a`; [40 — Plano técnico de correções](40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md) define 25 achados (12 altas, 13 médias), 24 correções técnicas planejadas em ET-01 a ET-08 e AT-25 adiado na frente de políticas. Próxima ação: ET-01 após autorização expressa de início. Planejamento e documentação autorizados; nenhuma implementação iniciada. Consultar HEAD real de ambas as branches. Preservar histórico, funcionalidades e 47 controles CL (7 homologados, 17 aguardando, 23 bloqueados) e 2 suplementares, separados dos AT. Não retomar Google Play/política, mergear ou publicar sem autorização. O prompt mestre agora é universal; sua versão anterior está preservada integralmente no [doc 41](41%20-%20HISTORICO%20DO%20PROMPT%20DE%20CONTINUACAO.md). Este bloco prevalece sobre orientações operacionais históricas abaixo.
+
+### Matriz AT/ET independente
+
+| Achado | Diagnóstico resumido | Criticidade | Etapa | Estado |
+|---|---|---|---|---|
+| AT-01 | Utilização global da CPU substituída por métricas diferentes | Alta | ET-02 | PLANEJADO |
+| AT-02 | Estado geral otimista na ausência de dados | Alta | ET-01 | PLANEJADO |
+| AT-03 | Pontuação geral de diagnóstico arbitrária | Alta | ET-06 | PLANEJADO |
+| AT-04 | Diagnóstico térmico inconsistente | Alta | ET-03 | PLANEJADO |
+| AT-05 | Temperaturas armazenadas em cache podem permanecer congeladas | Alta | ET-03 | PLANEJADO |
+| AT-06 | Conversão de unidades térmicas baseada em heurística | Média | ET-03 | PLANEJADO |
+| AT-07 | Possibilidade de falha na listagem de sensores térmicos | Alta | ET-03 | PLANEJADO |
+| AT-08 | Benchmark de memória com volume de dados incorreto | Alta | ET-05 | PLANEJADO |
+| AT-09 | Benchmark de armazenamento influenciado pelo cache | Alta | ET-05 | PLANEJADO |
+| AT-10 | Pontuação artificial do benchmark de CPU e desempenho global | Média | ET-05 | PLANEJADO |
+| AT-11 | Barra de diagnóstico sem diagnóstico executado | Alta | ET-06 | PLANEJADO |
+| AT-12 | Informações de processos limitadas pelo Android | Média | ET-04 | PLANEJADO |
+| AT-13 | Informações dos núcleos da CPU presumidas | Média | ET-02 | PLANEJADO |
+| AT-14 | Inconsistências nas informações de armazenamento | Média | ET-04 | PLANEJADO |
+| AT-15 | Classificação incompleta da saúde da bateria | Média | ET-03 | PLANEJADO |
+| AT-16 | Cores dos indicadores com significado invertido | Média | ET-06 | PLANEJADO |
+| AT-17 | Identificação da GPU confundida com aceleração gráfica comprovada | Média | ET-04 | PLANEJADO |
+| AT-18 | Histórico de métricas sem rastreabilidade temporal | Média | ET-01 | PLANEJADO |
+| AT-19 | Relatórios podem misturar dados de momentos diferentes | Média | ET-06 | PLANEJADO |
+| AT-20 | Monitoramento desatualizado e tratamento incompleto de erros | Alta | ET-01 | PLANEJADO |
+| AT-21 | Consumo de recursos e interferência nas próprias medições | Média | ET-07 | PLANEJADO |
+| AT-22 | Verificação de atualizações funcionalmente incompleta | Média | ET-07 | PLANEJADO |
+| AT-23 | Validação inconsistente entre configurações e backup | Média | ET-07 | PLANEJADO |
+| AT-24 | Cobertura insuficiente dos testes de precisão | Alta | ET-08 | PLANEJADO |
+| AT-25 | Divergência entre backup implementado e política vigente | Alta | POLÍTICAS | BLOQUEADO — adiado |
+
+Evidência original, arquivos/métodos, entrega e aceite por AT no doc 39 e doc 40. Durante a implementação registrar SHA, linhas atualizadas, teste/comando, resultado, ambiente, risco, status e aceite. Não atribuir evidência histórica de smoke à precisão das métricas. Os 47 controles CL e 2 suplementares continuam abaixo, com seus estados históricos preservados.
+
+
 ## Estado atual e ponto de continuidade — 06/12/2026
 
 **MAIN consolidada e verificada.** O titular autorizou a integração técnica. [PR #1](https://github.com/sistemacodigolucrativo/CL-Cleaner/pull/1) fechado e merged=true; merge commit `33ec85014524c338ac02f8840d9b5a59213462bb`, pais `832e183c85e0d44ea134ed48e994c2e14d4fe1cc` (main anterior) e `8bf2b8bce801bed37fe4f812c1b3e4714e2a1f6c` (branch de trabalho). Histórico de 88 commits integrado sem squash; árvore de merge `882bd38a393c8fd6390de0cb61e9c34fab95d37b` idêntica à da origem integrada, 104/104 arquivos técnicos idênticos aos da revisão testada `96165988c066ce7b73f21b85ffa360074d34baeb`. CI de conformidade [47623185948](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47623185948) SUCCESS (5/5 grupos runtime PASS) e build debug da main [47624193112](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47624193112) SUCCESS para o merge. A branch principal e fonte de verdade para qualquer continuação é **main**. Consultar seu HEAD remoto real antes de começar; os SHAs anteriores são referências históricas e não devem ser assumidos como HEAD futuro. Branch docs/governanca-continuacao preservada como histórico integrado; não retomar desenvolvimento nela sem autorização e reconciliação. gh-pages preservada em `1cb6bb834bbe46bbfa761fa856dc642322211e1d`; URL da política https://sistemacodigolucrativo.github.io/CL-Cleaner/. Não repetir merge ou reabrir ciclos encerrados.

@@ -1,5 +1,42 @@
 # 24 — PROBLEMAS CONHECIDOS
 
+## Frente de correções — estado operacional vigente (06/12/2026)
+
+A `main` permanece a versão estável integrada; a branch `correcoes` é a referência de trabalho desta frente, criada a partir de main @ `db6a0784857b7627dc014c41d8546b8d577051fd`. Auditoria [39](39%20-%20AUDITORIA%20TECNICA%20DE%20TELEMETRIA%20E%20FUNCIONALIDADES.md) registrada @ `3cea4fd2c6ec5db5e015111226aaaf5943fe3f8a`; [40 — Plano técnico de correções](40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md) define 25 achados (12 altas, 13 médias), 24 correções técnicas planejadas em ET-01 a ET-08 e AT-25 adiado na frente de políticas. Próxima ação: ET-01 após autorização expressa de início. Planejamento e documentação autorizados; nenhuma implementação iniciada. Consultar HEAD real de ambas as branches. Preservar histórico, funcionalidades e 47 controles CL (7 homologados, 17 aguardando, 23 bloqueados) e 2 suplementares, separados dos AT. Não retomar Google Play/política, mergear ou publicar sem autorização. O prompt mestre agora é universal; sua versão anterior está preservada integralmente no [doc 41](41%20-%20HISTORICO%20DO%20PROMPT%20DE%20CONTINUACAO.md). Este bloco prevalece sobre orientações operacionais históricas abaixo.
+
+### Problemas inventariados na auditoria de base
+
+| Achado | Diagnóstico resumido | Criticidade | Etapa | Estado |
+|---|---|---|---|---|
+| AT-01 | Utilização global da CPU substituída por métricas diferentes | Alta | ET-02 | PLANEJADO |
+| AT-02 | Estado geral otimista na ausência de dados | Alta | ET-01 | PLANEJADO |
+| AT-03 | Pontuação geral de diagnóstico arbitrária | Alta | ET-06 | PLANEJADO |
+| AT-04 | Diagnóstico térmico inconsistente | Alta | ET-03 | PLANEJADO |
+| AT-05 | Temperaturas armazenadas em cache podem permanecer congeladas | Alta | ET-03 | PLANEJADO |
+| AT-06 | Conversão de unidades térmicas baseada em heurística | Média | ET-03 | PLANEJADO |
+| AT-07 | Possibilidade de falha na listagem de sensores térmicos | Alta | ET-03 | PLANEJADO |
+| AT-08 | Benchmark de memória com volume de dados incorreto | Alta | ET-05 | PLANEJADO |
+| AT-09 | Benchmark de armazenamento influenciado pelo cache | Alta | ET-05 | PLANEJADO |
+| AT-10 | Pontuação artificial do benchmark de CPU e desempenho global | Média | ET-05 | PLANEJADO |
+| AT-11 | Barra de diagnóstico sem diagnóstico executado | Alta | ET-06 | PLANEJADO |
+| AT-12 | Informações de processos limitadas pelo Android | Média | ET-04 | PLANEJADO |
+| AT-13 | Informações dos núcleos da CPU presumidas | Média | ET-02 | PLANEJADO |
+| AT-14 | Inconsistências nas informações de armazenamento | Média | ET-04 | PLANEJADO |
+| AT-15 | Classificação incompleta da saúde da bateria | Média | ET-03 | PLANEJADO |
+| AT-16 | Cores dos indicadores com significado invertido | Média | ET-06 | PLANEJADO |
+| AT-17 | Identificação da GPU confundida com aceleração gráfica comprovada | Média | ET-04 | PLANEJADO |
+| AT-18 | Histórico de métricas sem rastreabilidade temporal | Média | ET-01 | PLANEJADO |
+| AT-19 | Relatórios podem misturar dados de momentos diferentes | Média | ET-06 | PLANEJADO |
+| AT-20 | Monitoramento desatualizado e tratamento incompleto de erros | Alta | ET-01 | PLANEJADO |
+| AT-21 | Consumo de recursos e interferência nas próprias medições | Média | ET-07 | PLANEJADO |
+| AT-22 | Verificação de atualizações funcionalmente incompleta | Média | ET-07 | PLANEJADO |
+| AT-23 | Validação inconsistente entre configurações e backup | Média | ET-07 | PLANEJADO |
+| AT-24 | Cobertura insuficiente dos testes de precisão | Alta | ET-08 | PLANEJADO |
+| AT-25 | Divergência entre backup implementado e política vigente | Alta | POLÍTICAS | BLOQUEADO — adiado |
+
+Não presumir ocorrência física de riscos condicionais. Evidências originais no doc 39; correção e aceite no doc 40. Registrar adendos se nova evidência modificar diagnóstico.
+
+
 **AJ-02/03/04 — 06/12/2026 (registro operacional vigente):** titular autorizou lote visual consolidado. Base `ccea984f0bd6ed579984304b20eb2aed5f7070aa`; AJ-01 CI 47620907609 SUCCESS, ainda pendentes homologação física dirigida e aceite da revisão da política do backup. Varredura dos 51 arquivos textuais sob app/src/main (kt/xml/txt): atribuições de teste encontradas em KernelXApp.kt, CreatorDashboardScreen.kt, SystemTelemetryRepository.kt e strings.xml. Componente CleanerLogo reutiliza diretamente PNG aprovado clcleaner_launcher_legacy_art (mesma arte do launcher legado), ContentScale.Fit, sem nova imagem; aplicado na TopAppBar, drawer e painel do criador. Banner decorativo sem marca preservado. Componente CleanerFooter comum: largura disponível, texto centralizado, múltiplas linhas, sem altura fixa/truncamento; agradecimentos centralizados; recursos de texto centralizam identificação do responsável declarado Marcelo R. Souza, versão e descrição da logo. Removidas atribuições fictícias apontadas pelo titular e referência herdada KERNEL X da apresentação; relatório exportado usa identificação neutra de responsável, sem inventar copyright ou autoria. Histórico Git, fontes e NOTICE/OFL preservados; direitos de recursos não certificados. Testes Compose/Robolectric acrescentados para presença da marca e rodapés, alinhamento e overflow em largura de 200dp com fonte 1,5x, relatório sem créditos fictícios. CI deste lote a confirmar; aparência real, escala de fonte e tablet requerem conferência dirigida, não alegar inspeção visual realizada. AJ-02/03/04 implementados no candidato, homologação pendente; sem mudanças de rotas, permissões, backup, rede ou política. Doc 32 e gh-pages preservados; política revisada AJ-01 ainda aguarda aceite e publicação autorizada. Telegram pendente de dados. Todo o lançamento Google Play permanece adiado até ordem expressa; sem merge, AAB oficial, assinatura definitiva ou submissão. Contagens formais históricas mantidas: 7 homologados, 17 aguardando, 23 bloqueados; 2 suplementares separados; revalidar controles impactados no candidato final. Este registro prevalece sobre instruções históricas conflitantes.
 
 

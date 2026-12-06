@@ -1,5 +1,12 @@
 # 25 — DÉBITOS TÉCNICOS
 
+## Frente de correções — estado operacional vigente (06/12/2026)
+
+A `main` permanece a versão estável integrada; a branch `correcoes` é a referência de trabalho desta frente, criada a partir de main @ `db6a0784857b7627dc014c41d8546b8d577051fd`. Auditoria [39](39%20-%20AUDITORIA%20TECNICA%20DE%20TELEMETRIA%20E%20FUNCIONALIDADES.md) registrada @ `3cea4fd2c6ec5db5e015111226aaaf5943fe3f8a`; [40 — Plano técnico de correções](40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md) define 25 achados (12 altas, 13 médias), 24 correções técnicas planejadas em ET-01 a ET-08 e AT-25 adiado na frente de políticas. Próxima ação: ET-01 após autorização expressa de início. Planejamento e documentação autorizados; nenhuma implementação iniciada. Consultar HEAD real de ambas as branches. Preservar histórico, funcionalidades e 47 controles CL (7 homologados, 17 aguardando, 23 bloqueados) e 2 suplementares, separados dos AT. Não retomar Google Play/política, mergear ou publicar sem autorização. O prompt mestre agora é universal; sua versão anterior está preservada integralmente no [doc 41](41%20-%20HISTORICO%20DO%20PROMPT%20DE%20CONTINUACAO.md). Este bloco prevalece sobre orientações operacionais históricas abaixo.
+
+**Débito técnico priorizado:** 24 achados técnicos a corrigir; priorizar falso estado saudável, semântica CPU, térmica, benchmarks e indicadores. AT-25 é pendência de política adiada. Não contabilizar como resolvidos antes de validação por achado. Doc 40 contém rastreabilidade e gates.
+
+
 **Aceite formal — 06/12/2026 (estado operacional vigente e prevalente):** após a conciliação individual dos 49 controles no commit `c36f5cfce1334127e216b7bf18cb2950b0fc2a5b`, o titular respondeu expressamente “Aceito.” ao lote de sete controles. CL-A04, CL-A05, CL-A06, CL-A07, CL-A08, CL-A10 e CL-M02 estão HOMOLOGADOS no escopo comprovado do candidato. Estado oficial: 7 HOMOLOGADOS, 17 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS (47 originais); CL-S01 e CL-S02 permanecem em validação parcial, separados. Ver termo e matriz no doc 31. Este registro prevalece sobre todas as contagens, estados e próximas ações anteriores, inclusive se intituladas vigentes; preservá-las como histórico. Próxima atividade recomendada, ainda dependente de autorização: revisão final da política de privacidade (doc 32), sem alterar o texto protegido antes de nova aprovação material. Desenvolvimento congelado. Nenhuma autorização de hospedagem, mudança funcional, chave definitiva, AAB oficial, merge, submissão ou publicação. Não repetir testes válidos.
 
 
