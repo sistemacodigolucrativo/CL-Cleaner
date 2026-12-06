@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -42,14 +46,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.example.data.support.LocalErrorReport
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.data.model.AppPreferences
 import com.example.data.model.UpdateCheckResult
+import com.example.data.update.UpdateChecker
+import com.example.data.preferences.PreferenceBackup
+import com.example.ui.BackupUiState
 import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.TelemetrySpecRow
 import com.example.ui.theme.LocalKernelXColors
+import java.net.URI
 
 @Composable
 fun SettingsScreen(
@@ -58,14 +73,40 @@ fun SettingsScreen(
     onToggleDarkMode: (Boolean) -> Unit,
     onSelectSamplingInterval: (Long) -> Unit,
     onSaveUpdateServiceUrl: (String) -> Unit,
-    onCheckUpdates: () -> Unit,
+    onCheckUpdates: (String) -> Unit,
     onClearPreferences: () -> Unit,
     onNavigateToCreator: () -> Unit,
     onShowMessage: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    privacyPolicyUrl: String = BuildConfig.PRIVACY_POLICY_URL,
+    backupState: BackupUiState = BackupUiState.Idle,
+    onExportBackup: (Uri) -> Unit = {},
+    onInspectBackup: (Uri) -> Unit = {},
+    onConfirmBackup: () -> Unit = {},
+    onCancelBackup: () -> Unit = {}
 ) {
     val ext = LocalKernelXColors.current
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val errorReport = remember(context) { LocalErrorReport(context) }
+    var reportPreview by remember { mutableStateOf<String?>(null) }
+    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) onExportBackup(uri)
+    }
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onInspectBackup(uri)
+    }
+    val configuredPolicyUrl = remember(privacyPolicyUrl) {
+        runCatching {
+            URI(privacyPolicyUrl).takeIf {
+                it.scheme.equals("https", ignoreCase = true) && !it.host.isNullOrBlank() &&
+                    it.userInfo == null && it.fragment == null
+            }?.toASCIIString()
+        }.getOrNull()
+    }
     var showClearConfirm by remember { mutableStateOf(false) }
+    var showPrivacyInfo by remember { mutableStateOf(false) }
     var updateUrlDraft by remember(preferences.updateServiceUrl) {
         mutableStateOf(preferences.updateServiceUrl)
     }
@@ -77,7 +118,8 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 920.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .testTag("settings_lazy_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -154,7 +196,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Configure o URL de um serviço de atualização (endpoint JSON/HTTP) caso exista, ou verifique o estado atual.",
+                        text = "Configure um endereço HTTPS opcional para consultar o serviço de atualização. Não inclua senhas, tokens ou dados pessoais na URL.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -176,9 +218,16 @@ fun SettingsScreen(
                     ) {
                         OutlinedButton(
                             onClick = {
-                                onSaveUpdateServiceUrl(updateUrlDraft)
-                                onShowMessage("Endereço de atualização guardado.")
+                                val candidate = updateUrlDraft.trim()
+                                if (candidate.isEmpty() || runCatching {
+                                        UpdateChecker.normalizeHttpsUrl(candidate)
+                                    }.isSuccess) {
+                                    onSaveUpdateServiceUrl(candidate)
+                                } else {
+                                    onShowMessage("Informe uma URL HTTPS válida, sem credenciais ou fragmentos.")
+                                }
                             },
+                            enabled = updateCheckResult !is UpdateCheckResult.Checking,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
@@ -189,10 +238,7 @@ fun SettingsScreen(
                         }
                         Button(
                             onClick = {
-                                if (updateUrlDraft.trim() != preferences.updateServiceUrl) {
-                                    onSaveUpdateServiceUrl(updateUrlDraft)
-                                }
-                                onCheckUpdates()
+                                onCheckUpdates(updateUrlDraft)
                             },
                             enabled = updateCheckResult !is UpdateCheckResult.Checking,
                             modifier = Modifier
@@ -248,11 +294,12 @@ fun SettingsScreen(
                         icon = Icons.Rounded.Info
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    TelemetrySpecRow("Aplicação", "KERNEL X — Android System Monitor")
+                    TelemetrySpecRow("Aplicação", "CL-Cleaner — Android System Monitor")
                     TelemetrySpecRow("Versão", BuildConfig.VERSION_NAME, valueColor = ext.cyanAccent)
                     TelemetrySpecRow("Build Code", "${BuildConfig.VERSION_CODE}")
                     TelemetrySpecRow("Pacote", BuildConfig.APPLICATION_ID)
-                    TelemetrySpecRow("Desenvolvedor", "Sílvio Pedro")
+                    TelemetrySpecRow("Responsável técnico", "Marcelo R. Souza")
+                    TelemetrySpecRow("Contato oficial", "sistemacodigolucrativo@gmail.com")
                     Spacer(modifier = Modifier.height(10.dp))
                     OutlinedButton(
                         onClick = onNavigateToCreator,
@@ -265,6 +312,88 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.Person, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text("Abrir Creator Dashboard")
+                    }
+                }
+            }
+
+            // Informações de privacidade; não substituem a política oficial aprovada.
+            item {
+                KernelCard {
+                    SectionHeader(title = "Privacidade e dados", icon = Icons.Rounded.Info)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Consulte como os recursos de monitoramento, relatórios e atualização utilizam informações do dispositivo.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = { showPrivacyInfo = true },
+                        modifier = Modifier.fillMaxWidth().testTag("btn_privacy_information"),
+                        shape = RoundedCornerShape(12.dp)
+                    ) { Text("Informações de privacidade") }
+                    if (configuredPolicyUrl != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = {
+                                try {
+                                    uriHandler.openUri(configuredPolicyUrl)
+                                } catch (_: Exception) {
+                                    onShowMessage("Não foi possível abrir a política de privacidade.")
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().testTag("btn_privacy_policy"),
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("Política de privacidade") }
+                    }
+                }
+            }
+
+            // Relatório local; o usuário revisa e envia no próprio aplicativo de e-mail.
+            item {
+                KernelCard {
+                    SectionHeader(title = "Relatório de erro", icon = Icons.Rounded.Info)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Consulte o último erro registrado no dispositivo. Nenhum relatório é enviado automaticamente.")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = { reportPreview = LocalErrorReport.draftBody(errorReport.read()) },
+                        modifier = Modifier.fillMaxWidth().testTag("btn_error_report")
+                    ) { Text("Enviar relatório de erro") }
+                    TextButton(
+                        onClick = { onShowMessage(if (errorReport.clear()) "Registro local apagado." else "Não foi possível apagar o registro.") },
+                        modifier = Modifier.testTag("btn_clear_error_report")
+                    ) { Text("Apagar registro local") }
+                }
+            }
+
+            item {
+                KernelCard {
+                    SectionHeader(title = "Backup e restauração", icon = Icons.Rounded.Info)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Salve suas preferências em um arquivo escolhido por você. O backup é manual e contém tema, intervalo e URL de atualização; não inclui diagnósticos nem registros de erro.")
+                    Text("O arquivo JSON não é criptografado pelo aplicativo. Não inclua senhas, tokens ou dados pessoais na URL. Guarde o arquivo em um local de confiança.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = {
+                            try { exportPicker.launch(PreferenceBackup.FILE_NAME) }
+                            catch (_: Exception) { onShowMessage("Não foi possível abrir o seletor de arquivos.") }
+                        },
+                        enabled = backupState == BackupUiState.Idle,
+                        modifier = Modifier.fillMaxWidth().testTag("btn_export_backup")
+                    ) { Text("Exportar backup") }
+                    OutlinedButton(
+                        onClick = {
+                            try { importPicker.launch(arrayOf("*/*")) }
+                            catch (_: Exception) { onShowMessage("Não foi possível abrir o seletor de arquivos.") }
+                        },
+                        enabled = backupState == BackupUiState.Idle,
+                        modifier = Modifier.fillMaxWidth().testTag("btn_import_backup")
+                    ) { Text("Importar backup") }
+                    if (backupState == BackupUiState.Busy) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
                     }
                 }
             }
@@ -305,6 +434,68 @@ fun SettingsScreen(
         }
     }
 
+    reportPreview?.let { body ->
+        AlertDialog(
+            onDismissRequest = { reportPreview = null },
+            title = { Text("Revisar relatório de erro") },
+            text = {
+                Column(modifier = Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                    Text("Revise o conteúdo antes de abrir o e-mail. Você poderá editar ou cancelar a mensagem.")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(body, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    try {
+                        context.startActivity(LocalErrorReport.emailIntent(body))
+                        reportPreview = null
+                    } catch (_: Exception) {
+                        clipboard.setText(AnnotatedString(body))
+                        onShowMessage("Não foi possível abrir o e-mail. Relatório copiado; envie para ${LocalErrorReport.SUPPORT_EMAIL}.")
+                        reportPreview = null
+                    }
+                }, modifier = Modifier.testTag("btn_open_error_email")) { Text("Abrir e-mail") }
+            },
+            dismissButton = { TextButton(onClick = { reportPreview = null }) { Text("Cancelar") } }
+        )
+    }
+
+    (backupState as? BackupUiState.Preview)?.let { preview ->
+        AlertDialog(
+            onDismissRequest = onCancelBackup,
+            title = { Text("Restaurar backup?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("As três preferências atuais serão substituídas após sua confirmação.")
+                    Text("Tema: " + if (preview.preferences.darkModeEnabled) "Escuro" else "Claro")
+                    Text("Intervalo: " + preview.preferences.samplingIntervalMs / 1000.0 + " s")
+                    Text("URL de atualização: " + if (preview.preferences.updateServiceUrl.isBlank()) "Não configurada" else "Configurada no arquivo")
+                    Text("A importação não consulta a URL nem envia relatórios.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onConfirmBackup, modifier = Modifier.testTag("btn_confirm_backup")) { Text("Restaurar") }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelBackup, modifier = Modifier.testTag("btn_cancel_backup")) { Text("Cancelar") }
+            }
+        )
+    }
+
+    if (showPrivacyInfo) {
+        AlertDialog(
+            onDismissRequest = { showPrivacyInfo = false },
+            title = { Text("Privacidade e dados") },
+            text = {
+                Text("O monitoramento e os diagnósticos utilizam informações do dispositivo. Você pode copiar ou compartilhar relatórios por sua própria ação. O serviço de atualização opcional consulta a URL HTTPS que você configurar; o servidor pode receber dados técnicos da conexão. Tema, intervalo e URL são armazenados localmente. O backup é manual: você escolhe o destino do arquivo e pode importar suas preferências após confirmação. O arquivo não é criptografado pelo aplicativo. O backup automático do aplicativo está desativado. Você pode apagar as preferências na seção Preferências Locais. O último registro técnico de erro fica apenas no dispositivo, fora do backup, e pode ser apagado ou encaminhado por e-mail por sua ação.")
+            },
+            confirmButton = {
+                TextButton(onClick = { showPrivacyInfo = false }) { Text("Fechar") }
+            }
+        )
+    }
+
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
@@ -317,7 +508,6 @@ fun SettingsScreen(
                     onClick = {
                         onClearPreferences()
                         showClearConfirm = false
-                        onShowMessage("Preferências locais limpas com sucesso.")
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = ext.crimsonCrit,

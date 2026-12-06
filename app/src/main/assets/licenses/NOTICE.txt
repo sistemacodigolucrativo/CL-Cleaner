@@ -1,0 +1,10 @@
+Avisos dos arquivos TTF incorporados:
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+Textos SIL Open Font License 1.1 obtidos do projeto oficial Google Fonts em 05/12/2026:
+https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt
+https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/OFL.txt
+https://github.com/google/fonts/blob/main/ofl/spacegrotesk/OFL.txt
+O copyright Inter 2016 do TTF foi preservado acima; o texto do Google Fonts indica 2020. A origem exata dos binários importados permanece a confirmar. Não implica licença de outros recursos.

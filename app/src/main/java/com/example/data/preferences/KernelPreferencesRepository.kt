@@ -42,6 +42,16 @@ class KernelPreferencesRepository(private val context: Context) {
         context.kernelDataStore.edit { it[Keys.UPDATE_SERVICE_URL] = url.trim() }
     }
 
+    /** Validate the complete payload before one atomic DataStore transaction. */
+    suspend fun restorePreferences(value: AppPreferences) {
+        val safe = PreferenceBackup.validated(value)
+        context.kernelDataStore.edit {
+            it[Keys.DARK_MODE] = safe.darkModeEnabled
+            it[Keys.SAMPLING_INTERVAL] = safe.samplingIntervalMs
+            it[Keys.UPDATE_SERVICE_URL] = safe.updateServiceUrl
+        }
+    }
+
     suspend fun clearAllPreferences() {
         context.kernelDataStore.edit { it.clear() }
     }

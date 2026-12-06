@@ -89,7 +89,8 @@ fun DiagnosticsScreen(
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = 920.dp)
-                .fillMaxSize(),
+                .fillMaxSize()
+                .testTag("diagnostics_lazy_list"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -103,14 +104,16 @@ fun DiagnosticsScreen(
                             is DiagnosticUiState.Completed -> "${diagnosticState.report.healthScorePercent}/100"
                             is DiagnosticUiState.Running -> "A ANALISAR"
                             DiagnosticUiState.Idle -> "PRONTO"
+                            DiagnosticUiState.Error -> "ERRO"
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Verifica memória RAM, carga de processamento, espaço interno, saúde térmica, bateria, GPU e integridade da plataforma.",
+                        text = "Verifica memória RAM, carga de processamento, espaço interno, condições térmicas, bateria, GPU e informações da plataforma. A pontuação é um indicador local baseado nas métricas disponíveis; não verifica malware, root ou a integridade de segurança do Android.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (diagnosticState is DiagnosticUiState.Error) Text("Não foi possível concluir. Consulte Definições → Relatório de erro.")
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = onRunDiagnostics,
@@ -214,6 +217,7 @@ fun DiagnosticsScreen(
                             is BenchmarkUiState.Completed -> "${benchmarkState.result.totalScore} PTS"
                             is BenchmarkUiState.Running -> "EM CURSO"
                             BenchmarkUiState.Idle -> "REAL I/O + CPU"
+                            BenchmarkUiState.Error -> "ERRO"
                         },
                         badgeColor = ext.electricBlue
                     )
@@ -223,6 +227,7 @@ fun DiagnosticsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (benchmarkState is BenchmarkUiState.Error) Text("Não foi possível concluir. Consulte Definições → Relatório de erro.")
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = onRunBenchmark,
@@ -366,7 +371,7 @@ fun DiagnosticsScreen(
                     SectionHeader(title = "Relatórios do Dispositivo")
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Exporte um relatório técnico completo com todos os dados reais recolhidos pelo KERNEL X.",
+                        text = "Exporte um relatório técnico completo com todos os dados reais recolhidos pelo CL-Cleaner.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -402,10 +407,10 @@ fun DiagnosticsScreen(
                                 val report = onBuildReport()
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Relatório KERNEL X")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Relatório CL-Cleaner")
                                     putExtra(Intent.EXTRA_TEXT, report)
                                 }
-                                context.startActivity(Intent.createChooser(intent, "Partilhar Relatório KERNEL X"))
+                                context.startActivity(Intent.createChooser(intent, "Partilhar Relatório CL-Cleaner"))
                             },
                             modifier = Modifier
                                 .weight(1f)

@@ -1,0 +1,138 @@
+name: Revalidação focal C02-01 (APK original)
+on:
+  push:
+    branches: [docs/governanca-continuacao]
+    paths:
+      - '.github/workflows/revalidacao-c02-01.yml'
+      - 'tools/revalidation/c02_01_runtime.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  retry-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirmar que somente documentação e automação focal mudaram
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          baseline = "a08112b656f526097e7a8a410273cc526426bc81"
+          allowed = {".github/workflows/revalidacao-c02-01.yml", "tools/revalidation/c02_01_runtime.py"}
+          changed = subprocess.check_output(["git", "diff", "--name-only", "-z", "--no-renames", baseline, "HEAD"]).decode().split("\0")
+          unexpected = [p for p in changed if p and p not in allowed and not p.endswith(".md")]
+          if unexpected:
+              raise SystemExit("Revalidação focal proibida: mudanças não documentais fora do escopo: " + str(unexpected))
+          PY
+      - name: Reutilizar APK do run original (sem recompilar)
+        uses: actions/download-artifact@v4
+        with:
+          name: CL-Cleaner-APK-homologacao
+          repository: sistemacodigolucrativo/CL-Cleaner
+          run-id: '47584968720'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original-apk
+      - name: Validar proveniência e hash do APK original
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/original-apk"
+          grep -Fx 'Commit: a08112b656f526097e7a8a410273cc526426bc81' LEIA-ME.txt
+          grep -Fx 'Execução: 47584968720' LEIA-ME.txt
+          sha256sum -c SHA256SUMS.txt
+          echo '7f0a6b118d3fde8fa0a02dd0e0e807b8a0a43188122f4602397b2d847d0dd1ff  CL-Cleaner-universal-assinatura-teste.apk' | sha256sum -c -
+          mkdir -p "$GITHUB_WORKSPACE/audit/runtime"
+          sha256sum CL-Cleaner-universal-assinatura-teste.apk > "$GITHUB_WORKSPACE/audit/runtime/original-apk-sha256.txt"
+          cp LEIA-ME.txt "$GITHUB_WORKSPACE/audit/runtime/original-apk-provenance.txt"
+      - name: Executar somente navegação e diagnóstico em novo Android 16 KB
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit/runtime
+          test -e /dev/kvm
+          sudo chown "$(id -u):$(id -g)" /dev/kvm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          avd="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          "$sdk" --list > audit/runtime/sdk-packages.txt
+          image=$(awk -F '|' '
+            /system-images;android-(35|36);[^|]*ps16k[^|]*;x86_64/ {
+              gsub(/^[ \t]+|[ \t]+$/, "", $1)
+              if ($1 ~ /^system-images;/ && $1 !~ /playstore/) { print $1 }
+            }' audit/runtime/sdk-packages.txt | sort -u | head -1)
+          if [ -z "$image" ]; then
+            echo "BLOQUEADO: imagem x86_64 de 16 KB não encontrada no SDK Manager." | tee audit/runtime/result.txt
+            exit 1
+          fi
+          echo "$image" | tee audit/runtime/image.txt
+          "$sdk" --install emulator platform-tools "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          adb_bin="$ANDROID_HOME/platform-tools/adb"
+          emulator_bin="$ANDROID_HOME/emulator/emulator"
+          test -x "$adb_bin"
+          test -x "$emulator_bin"
+          "$adb_bin" version | tee audit/runtime/adb-version.txt
+          qemu_bin="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+          test -x "$qemu_bin"
+          ldd "$qemu_bin" | tee audit/runtime/qemu-libraries.txt
+          # QEMU directly inspected by ldd may not see libraries supplied by the
+          # SDK launcher. Keep this diagnostic, but validate the actual launcher.
+          if grep -q "not found" audit/runtime/qemu-libraries.txt; then
+            echo "AVISO: ldd direto não localizou bibliotecas; validar pelo launcher oficial." | tee audit/runtime/qemu-library-warning.txt
+          fi
+          "$emulator_bin" -version | tee audit/runtime/emulator-version.txt
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/kernelx-avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$avd" create avd --force --name kernelx-audit --package "$image" --path "$ANDROID_AVD_HOME/kernelx-audit.avd"
+          ls -la "$ANDROID_AVD_HOME" | tee audit/runtime/avd-directory.txt
+          "$emulator_bin" -list-avds | tee audit/runtime/avd-list.txt
+          grep -Fxq kernelx-audit audit/runtime/avd-list.txt
+          "$adb_bin" start-server
+          "$emulator_bin" -avd kernelx-audit -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu swiftshader -accel on -memory 4096 > audit/runtime/emulator.log 2>&1 &
+          emulator_pid=$!
+          export ANDROID_SERIAL=emulator-5554
+          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          # Check the actual emulator process as well as the ADB connection.
+          for attempt in $(seq 1 120); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              cat audit/runtime/emulator.log
+              echo "BLOQUEADO: processo do emulador encerrou antes da conexão ADB."
+              exit 1
+            fi
+            if "$adb_bin" devices | grep -Eq '^emulator-5554[[:space:]]+device$'; then break; fi
+            sleep 2
+          done
+          "$adb_bin" devices | tee audit/runtime/adb-devices.txt
+          grep -Eq '^emulator-5554[[:space:]]+device$' audit/runtime/adb-devices.txt
+          timeout 300 bash -c 'until [ "$("$1" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done' _ "$adb_bin"
+          adb shell getconf PAGE_SIZE | tee audit/runtime/page-size.txt
+          test "$(tr -d '\r\n' < audit/runtime/page-size.txt)" = 16384
+          adb shell wm size 1080x2400
+          adb shell wm density 440
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb logcat -c
+          set +e
+          python3 tools/revalidation/c02_01_runtime.py "$RUNNER_TEMP/original-apk/CL-Cleaner-universal-assinatura-teste.apk" audit/runtime
+          result=$?
+          adb logcat -d -s AndroidRuntime:E libc:F > audit/runtime/crash-log.txt
+          exit "$result"
+      - name: Preservar evidências da revalidação focal
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: revalidacao-c02-01-evidencias
+          path: audit/runtime/
+          if-no-files-found: warn
+          retention-days: 14

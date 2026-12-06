@@ -11,6 +11,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
+import com.example.R
 import com.example.data.model.AndroidSystemInfo
 import com.example.data.model.BatterySnapshot
 import com.example.data.model.BenchmarkResult
@@ -929,9 +930,14 @@ class SystemTelemetryRepository(private val context: Context) {
                 id = "ram_check",
                 category = "Memória RAM",
                 title = "Disponibilidade e Pressão de Memória",
-                detail = if (state.ram.lowMemory) "Sinalizador lowMemory ativo pelo sistema."
-                else "Memória livre suficiente para execução multitarefa.",
-                measuredValue = "${state.ram.usagePercent.roundToInt()}% utilizada",
+                detail = when (ramStatus) {
+                    DiagnosticStatus.UNAVAILABLE -> "Leitura da memória indisponível."
+                    DiagnosticStatus.CRITICAL -> "Pressão ou utilização elevada de memória."
+                    DiagnosticStatus.WARNING -> "Utilização de memória acima do limiar de aviso."
+                    DiagnosticStatus.PASS -> "Utilização abaixo do limiar de aviso."
+                },
+                measuredValue = if (ramStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
+                    else "${state.ram.usagePercent.roundToInt()}% utilizada",
                 status = ramStatus
             )
         )
@@ -963,10 +969,14 @@ class SystemTelemetryRepository(private val context: Context) {
             DiagnosticCheckItem(
                 id = "storage_check",
                 category = "Armazenamento",
-                title = "Integridade de Capacidade Interna",
-                detail = if (storageStatus == DiagnosticStatus.PASS) "Margem saudável para cache e atualizações do sistema."
-                else "Recomenda-se libertar espaço de armazenamento.",
-                measuredValue = "${state.storage.internalUsedPercent.roundToInt()}% ocupado",
+                title = "Capacidade de Armazenamento Interno",
+                detail = when (storageStatus) {
+                    DiagnosticStatus.UNAVAILABLE -> "Leitura do armazenamento indisponível."
+                    DiagnosticStatus.PASS -> "Utilização abaixo do limiar de aviso."
+                    else -> "Recomenda-se libertar espaço de armazenamento."
+                },
+                measuredValue = if (storageStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
+                    else "${state.storage.internalUsedPercent.roundToInt()}% ocupado",
                 status = storageStatus
             )
         )
@@ -1017,7 +1027,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 id = "security_check",
                 category = "Sistema",
                 title = "Plataforma Android & Kernel",
-                detail = "Android ${state.systemInfo.androidVersion} (API ${state.systemInfo.apiLevel}) • Kernel ${state.systemInfo.kernelVersion}",
+                detail = "Android ${state.systemInfo.androidVersion} (API ${state.systemInfo.apiLevel}) • Kernel ${state.systemInfo.kernelVersion} • Verificação apenas de versão; não é uma atestação de segurança.",
                 measuredValue = state.systemInfo.securityPatch ?: "Patch N/D",
                 status = if (apiOk) DiagnosticStatus.PASS else DiagnosticStatus.WARNING
             )
@@ -1151,7 +1161,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val dateStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             .format(Date(System.currentTimeMillis()))
         return buildString {
-            appendLine("=== KERNEL X — RELATÓRIO DE ENGENHARIA DO SISTEMA ===")
+            appendLine("=== CL-Cleaner — RELATÓRIO DE ENGENHARIA DO SISTEMA ===")
             appendLine("Gerado em: $dateStr")
             appendLine("Estado Geral: ${state.overallStatus.label}")
             appendLine("Resumo: ${state.overallSummary}")
@@ -1201,7 +1211,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 appendLine("Armazenamento Write/Read: ${String.format(Locale.US, "%.1f / %.1f", benchmarkResult.storageWriteMbPerSec, benchmarkResult.storageReadMbPerSec)} MB/s")
             }
             appendLine("===================================================")
-            appendLine("KERNEL X — © 2026 Sílvio Pedro. Todos os direitos reservados.")
+            appendLine(appContext.getString(R.string.project_credit))
         }
     }
 

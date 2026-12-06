@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "KERNEL X"
+rootProject.name = "CL-Cleaner"
 
 include(":app")

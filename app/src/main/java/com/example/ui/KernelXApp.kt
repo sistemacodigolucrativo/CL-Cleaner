@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -73,9 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,8 +87,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.BuildConfig
-import com.example.R
 import com.example.data.model.TelemetryScope
+import com.example.ui.components.CleanerLogo
+import com.example.ui.components.CleanerFooter
 import com.example.ui.screens.AndroidSystemScreen
 import com.example.ui.screens.BatteryScreen
 import com.example.ui.screens.CpuScreen
@@ -103,6 +101,7 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StorageScreen
 import com.example.ui.theme.LocalKernelXColors
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 
 enum class KernelDestination(
     val route: String,
@@ -232,6 +231,10 @@ fun KernelXApp(
         }
     }
 
+    LaunchedEffect(viewModel, showMessage) {
+        viewModel.preferenceMessages.collect { showMessage(it) }
+    }
+
     val navigateTo = remember(navController) {
         { dest: KernelDestination ->
             if (navController.currentDestination?.route != dest.route) {
@@ -344,18 +347,11 @@ private fun KernelDrawerContent(
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.img_kernelx_logo),
-                contentDescription = "Logótipo KERNEL X",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(12.dp))
-            )
+            CleanerLogo(46.dp, Modifier.testTag("brand_logo_drawer"))
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "KERNEL X",
+                    text = "CL-Cleaner",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                     color = ext.cyanAccent
                 )
@@ -425,11 +421,9 @@ private fun KernelDrawerContent(
 
         Spacer(modifier = Modifier.weight(1f))
         Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "© 2026 Sílvio Pedro. Todos os direitos reservados.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+        CleanerFooter(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            tag = "drawer_footer"
         )
     }
 }
@@ -478,27 +472,34 @@ private fun KernelScaffold(
                     }
                 },
                 title = {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CleanerLogo(28.dp, Modifier.testTag("brand_logo_topbar"))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "CL-Cleaner",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = ext.cyanAccent,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isPaused) ext.amberAlert else ext.cyberGreen)
+                                )
+                            }
                             Text(
-                                text = "KERNEL X",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = ext.cyanAccent
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isPaused) ext.amberAlert else ext.cyberGreen)
+                                text = currentDest.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Text(
-                            text = currentDest.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
                 },
                 actions = {
@@ -649,6 +650,7 @@ private fun KernelScaffold(
             composable(KernelDestination.SETTINGS.route) {
                 val preferences by viewModel.preferences.collectAsStateWithLifecycle()
                 val updateCheckResult by viewModel.updateCheckResult.collectAsStateWithLifecycle()
+                val backupState by viewModel.backupState.collectAsStateWithLifecycle()
                 SettingsScreen(
                     preferences = preferences,
                     updateCheckResult = updateCheckResult,
@@ -658,7 +660,12 @@ private fun KernelScaffold(
                     onCheckUpdates = viewModel::checkForUpdates,
                     onClearPreferences = viewModel::clearAllPreferences,
                     onNavigateToCreator = navToCreator,
-                    onShowMessage = onShowMessage
+                    onShowMessage = onShowMessage,
+                    backupState = backupState,
+                    onExportBackup = viewModel::exportBackup,
+                    onInspectBackup = viewModel::inspectBackup,
+                    onConfirmBackup = viewModel::confirmBackupImport,
+                    onCancelBackup = viewModel::cancelBackupImport
                 )
             }
         }

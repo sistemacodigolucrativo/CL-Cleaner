@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.net.URI
 
 plugins {
   alias(libs.plugins.android.application)
@@ -8,16 +9,55 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+// Política aprovada e publicada; preservar substituição explícita para builds de teste.
+val privacyPolicyUrl = providers.gradleProperty("PRIVACY_POLICY_URL")
+  .orElse(providers.environmentVariable("PRIVACY_POLICY_URL"))
+  .orElse("https://sistemacodigolucrativo.github.io/CL-Cleaner/").get().trim()
+val validatedPrivacyPolicyUrl = if (privacyPolicyUrl.isEmpty()) "" else {
+  val uri = URI(privacyPolicyUrl)
+  require(uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() &&
+    uri.userInfo == null && uri.fragment == null) {
+    "PRIVACY_POLICY_URL deve ser uma URL HTTPS pública sem credenciais ou fragmento."
+  }
+  uri.toASCIIString()
+}
+
+// Opt-in para APK de homologação assinado posteriormente pelo responsável.
+// O build normal de release mantém a assinatura configurada; jamais usar este modo para publicar.
+val unsignedHomologation = providers.gradleProperty("CL_UNSIGNED_HOMOLOGATION")
+  .map { it == "true" }.orElse(false).get()
+
 android {
   namespace = "com.example"
+  // Instrumentação de auditoria opt-in; o APK de produção não inclui testes nem certificados.
+  if (providers.gradleProperty("CL_NETWORK_AUDIT").orElse("false").get() == "true") {
+    testBuildType = "release"
+  }
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.kernelx.app"
+    applicationId = "com.sistemacodigolucrativo.clcleaner"
     minSdk = 24
     targetSdk = 36
     versionCode = 1
     versionName = "1.0.0 FINAL"
+    buildConfigField("String", "PRIVACY_POLICY_URL", "\"$validatedPrivacyPolicyUrl\"")
+    mapOf(
+      "WHATSAPP_CHANNEL_URL" to "https://whatsapp.com/channel/0029VbEFN066xCSN7czBUs3q",
+      "TELEGRAM_CHANNEL_URL" to "",
+      "TELEGRAM_GROUP_URL" to ""
+    ).forEach { (name, defaultUrl) ->
+      val raw = providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orElse(defaultUrl).get().trim()
+      val pattern = if (name == "WHATSAPP_CHANNEL_URL") {
+        Regex("https://whatsapp\\.com/channel/[A-Za-z0-9_\\-]+/?")
+      } else {
+        Regex("https://t\\.me/(?:joinchat/)?[A-Za-z0-9_+\\-]+/?")
+      }
+      require(raw.isEmpty() || raw.matches(pattern)) {
+        "Link de comunidade inválido: $name"
+      }
+      buildConfigField("String", name, "\"$raw\"")
+    }
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -29,7 +69,7 @@ android {
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
       storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
+      keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
@@ -47,7 +87,7 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
-      signingConfig = signingConfigs.getByName("release")
+      signingConfig = if (unsignedHomologation) null else signingConfigs.getByName("release")
     }
     debug {
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
