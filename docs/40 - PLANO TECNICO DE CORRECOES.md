@@ -141,3 +141,115 @@ Commits pequenos e rastreáveis por ET, sem força, sem reescrever histórico ou
 - 25 achados auditados; 24 PLANEJADOS na frente técnica; AT-25 BLOQUEADO/ADIADO; 8 etapas PLANEJADAS; 0 iniciadas, 0 implementadas, 0 homologadas.
 - Nova documentação e plano constituem preparação, não código ou aceite técnico. Testes novos não executados. Decisões de metodologia e limites quantitativos serão fechadas com evidência durante as etapas.
 - Próxima atividade: **ET-01 — Fundação da confiabilidade da telemetria**, após autorização de início. Aguardar comando do titular.
+
+## 9. Execução coordenada em fluxo contínuo — adendo operacional autorizado em 06/12/2026
+
+O titular solicitou que cada ET contenha atividades múltiplas e que o tempo de execução dos testes remotos seja aproveitado para desenvolver tarefas independentes. Esta seção complementa as seções 1–8 e prevalece sobre qualquer interpretação de espera passiva ou serialização obrigatória de subtarefas independentes. A autorização atual cobre o planejamento, não inicia código, não muda workflows nem dispensa autorização de início da ET/lote e gates. Uma vez autorizada uma ET, suas subtarefas dentro do escopo podem ser coordenadas sem pedir novo aceite a cada passo; decisões de escopo, riscos materiais, ETs dependentes, mudanças de permissões/workflow não aprovadas e integração final continuam exigindo autorização. Não há trabalho autônomo em segundo plano pelo assistente entre respostas; somente jobs do GitHub efetivamente disparados continuam no servidor. Aproveitar a janela do CI durante a sessão ativa; quando não houver mais atividade segura, registrar checkpoint e encerrar com o estado real.
+
+### 9.1 Princípio: duas trilhas, uma integração controlada
+
+| Trilha | Responsabilidade | Regra |
+|---|---|---|
+| A — Validação remota | CI do candidato congelado por SHA; logs, testes, lint, build, instrumentação, artefatos | A execução pertence à revisão exata. Não cancelar só porque há trabalho novo. |
+| B — Desenvolvimento/preparação | Próximas subtarefas independentes autorizadas, testes novos, análise, revisão, documentação de critérios | Não tratar mudança ainda em preparação como integrada ou aprovada. Bloquear implementação dependente de gate ainda aberto. |
+
+Limite inicial de WIP (trabalho em andamento): **1 candidato técnico em validação + 1 lote de trabalho independente em preparação/desenvolvimento**, além de pequenas tarefas de documentação e inspeção. Não abrir múltiplos CI completos sem justificativa de independência, capacidade do runner e autorização. Um único integrador/escritor por branch/arquivo compartilhado; tarefas paralelas são coordenação lógica, não promessa de agentes autônomos. Dentro do lote, agrupar alterações de arquivos independentes; trabalho sobre o mesmo modelo/repositório/consumidor é sequenciado ou integrado por um único responsável.
+
+### 9.2 Ciclo operacional por lote
+
+1. **Selecionar:** verificar HEAD de main/correcoes, situação do CI, autorização, dependências, arquivos e critérios. Classificar passos READY, DEPENDENTE, BLOQUEADO. Registrar baseline e escopo; agrupar passos independentes de uma mesma ET ou lote de ETs expressamente autorizado.
+2. **Preparar:** criar testes/fixtures, executar verificação focal quando houver ambiente, implementar e revisar. Congelar candidato C1 com SHA, árvore, lista de passos e AT associados. Commit na branch correcoes ou ramo temporário especificamente autorizado, sem força e sem merge em main.
+3. **Disparar:** iniciar CI real conforme seção 9.5. Confirmar run_id, event, ref, head_sha, tentativa, status. Se ainda não há run, estado é aguardando execução, não EM TESTES remoto. Nunca confundir execução de SHA antigo com teste de revisão nova.
+4. **Sobrepor:** durante queued/in_progress, revisar logs disponíveis, preparar/implementar o próximo lote autorizado sem dependência não satisfeita, escrever fixtures, analisar fontes, preparar testes, documentação e critérios. Trabalhar em alterações preparadas localmente ou ramo temporário isolado a partir de baseline explícita somente se autorizado e necessário. Se só houver acesso via API e não houver checkout/ramo autorizado, limitar-se a análise, projeto/testes preparados e objetos Git não integrados; não pressupor capacidade de manter alterações em memória entre sessões. Se commit adicional na mesma branch for realmente necessário, documentar SHA distinto, verificar execução anterior vinculada a C1 e testar novamente o candidato integrado C2; não promover C2 com evidência de C1. Preferir manter correcoes no último candidato até conclusão, evitar acúmulo de falhas.
+5. **Reconciliar:** consultar estado real, conclusão e logs. SUCCESS de C1 vale somente para C1 e critérios executados; se houver alteração documental posterior, verificar equivalência de toda árvore técnica antes de reutilizar evidência. Se houver alteração técnica, exigir CI focal pertinente e gate integrado do novo SHA. Registar PASS/FAIL/BLOCKED, infra vs defeito, evidências e dependências liberadas. Se falha, interromper integração dependente, investigar e corrigir C1 sob escopo; preservar trabalho independente sem misturar com correção da falha. Rebase/reaplicação só com revisão e lease; não reset/force push. Reexecutar apenas com justificativa (mudança técnica ou infra transitória).
+6. **Integrar:** revisar diferenças e ownership; aplicar somente lote pronto/autorizado e sem conflito sobre base atual, executar CI da revisão integrada, atualizar docs de continuidade e tabela de passos. Encerrar ET quando todos seus passos/gates aplicáveis concluídos, ainda distinguindo aprovação técnica de homologação física/formal. Se todos os passos restantes dependem do CI, não inventar atividade nem rodar testes repetidos por rotina. Registrar bloqueio, checkpoint e próxima ação; aguardar orientação, sem promessa de continuação em segundo plano.
+
+### 9.3 Uso da janela de CI por etapa
+
+| CI do candidato | Trabalho seguro enquanto roda | Bloqueado até gate |
+|---|---|---|
+| ET-01, contrato/estados | Inventário detalhado de CPU, térmica, RAM, volumes/GPU, fixtures, design de consumidores; implementar subtarefas da própria ET sem dependência não satisfeita e com isolamento | Integrar ET-02/03/04 sobre contrato ainda não validado |
+| ET-02, CPU | ET-03/04 após ET-01 aprovado e lote paralelo autorizado; revisão/fixtures de benchmark | Integrar ET-05 antes de ET-02 e ET-04 aprovadas |
+| ET-03, térmica/bateria | CPU/RAM/disco/GPU autorizados e independentes; preparar matriz de estados e testes de UI | Integrar diagnóstico final dependente |
+| ET-04, RAM/disco/GPU | CPU/térmica autorizadas, design do benchmark e referências independentes | Implementar integração do benchmark sobre fonte ainda não aprovada |
+| ET-05, benchmarks | Revisar regras diagnósticas, relatório, indicadores, fixtures/UX; subtarefas independentes do próprio benchmark | Integrar ET-06 antes dos gates ET-02/03/04/05 |
+| ET-06, diagnósticos/interface | Preparar protocolo de consumo, cenários de perfil, validador de preferências, analisar alternativas de atualização; decisões com titular | Integrar ET-07 antes de ET-06 aprovado |
+| ET-07, eficiência/ferramentas | Planejar dispositivos, roteiro físico, matriz, testes de regressão e evidências ET-08 | Fechar ET-08 sem revisão integrada validada |
+| ET-08, validação final | Conferir evidências, documentação, diff e riscos; testes físicos somente com artefato identificado e autorização | Homologar/mergear/publicar antes de critérios e autorização |
+
+Exemplo: C1 de ET-02 em CI; com ET-01 aprovado e ET-02/03/04 autorizadas como lote, preparar conversões térmicas/testes de armazenamento sem tocar no mesmo trecho de SystemTelemetryRepository. Se for necessário alterar arquivo compartilhado, produzir revisão única coordenada ou manter patch isolado. Se C1 passar, integrar trabalho independente revisto, congelar C2 e testar C2. Se falhar, não declarar ET-02 concluída; preservar trabalho que não depende dela. A economia é de tempo ocioso e retrabalho, não uma promessa de duração ou aprovação.
+
+### 9.4 Subdivisão operacional — 44 passos
+
+Todos os passos abaixo estão **PLANEJADOS / não iniciados** nesta atualização. Pré-requisitos numéricos de dois dígitos referem-se a passos da própria ET; pré-requisitos ET-xx.yy são gates externos. Preparação, análise e criação de fixtures podem antecipar dependências; implementação integrada e liberação de gate não podem. AT-24 transversal desde a primeira etapa; ET-08 fecha cobertura. AT-25 permanece suspenso. O gate de cada ET deve validar todo o lote técnico da etapa, inclusive alterações feitas durante CI anterior.
+
+| ID | Atividade | Pré-requisitos de execução técnica | Entrega / verificação | Achados |
+|---|---|---|---|---|
+| ET-01.01 | Mapeamento, baseline e gate do CI | — | Inventário de coletores/consumidores, HEAD, autorização, fixtures e confirmação do meio de iniciar CI; gatilho automático da branch somente se autorizado. | AT-02/18/20/24 |
+| ET-01.02 | Contrato unificado de leitura | 01 | Grandeza, unidade, origem, escopo, qualidade, disponibilidade, validade, relógio; contrato testável e compatível com consumidores. | AT-02/18/20 |
+| ET-01.03 | Estados de disponibilidade e falha | 02 | Zero distinto de ausente, estado parcial/inconclusivo e crítico prevalente; isolamento e erro tipado. | AT-02/20 |
+| ET-01.04 | Cache e validade temporal | 02 | Timestamp original, TTL por fonte, leitura stale explícita; não renovar timestamp de cache. | AT-18/20 |
+| ET-01.05 | Histórico, concorrência e integração | 03,04 | Séries temporais, lacunas, mudança de fonte, geração de snapshot, cancelamento, pausa e navegação; integrar consumidores. | AT-18/20 |
+| ET-01.06 | Gate técnico ET-01 | 05 | Fixtures exatas, erros, validade, concorrência, regressão de rotas; CI da revisão integrada. Liberar ET-02/03/04 somente após gate. | AT-02/18/20/24 |
+| ET-02.01 | Utilização global da CPU | ET-01.06 | Delta correto de fonte equivalente; primeira amostra, contador reiniciado e restrição explícita. | AT-01 |
+| ET-02.02 | Separação de métricas alternativas | ET-01.06 | Loadavg, frequência e processo próprio como grandezas distintas; sem fallback para CPU global. | AT-01 |
+| ET-02.03 | Topologia e estado dos núcleos | ET-01.06 | Núcleos disponíveis/identificados, online/offline/desconhecido; CPU não contígua. | AT-13 |
+| ET-02.04 | Integração de consumidores | 01,02,03 | Telas, gráficos, diagnóstico e relatório sem confundir métricas; sem alertas derivados de fonte inadequada. | AT-01/13 |
+| ET-02.05 | Gate técnico ET-02 | 04 | Testes de precisão, acesso negado, topologia, transição e regressão; CI integrado. | AT-01/13/24 |
+| ET-03.01 | Coleta térmica e estados oficiais | ET-01.06 | Mapear sensores e PowerManager, API guards, estados 0–6 e headroom indisponível. | AT-04 |
+| ET-03.02 | Conversões e validação térmica | 01 | Unidade por fonte, 1000→1°C em miligraus, extremos e inválidos. | AT-06 |
+| ET-03.03 | Identidade dos sensores | 01 | ID estável da zona, chaves únicas e tipos repetidos suportados. | AT-07 |
+| ET-03.04 | Cache, renovação e severidade | 01,02,03 | Mesclar por ID, validade, precedência térmica oficial, distinguir bateria/SoC e critérios coerentes. | AT-04/05 |
+| ET-03.05 | Coleta e saúde da bateria | ET-01.06 | Sentinelas, corrente zero/sinal, estados BatteryManager e distinção de desgaste; integrar com 04. | AT-15/04 |
+| ET-03.06 | Gate técnico ET-03 | 04,05 | Testes térmicos, bateria, duplicidade, navegação, API guards, CI integrado; física dirigida registrada. | AT-04/05/06/07/15/24 |
+| ET-04.01 | RAM global e memória disponível | ET-01.06 | Total do OS, disponível, zero/erro e unidades coerentes. | AT-12/02 |
+| ET-04.02 | Processos acessíveis e PSS | ET-01.06 | Visibilidade explícita, UID e ausência distinguida de zero válido. | AT-12 |
+| ET-04.03 | Armazenamento e identidade de volumes | ET-01.06 | Partição, disponível/reservado, volumes montados, cache e unidades. | AT-14 |
+| ET-04.04 | Identificação GPU e contexto EGL | ET-01.06 | Renderer/contexto sem alegar aceleração física; falha transitória e software. | AT-17 |
+| ET-04.05 | Gate técnico ET-04 | 01,02,03,04 | Integração dos consumidores, fixtures, Android legado, montagem/remoção e CI integrado. | AT-12/14/17/24 |
+| ET-05.01 | Metodologia versionada | ET-02.05, ET-04.05 | Definir workloads, contagens, unidade, relógio, repetições, limites térmicos/recursos e comparabilidade. | AT-08/09/10 |
+| ET-05.02 | Benchmark CPU | 01 | Workload verificável, operações e tempo exatos, resultado consumido. | AT-10 |
+| ET-05.03 | Benchmark RAM | 01 | Contagem de bytes coerente, checksum e limite de memória; não prometer banda física. | AT-08 |
+| ET-05.04 | Benchmark de I/O | 01 | Taxas observadas, sync/cache, pouco espaço, cancelamento e cleanup. | AT-09 |
+| ET-05.05 | Pontuação e apresentação de resultados | 02,03,04 | Protocolo versionado, resultados absolutos, sem pisos/saturação enganosa; preservar ferramenta. | AT-08/09/10 |
+| ET-05.06 | Gate técnico ET-05 | 05 | Fixtures de contagem/tempo, repetibilidade, exceções/cancelamento, arquivos temporários e CI integrado. | AT-08/09/10/24 |
+| ET-06.01 | Regras de diagnóstico e cobertura | ET-02.05, ET-03.06, ET-04.05, ET-05.06 | Gravidade separada de cobertura, ausência não melhora saúde; não atestação. | AT-03 |
+| ET-06.02 | Pontuações e classificação | 01 | Metodologia transparente/versionada ou inconclusivo; crítico não diluído. | AT-03 |
+| ET-06.03 | Indicadores, gráficos e barras | 01 | Remover barra artificial e piso; escala por métrica, zero e N/D distintos; acessibilidade. | AT-11/16 |
+| ET-06.04 | Relatórios e exportação | 01 | Origem/instante/validade por bloco, escopo explícito, copy/share preservado. | AT-19 |
+| ET-06.05 | Gate técnico ET-06 | 02,03,04 | Testes de estado, cores, fonte ampliada, relatórios e regressões; CI integrado. | AT-03/11/16/19/24 |
+| ET-07.01 | Otimização da cadência e escopos | ET-06.05 | Perfil inicial pareado, coleta por necessidade, pausa/static/background, TTL e cadência API. | AT-21 |
+| ET-07.02 | Controle de consumo e concorrência | 01 | Orçamentos após baseline e autorização; reduzir trabalho, evitar interferência no benchmark. | AT-21 |
+| ET-07.03 | Cancelamento e proteção térmica | 01 | Operação única, cancelamento cooperativo, condição térmica, cleanup e recuperação conforme estado. | AT-21 |
+| ET-07.04 | Verificação de atualização | ET-06.05 + decisão titular | Decidir consulta HTTPS vs protocolo de versão; sem backend/instalação automática não autorizados. | AT-22 |
+| ET-07.05 | Validação de preferências e backup | ET-06.05 | Validador compartilhado, URL, JSON v1, restore sem rede, erros/cancelamento. | AT-23 |
+| ET-07.06 | Gate técnico ET-07 | 02,03,04,05 | Perfis antes/depois, testes segurança/concor­rência, backup e update, CI integrado; bloqueio se decisão faltar. | AT-21/22/23/24 |
+| ET-08.01 | Testes automatizados consolidados | ET-01.06 a ET-07.06 (gates finais reais de cada ET) | Suite, lint, dependências, manifesto, 16 KB, runtime e precisão por SHA. | AT-24 |
+| ET-08.02 | Compatibilidade Android | 01 (preparação pode ocorrer antes) | Matriz API 24–36 e dispositivos disponíveis, fontes bloqueadas e regressão. | AT-24 |
+| ET-08.03 | Homologação física dirigida | 01 (preparação paralela a 02) | APK identificado, medições independentes, SAF real, identidade/links; registrar cobertura e limitações. | AT-24 |
+| ET-08.04 | Auditoria final de regressões e desempenho | 01,02,03 | Comparar baseline/candidato, perfis pareados, riscos, evidências, divergências e diff. | AT-24 |
+| ET-08.05 | Fechamento técnico e documental | 04 | Conferir todos AT e ET, aceite formal separado, proposta de PR/merge mediante autorização nova. | AT-24 |
+
+Total: 44 passos (6 + 5 + 6 + 5 + 6 + 5 + 6 + 5). Não são 44 builds obrigatórios: executar testes focais sempre que possível, agrupar mudanças coerentes por candidato e rodar CI completo por gate/alteração relevante, sem reduzir cobertura. Não duplicar testes de rotina; revalidar revisão integrada. O gate externo da ET-08.01 significa ET-01.06, ET-02.05, ET-03.06, ET-04.05, ET-05.06, ET-06.05 e ET-07.06.
+
+### 9.5 CI no ref correto — pré-requisito operacional
+
+Na revisão atual, push em correcoes **não** dispara automaticamente conformidade.yml nem build.yml: o primeiro filtra docs/governanca-continuacao, o segundo main; ambos aceitam workflow_dispatch. A integração GitHub disponível nesta sessão permite consultar execuções, logs/artefatos e reexecutar falhas, mas não foi encontrada ação para disparar um workflow novo diretamente. Não confundir rerun de SHA antigo com CI do candidato novo. Alternativas:
+
+- Preferida para fluxo contínuo: na ET-01.01, solicitar autorização específica para acrescentar correcoes ao filtro de branches do workflow conformidade.yml, preservando filtros de paths, verificações, assinatura descartável e permissões existentes; não alterar main, gh-pages, release ou workflow focal antigo. Verificar diff de YAML e que a execução real corresponde ao SHA novo. Manter cache-read-only inicialmente conforme configuração existente, sem ampliar permissões ou mudar política de cache por conveniência. Não configurar cancel-in-progress que invalide candidato em teste. Ajuste ainda não realizado, depende de autorização.
+- Alternativa sem alteração de workflow: responsável dispara Actions → Conformidade Android → Run workflow → correcoes, ou `gh workflow run conformidade.yml --ref correcoes` com credencial apropriada; congelar ref até confirmar head_sha retornado. GitHub documenta workflow_dispatch no branch/ref selecionado e consulta por head_sha. A conta precisa ter acesso adequado e o workflow estar disponível no branch padrão. Se dispatch indisponível, gate remoto BLOQUEADO; preparar trabalho seguro sem avançar dependentes.
+- Monitorar com Actions/integração disponível ou `gh run view <run_id>`; vincular run, attempt, SHA, logs e artefatos, não assumir conclusão por tempo transcorrido. Nenhum teste ou workflow foi executado para este adendo exclusivamente documental.
+
+Referências oficiais: [Manual workflow dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow), [Events / workflow_dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [Workflow syntax / concurrency](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [API de workflow runs e head_sha](https://docs.github.com/en/rest/actions/workflow-runs). A existência de concorrência no GitHub não garante capacidade ilimitada nem autoriza modificar configurações de Actions.
+
+### 9.6 Controle vivo e checkpoint de retomada
+
+Registrar nas próximas atualizações do doc 20/21/30/31 ou no registro de execução vinculado, por lote e passo: ID, ET/AT, autorização, estado, dependências, ownership/arquivos, baseline, SHA candidato, run_id/attempt, resultado focal/integrado/físico, evidência, risco, bloqueio e próxima ação. Estados de tarefa: PLANEJADO, EM ANÁLISE, EM DESENVOLVIMENTO, IMPLEMENTADO, EM TESTES, AGUARDANDO HOMOLOGAÇÃO, HOMOLOGADO, BLOQUEADO, REPROVADO, CANCELADO. Substatus de CI separado: NÃO DISPARADO, QUEUED, IN_PROGRESS, SUCCESS, FAILURE, CANCELLED, INFRA/BLOQUEADO. Preparação não conta como implementação; CI SUCCESS não equivale a homologação. Revisão em teste e revisão em preparação são distintas, nunca somar seus resultados.
+
+| Trilha | Lote/step | SHA / run | Estado inicial |
+|---|---|---|---|
+| A — CI | — | — | NÃO DISPARADO |
+| B — trabalho | ET-01.01 | — | PLANEJADO, aguarda autorização |
+| Gate da próxima ET | ET-01.06 | — | BLOQUEADO por dependência |
+
+Antes de terminar sessão, persistir registro das ações já realizadas e do próximo passo autorizado, com referência remota quando aplicável, sem alegar execução futura. Na nova conversa, ler prompt mestre e doc 40, verificar HEADs e runs pendentes e retomar o checkpoint, não repetir auditoria ou CI sem motivo. Nenhum lote de implementação, branch temporária, workflow, assinatura, merge ou publicação foi iniciado por este planejamento. A política/AT-25 e os 47 controles CL históricos + 2 suplementares continuam separados.

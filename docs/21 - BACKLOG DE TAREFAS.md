@@ -1,5 +1,61 @@
 # 21 — BACKLOG DE TAREFAS
 
+## Adendo operacional — execução coordenada por lotes (06/12/2026)
+
+O titular solicitou aproveitar janelas de CI para trabalhar em atividades independentes. O [doc 40 — Plano técnico de correções, seção 9](40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md) passa a definir 44 passos (ET-01.01 a ET-08.05), dependências, gates, WIP e checkpoint. Duas trilhas: candidato por SHA em CI e um lote independente autorizado em preparação/desenvolvimento; integrador único, sem alterações dependentes antes de gate aprovado. Trabalho em progresso não equivale a implementação/CI/homologação. GitHub Actions continua independentemente se disparado; o assistente não trabalha entre respostas. Não disparar CI por este adendo documental. Correcoes permanece frente ativa, main estável, AT-25/Google Play suspensos. Nenhuma atividade técnica iniciada; ET-01.01 aguarda autorização de início. A extensão de trigger de conformidade para correcoes ou dispatch manual autorizado é pré-requisito; nenhum workflow alterado. Este bloco complementa registros anteriores, sem apagar histórico.
+
+### Backlog operacional dos 44 passos
+
+| ID | Atividade | Pré-requisitos de execução técnica | Entrega / verificação | Achados |
+|---|---|---|---|---|
+| ET-01.01 | Mapeamento, baseline e gate do CI | — | Inventário de coletores/consumidores, HEAD, autorização, fixtures e confirmação do meio de iniciar CI; gatilho automático da branch somente se autorizado. | AT-02/18/20/24 |
+| ET-01.02 | Contrato unificado de leitura | 01 | Grandeza, unidade, origem, escopo, qualidade, disponibilidade, validade, relógio; contrato testável e compatível com consumidores. | AT-02/18/20 |
+| ET-01.03 | Estados de disponibilidade e falha | 02 | Zero distinto de ausente, estado parcial/inconclusivo e crítico prevalente; isolamento e erro tipado. | AT-02/20 |
+| ET-01.04 | Cache e validade temporal | 02 | Timestamp original, TTL por fonte, leitura stale explícita; não renovar timestamp de cache. | AT-18/20 |
+| ET-01.05 | Histórico, concorrência e integração | 03,04 | Séries temporais, lacunas, mudança de fonte, geração de snapshot, cancelamento, pausa e navegação; integrar consumidores. | AT-18/20 |
+| ET-01.06 | Gate técnico ET-01 | 05 | Fixtures exatas, erros, validade, concorrência, regressão de rotas; CI da revisão integrada. Liberar ET-02/03/04 somente após gate. | AT-02/18/20/24 |
+| ET-02.01 | Utilização global da CPU | ET-01.06 | Delta correto de fonte equivalente; primeira amostra, contador reiniciado e restrição explícita. | AT-01 |
+| ET-02.02 | Separação de métricas alternativas | ET-01.06 | Loadavg, frequência e processo próprio como grandezas distintas; sem fallback para CPU global. | AT-01 |
+| ET-02.03 | Topologia e estado dos núcleos | ET-01.06 | Núcleos disponíveis/identificados, online/offline/desconhecido; CPU não contígua. | AT-13 |
+| ET-02.04 | Integração de consumidores | 01,02,03 | Telas, gráficos, diagnóstico e relatório sem confundir métricas; sem alertas derivados de fonte inadequada. | AT-01/13 |
+| ET-02.05 | Gate técnico ET-02 | 04 | Testes de precisão, acesso negado, topologia, transição e regressão; CI integrado. | AT-01/13/24 |
+| ET-03.01 | Coleta térmica e estados oficiais | ET-01.06 | Mapear sensores e PowerManager, API guards, estados 0–6 e headroom indisponível. | AT-04 |
+| ET-03.02 | Conversões e validação térmica | 01 | Unidade por fonte, 1000→1°C em miligraus, extremos e inválidos. | AT-06 |
+| ET-03.03 | Identidade dos sensores | 01 | ID estável da zona, chaves únicas e tipos repetidos suportados. | AT-07 |
+| ET-03.04 | Cache, renovação e severidade | 01,02,03 | Mesclar por ID, validade, precedência térmica oficial, distinguir bateria/SoC e critérios coerentes. | AT-04/05 |
+| ET-03.05 | Coleta e saúde da bateria | ET-01.06 | Sentinelas, corrente zero/sinal, estados BatteryManager e distinção de desgaste; integrar com 04. | AT-15/04 |
+| ET-03.06 | Gate técnico ET-03 | 04,05 | Testes térmicos, bateria, duplicidade, navegação, API guards, CI integrado; física dirigida registrada. | AT-04/05/06/07/15/24 |
+| ET-04.01 | RAM global e memória disponível | ET-01.06 | Total do OS, disponível, zero/erro e unidades coerentes. | AT-12/02 |
+| ET-04.02 | Processos acessíveis e PSS | ET-01.06 | Visibilidade explícita, UID e ausência distinguida de zero válido. | AT-12 |
+| ET-04.03 | Armazenamento e identidade de volumes | ET-01.06 | Partição, disponível/reservado, volumes montados, cache e unidades. | AT-14 |
+| ET-04.04 | Identificação GPU e contexto EGL | ET-01.06 | Renderer/contexto sem alegar aceleração física; falha transitória e software. | AT-17 |
+| ET-04.05 | Gate técnico ET-04 | 01,02,03,04 | Integração dos consumidores, fixtures, Android legado, montagem/remoção e CI integrado. | AT-12/14/17/24 |
+| ET-05.01 | Metodologia versionada | ET-02.05, ET-04.05 | Definir workloads, contagens, unidade, relógio, repetições, limites térmicos/recursos e comparabilidade. | AT-08/09/10 |
+| ET-05.02 | Benchmark CPU | 01 | Workload verificável, operações e tempo exatos, resultado consumido. | AT-10 |
+| ET-05.03 | Benchmark RAM | 01 | Contagem de bytes coerente, checksum e limite de memória; não prometer banda física. | AT-08 |
+| ET-05.04 | Benchmark de I/O | 01 | Taxas observadas, sync/cache, pouco espaço, cancelamento e cleanup. | AT-09 |
+| ET-05.05 | Pontuação e apresentação de resultados | 02,03,04 | Protocolo versionado, resultados absolutos, sem pisos/saturação enganosa; preservar ferramenta. | AT-08/09/10 |
+| ET-05.06 | Gate técnico ET-05 | 05 | Fixtures de contagem/tempo, repetibilidade, exceções/cancelamento, arquivos temporários e CI integrado. | AT-08/09/10/24 |
+| ET-06.01 | Regras de diagnóstico e cobertura | ET-02.05, ET-03.06, ET-04.05, ET-05.06 | Gravidade separada de cobertura, ausência não melhora saúde; não atestação. | AT-03 |
+| ET-06.02 | Pontuações e classificação | 01 | Metodologia transparente/versionada ou inconclusivo; crítico não diluído. | AT-03 |
+| ET-06.03 | Indicadores, gráficos e barras | 01 | Remover barra artificial e piso; escala por métrica, zero e N/D distintos; acessibilidade. | AT-11/16 |
+| ET-06.04 | Relatórios e exportação | 01 | Origem/instante/validade por bloco, escopo explícito, copy/share preservado. | AT-19 |
+| ET-06.05 | Gate técnico ET-06 | 02,03,04 | Testes de estado, cores, fonte ampliada, relatórios e regressões; CI integrado. | AT-03/11/16/19/24 |
+| ET-07.01 | Otimização da cadência e escopos | ET-06.05 | Perfil inicial pareado, coleta por necessidade, pausa/static/background, TTL e cadência API. | AT-21 |
+| ET-07.02 | Controle de consumo e concorrência | 01 | Orçamentos após baseline e autorização; reduzir trabalho, evitar interferência no benchmark. | AT-21 |
+| ET-07.03 | Cancelamento e proteção térmica | 01 | Operação única, cancelamento cooperativo, condição térmica, cleanup e recuperação conforme estado. | AT-21 |
+| ET-07.04 | Verificação de atualização | ET-06.05 + decisão titular | Decidir consulta HTTPS vs protocolo de versão; sem backend/instalação automática não autorizados. | AT-22 |
+| ET-07.05 | Validação de preferências e backup | ET-06.05 | Validador compartilhado, URL, JSON v1, restore sem rede, erros/cancelamento. | AT-23 |
+| ET-07.06 | Gate técnico ET-07 | 02,03,04,05 | Perfis antes/depois, testes segurança/concor­rência, backup e update, CI integrado; bloqueio se decisão faltar. | AT-21/22/23/24 |
+| ET-08.01 | Testes automatizados consolidados | ET-01.06 a ET-07.06 (gates finais reais de cada ET) | Suite, lint, dependências, manifesto, 16 KB, runtime e precisão por SHA. | AT-24 |
+| ET-08.02 | Compatibilidade Android | 01 (preparação pode ocorrer antes) | Matriz API 24–36 e dispositivos disponíveis, fontes bloqueadas e regressão. | AT-24 |
+| ET-08.03 | Homologação física dirigida | 01 (preparação paralela a 02) | APK identificado, medições independentes, SAF real, identidade/links; registrar cobertura e limitações. | AT-24 |
+| ET-08.04 | Auditoria final de regressões e desempenho | 01,02,03 | Comparar baseline/candidato, perfis pareados, riscos, evidências, divergências e diff. | AT-24 |
+| ET-08.05 | Fechamento técnico e documental | 04 | Conferir todos AT e ET, aceite formal separado, proposta de PR/merge mediante autorização nova. | AT-24 |
+
+Todos PLANEJADOS, não iniciados. Atualizar por passo e lote, registrando SHA/run/estado; a matriz anterior por AT permanece preservada.
+
+
 ## Frente de correções — estado operacional vigente (06/12/2026)
 
 A `main` permanece a versão estável integrada; a branch `correcoes` é a referência de trabalho desta frente, criada a partir de main @ `db6a0784857b7627dc014c41d8546b8d577051fd`. Auditoria [39](39%20-%20AUDITORIA%20TECNICA%20DE%20TELEMETRIA%20E%20FUNCIONALIDADES.md) registrada @ `3cea4fd2c6ec5db5e015111226aaaf5943fe3f8a`; [40 — Plano técnico de correções](40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md) define 25 achados (12 altas, 13 médias), 24 correções técnicas planejadas em ET-01 a ET-08 e AT-25 adiado na frente de políticas. Próxima ação: ET-01 após autorização expressa de início. Planejamento e documentação autorizados; nenhuma implementação iniciada. Consultar HEAD real de ambas as branches. Preservar histórico, funcionalidades e 47 controles CL (7 homologados, 17 aguardando, 23 bloqueados) e 2 suplementares, separados dos AT. Não retomar Google Play/política, mergear ou publicar sem autorização. O prompt mestre agora é universal; sua versão anterior está preservada integralmente no [doc 41](41%20-%20HISTORICO%20DO%20PROMPT%20DE%20CONTINUACAO.md). Este bloco prevalece sobre orientações operacionais históricas abaixo.
