@@ -1,5 +1,17 @@
 # 19 — ROADMAP DE DESENVOLVIMENTO
 
+## Checkpoint ET-01.04 — gate 04-A e lote RAM/CPU em teste (06/12/2026)
+
+Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou conclusão da ET-01 e execução coordenada.
+
+**04-A:** [run 47643400577](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47643400577), tentativa 3, job 146066682971, SHA `2dafa420dd3a08efaa953c747bf827819e1d3ca0`: SUCCESS nas 20 etapas. Artefato 15985897712 inspecionado: 99 testes unitários, 0 falhas, 0 ignorados, StorageCapacitySampleTest 7/7; runtime 5/5 e instrumentação de rede 12 requisições PASS. APK 15985652604 para homologação, sem conclusão de homologação física. Tentativas anteriores e falhas 429/launcher permanecem no histórico. O gate de integração de 04-A está aprovado; ET-01.04 completa ainda não está concluída.
+
+**04-B parcial RAM/CPU:** candidato [8f7b989](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/8f7b9896123351e0a48f536edda0325af7b56fe1), três arquivos: SystemTelemetryRepository.kt, TelemetryCachePolicy.kt e TelemetryCachePolicyTest.kt. Isola fallback global de RAM da cache de detalhes; detalhes de RAM só reutilizados em escopo solicitado com validade original, sem renovar idade. Cache de frequências por núcleo passa a respeitar TTL monotônico; quando inválido não fornece frequência atual nem posição derivada. Relógio regressivo e refresh forçado rejeitam cache; diagnóstico de falha de processo não é rotulado automaticamente como bloqueio Android. Três testes unitários novos definidos: limite/relógio, CPU expirada, fallback de RAM/zero. Ainda não há validação local de Gradle/Android nem resultado individual desses testes. O cache térmico, validade durante pausa/publicação, testes integrados de coletores e demais critérios 04-B continuam pendentes; preservação de identidade e métricas específicas permanece nas etapas posteriores.
+
+**CI:** [run 47646013539](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47646013539), candidato `8f7b9896123351e0a48f536edda0325af7b56fe1`, IN_PROGRESS na consulta. Conferir run, tentativa, job, logs, relatórios e árvore antes de promover qualquer lote dependente. Enquanto executa, é permitida preparação independente da correção térmica sem integração prematura. Nenhum resultado do CI anterior valida o novo SHA. Próximo gate: validar RAM/CPU e integrar o lote térmico após aprovação; em seguida validar integração, concluir ET-01.04, prosseguir 01.05 e 01.06 conforme dependências.
+
+**Contagem formal:** 3/6 passos da ET-01 e 3/44 do plano; 0/8 ETs e 0/25 ATs integralmente concluídos. AT-25 e frente de publicação seguem suspensos. Revisão técnica e CI não equivalem a homologação formal/física. Main e gh-pages preservadas; sem merge ou lançamento.
+
 ## Diretriz vigente — continuidade ET-01 a ET-08 e paralelismo condicionado (06/12/2026)
 
 Atualização exclusivamente documental solicitada pelo titular. A referência normativa é a tabela de 44 passos do documento 40, seção 9.4; o mapa abaixo esclarece a ordem de dependências, não altera critérios de aceite, escopo, numeração, autorização ou contagem de ATs. Este bloco prevalece sobre interpretações de execução estritamente serial das ETs independentes e sobre estados operacionais antigos; conservar registros históricos e evidências.
