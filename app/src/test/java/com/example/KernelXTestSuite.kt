@@ -240,6 +240,47 @@ class KernelXTestSuite {
         assertEquals(synthetic, opened)
     }
 
+    private fun assertOfficialPrivacyLink(darkTheme: Boolean) {
+        val official = "https://sistemacodigolucrativo.github.io/CL-Cleaner/"
+        assertEquals(official, BuildConfig.PRIVACY_POLICY_URL)
+        val opened = mutableListOf<String>()
+        composeRule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides object : UriHandler {
+                override fun openUri(uri: String) { opened.add(uri) }
+            }) {
+                KernelXTheme(darkTheme = darkTheme) {
+                    SettingsScreen(
+                        preferences = AppPreferences(darkModeEnabled = darkTheme),
+                        updateCheckResult = UpdateCheckResult.Idle,
+                        onToggleDarkMode = {},
+                        onSelectSamplingInterval = {},
+                        onSaveUpdateServiceUrl = {},
+                        onCheckUpdates = {},
+                        onClearPreferences = {},
+                        onNavigateToCreator = {},
+                        onShowMessage = {}
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithTag("settings_lazy_list")
+            .performScrollToNode(hasTestTag("btn_privacy_policy"))
+        composeRule.onNodeWithTag("btn_privacy_policy").assertIsDisplayed()
+        composeRule.runOnIdle { assertTrue(opened.isEmpty()) }
+        composeRule.onNodeWithTag("btn_privacy_policy").performClick()
+        composeRule.runOnIdle { assertEquals(listOf(official), opened) }
+    }
+
+    @Test
+    fun `official privacy link opens the approved URL on action in dark theme`() {
+        assertOfficialPrivacyLink(darkTheme = true)
+    }
+
+    @Test
+    fun `official privacy link opens the approved URL on action in light theme`() {
+        assertOfficialPrivacyLink(darkTheme = false)
+    }
+
     @Test
     fun `error preview can cancel and opens an editable draft only after confirmation`() {
         val app = ApplicationProvider.getApplicationContext<Application>()

@@ -9,10 +9,10 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
-// URL somente após aprovação do responsável; vazia no candidato de auditoria.
+// Política aprovada e publicada; preservar substituição explícita para builds de teste.
 val privacyPolicyUrl = providers.gradleProperty("PRIVACY_POLICY_URL")
   .orElse(providers.environmentVariable("PRIVACY_POLICY_URL"))
-  .orElse("").get().trim()
+  .orElse("https://sistemacodigolucrativo.github.io/CL-Cleaner/").get().trim()
 val validatedPrivacyPolicyUrl = if (privacyPolicyUrl.isEmpty()) "" else {
   val uri = URI(privacyPolicyUrl)
   require(uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank() &&
