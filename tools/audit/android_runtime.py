@@ -107,8 +107,42 @@ def wait_find(text, timeout=40, **kw):
 
 def launch():
     output = shell("am", "start", "-W", "-n", PKG + "/com.example.MainActivity")
-    assert "Error" not in output, output
+    with (OUT / "launch-attempts.txt").open("a", encoding="utf-8") as log:
+        log.write(output + "\n---\n")
+    assert "Error" not in output and "Status: timeout" not in output, output
     time.sleep(1.5)
+
+def verify_initial_launch():
+    # Keep the original acceptance criterion; retry only a confirmed launcher
+    # foreground interruption, never an observed app crash or in-app UI failure.
+    launch()
+    try:
+        node, _ = wait_find("Visão Geral", top=True)
+        assert node.get("package") == PKG, "Overview not in target app"
+        return
+    except AssertionError as first_error:
+        nodes = ui()
+        packages = {n.get("package") for n in nodes if n.get("package")}
+        activity = shell("dumpsys", "activity", "activities")
+        crashes = adb("logcat", "-b", "crash", "-d")
+        (OUT / "initial-launch-activity.txt").write_text(activity, encoding="utf-8")
+        (OUT / "initial-launch-crashes.txt").write_text(crashes, encoding="utf-8")
+        (OUT / "initial-launch-failure.txt").write_text(
+            f"{first_error}\nPackages: {sorted(packages)}\n", encoding="utf-8")
+        launcher = "com.google.android.apps.nexuslauncher"
+        # Do not recover a recorded app crash, including a native process crash.
+        app_crash = PKG in crashes
+        if launcher not in packages or PKG in packages or app_crash:
+            raise
+        print("Initial launch interrupted at Android launcher; one bounded retry.", flush=True)
+        time.sleep(2)
+        launch()
+        node, _ = wait_find("Visão Geral", top=True)
+        assert node.get("package") == PKG, "Overview not in target app"
+        # A retry must not turn an observed application crash into a pass.
+        retry_crashes = adb("logcat", "-b", "crash", "-d")
+        (OUT / "retry-launch-crashes.txt").write_text(retry_crashes, encoding="utf-8")
+        assert PKG not in retry_crashes, "Target app crash recorded during launch retry"
 
 def navigate(title):
     tap("Abrir menu de navegação")
@@ -129,8 +163,7 @@ def setup():
     assert shell("getprop", "ro.kernel.qemu") == "1", "Not an emulator"
     assert shell("getconf", "PAGE_SIZE") == "16384", "Not a 16 KB environment"
     assert "Success" in adb("install", APK, timeout=120)
-    launch()
-    wait_find("Visão Geral", top=True)
+    verify_initial_launch()
     tap("Pausar monitorização")
     find("Retomar monitorização")
 
