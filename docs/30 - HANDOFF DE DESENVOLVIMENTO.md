@@ -1,5 +1,15 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Preparação analítica ET-01.05 — histórico e concorrência (06/12/2026)
+
+Preparação não integrada, autorizada como trabalho independente durante o [CI 47648535507](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648535507). ET-01.05 continua bloqueada para integração pelo gate da 01.04.
+
+O repositório ainda usa `ArrayDeque<Float>` e `appendContiguousSample`, que limpa a série após leitura ausente; o snapshot expõe `ramHistory/cpuHistory: List<Float>`, consumidos pelo Dashboard, RAM, CPU e Diagnóstico. A preservação de segmentos, horários e origem ainda não está implementada. CPU pode usar origens distintas com semânticas diferentes; uma transição de origem não deve conectar visualmente pontos como se fossem a mesma métrica. Preparar fixtures: amostra zero, leitura ausente, falha, mudança de fonte, pausa, salto/regressão monotônica, tamanho máximo e cancelamento; assegurar lacuna visual e eixo temporal coerente, sem falsos zeros. Preservar compatibilidade dos consumidores existentes durante migração e testar nove rotas.
+
+A coleta serializa acesso com `collectMutex`, mas publicações para `_systemState` ocorrem em caminhos distintos: polling, refresh manual, diagnóstico e benchmark. O `ManualRefreshCoordinator` invalida contexto e token para seu próprio caminho; isso não prova ordenação entre todos os caminhos. Não afirmar corrida reproduzida sem teste. Desenhar coordenador de publicação por geração/contexto, com testes determinísticos de término fora de ordem, mudança de rota, ida ao background, pausa/refresh manual, cancelamento, diagnóstico e benchmark; preservar resultado de diagnóstico/benchmark mesmo quando a publicação do snapshot se tornar obsoleta. Decidir política de precedência após fixtures e confirmar que uma coleta cancelada não publica cache/histórico parcial.
+
+Próximo: conferir CI do candidato `70e4e1a`, concluir critérios restantes da ET-01.04 e somente então integrar a 01.05. Este registro não altera contagem, não valida concorrência e não autoriza ET-02 ou publicação.
+
 ## Checkpoint ET-01.04 — térmica validada e lote pausa/relatório em CI (06/12/2026)
 
 Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou continuidade e execução coordenada de toda a ET-01.
