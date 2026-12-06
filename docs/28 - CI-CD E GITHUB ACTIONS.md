@@ -1,5 +1,17 @@
 # 28 — CI-CD E GITHUB ACTIONS
 
+## Checkpoint ET-01.04 — térmica validada e lote pausa/relatório em CI (06/12/2026)
+
+Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou continuidade e execução coordenada de toda a ET-01.
+
+**Candidato térmico:** [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983), tentativa 1, job 146074670517, SHA `949568510bede918aaedceaede14f303d5e151ca`: SUCCESS nas 20 etapas. Artefato 15987595171 inspecionado: 103 testes unitários, 0 falhas, 0 ignorados; TelemetryCachePolicyTest 4/4. Runtime 5/5, rede 12 requisições PASS. APK 15986896953 para homologação, não distribuição. Após o candidato, quatro commits apenas documentais; árvore técnica equivalente antes da integração seguinte. Este sucesso não encerra correção de headroom forçado apontada na revisão nem constitui homologação física.
+
+**Novo candidato integrado:** [commit 70e4e1a](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/70e4e1a1a5e3f70bb2ddeb11a5c45103d082680e). Aviso de possível desatualização nas rotas de telemetria com monitorização pausada; rotas estáticas não exibem esse aviso e devem ser avaliadas. Relatório registra horário da última publicação do painel, reconhece que cada leitura pode ter idade distinta e reavalia a validade monotônica da amostra de armazenamento ao gerar o relatório; leitura expirada ou com idade desconhecida não aparece como atual. Headroom força invalidação do valor anterior ao tentar nova coleta ou ao solicitar refresh forçado, inclusive quando a API está temporariamente limitada; teste de sequência definido para evitar ressurgimento. Acrescentado teste unitário de limite temporal do relatório e checagens do aviso de pausa no runtime das rotas ativas. Arquivos: SystemTelemetryRepository.kt, TelemetryCachePolicy.kt, KernelXApp.kt, TelemetryCachePolicyTest.kt, tools/audit/android_runtime.py. Python passou `py_compile`; novo código Kotlin, UI e testes adicionais ainda dependem do CI. Não presumir que valores de RAM/CPU/térmica, estado estático ou telas após mudança de escopo já tenham validade individual completa.
+
+**CI em andamento:** [run 47648535507](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648535507), SHA `70e4e1a1a5e3f70bb2ddeb11a5c45103d082680e`, IN_PROGRESS na consulta. Conferir tentativa, job, etapas, logs, artefatos e testes individuais; comparar árvore técnica antes de integrar trabalho dependente. Avaliar o aviso de pausa, acessibilidade e nove rotas no runtime. A revisão anterior não valida esse SHA.
+
+ET-01.04 permanece aberta: persistem validação de idade por métrica na publicação/pausa, rotas estáticas, falha/cancelamento em coletores, testes integrados e exame das consequências do refresh. Após CI aprovado, resolver pendências sem alegar que um simples aviso resolve todas as métricas; então seguir ET-01.05 e ET-01.06 conforme dependências. Progresso formal: ET-01 3/6, plano 3/44, 0/8 ETs e 0/25 ATs concluídos; AT-25 e publicação suspensos. Main e gh-pages preservadas, sem merge, homologação física ou formal.
+
 ## Checkpoint ET-01.04-B — RAM/CPU aprovados e candidato térmico em CI (06/12/2026)
 
 Este checkpoint substitui os estados operacionais anteriores, que permanecem preservados. Titular autorizou a continuidade de toda a ET-01.
