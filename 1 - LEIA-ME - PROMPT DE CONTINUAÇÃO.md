@@ -1,5 +1,15 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Preparação da ET-01.04-B térmica — checkpoint não integrado (06/12/2026)
+
+Enquanto o [run 47646013539](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47646013539) do SHA técnico `8f7b9896123351e0a48f536edda0325af7b56fe1` executa, foi preparado um rascunho térmico local, sem integração ao GitHub e sem compilação ou testes. Checkpoint local `fdc873d341917bfde74ac125533d7dd41c0001b8`, diretório `/workspace/scratch/9d1e35af567d/cl-cleaner`, branch local `work/et01-04b`; o ambiente é temporário e pode não estar disponível em nova sessão. Não tratar o SHA local como commit remoto, resultado ou autorização de gate.
+
+A proposta separa idade das zonas e do headroom, usa chave de arquivo apenas internamente, substitui apenas a zona recém-lida, remove a amostra correspondente quando a leitura falha, expira zonas individualmente e impede que nova leitura da zona principal renove outras. Na varredura completa, falhas não ressuscitam amostras anteriores. A leitura forçada não reutiliza amostra anterior. Revisar e testar os cenários de cancelamento, scans vazios, duplicidade, pausa, publicação e chamadas concorrentes; não promove ET-03 nem encerra ET-01.04. Fontes térmicas, conversões e identidade pública definitiva permanecem pendentes.
+
+Headroom tem TTL próprio e o rascunho evita tentativas em intervalo inferior a um segundo, inclusive refresh forçado. A [referência oficial PowerManager](https://developer.android.com/reference/android/os/PowerManager#getThermalHeadroom(int)) recomenda não consultar significativamente mais que uma vez por segundo e informa que excesso pode retornar NaN; a [orientação térmica para jogos](https://developer.android.com/games/optimize/adpf/thermal) sugere conferir intervalo de 10 segundos quando ocorrer NaN. Não inferir suporte a partir da ausência de NaN. Verificar em dispositivos e reavaliar cadência na ET-07.
+
+Após o CI RAM/CPU: confirmar SUCCESS e relatórios para o SHA exato; comparar árvore técnica com HEAD. Só então revisar, integrar e testar o rascunho térmico; não tratar o código local como pronto. Se não houver SUCCESS, investigar falha sem integrar dependentes. O resultado desta sessão não fecha 04-B nem altera a contagem formal.
+
 ## Checkpoint ET-01.04 — gate 04-A e lote RAM/CPU em teste (06/12/2026)
 
 Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou conclusão da ET-01 e execução coordenada.
