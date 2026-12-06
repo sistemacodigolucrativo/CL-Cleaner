@@ -72,8 +72,15 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     private val _diagnosticState = MutableStateFlow<DiagnosticUiState>(DiagnosticUiState.Idle)
     val diagnosticState: StateFlow<DiagnosticUiState> = _diagnosticState.asStateFlow()
 
-    private val _benchmarkState = MutableStateFlow<BenchmarkUiState>(BenchmarkUiState.Idle)
-    val benchmarkState: StateFlow<BenchmarkUiState> = _benchmarkState.asStateFlow()
+    private val benchmarks = BenchmarkCoordinator(
+        scope = viewModelScope,
+        run = telemetryRepo::runFullBenchmark,
+        collect = { telemetryRepo.collectSnapshot(scope = _activeTelemetryScope.value, forceRefresh = true) },
+        publishSnapshot = { _systemState.value = it },
+        recordBenchmarkFailure = { errorReport.record(LocalErrorReport.Operation.BENCHMARK, it) },
+        recordRefreshFailure = { errorReport.record(LocalErrorReport.Operation.REFRESH, it) }
+    )
+    val benchmarkState: StateFlow<BenchmarkUiState> = benchmarks.state
 
     private val preferenceWrites = Mutex()
     private val updateChecks = UpdateCheckCoordinator(
@@ -206,27 +213,12 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun runBenchmark() {
-        if (_benchmarkState.value is BenchmarkUiState.Running) return
-        viewModelScope.launch {
-            _benchmarkState.value = BenchmarkUiState.Running
-            try {
-            val result = telemetryRepo.runFullBenchmark()
-            _benchmarkState.value = BenchmarkUiState.Completed(result)
-            _systemState.value = telemetryRepo.collectSnapshot(
-                scope = _activeTelemetryScope.value,
-                forceRefresh = true
-            )
-            } catch (e: CancellationException) { _benchmarkState.value = BenchmarkUiState.Idle; throw e }
-            catch (e: Exception) {
-                errorReport.record(LocalErrorReport.Operation.BENCHMARK, e)
-                _benchmarkState.value = BenchmarkUiState.Error
-            }
-        }
+        benchmarks.start()
     }
 
     fun buildDeviceReport(): String {
         val diag = (_diagnosticState.value as? DiagnosticUiState.Completed)?.report
-        val bench = (_benchmarkState.value as? BenchmarkUiState.Completed)?.result
+        val bench = (benchmarkState.value as? BenchmarkUiState.Completed)?.result
         return telemetryRepo.buildDeviceReport(_systemState.value, diag, bench)
     }
 
