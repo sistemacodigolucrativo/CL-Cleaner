@@ -1,5 +1,15 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Checkpoint ET-01.04 — HTTP 429 na segunda tentativa e novo retry (06/12/2026)
+
+Este checkpoint atualiza o estado operacional; evidências anteriores permanecem no histórico. Titular autorizou a continuidade de toda a ET-01.
+
+[Run 47648872341](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341), SHA `f645e0974dcb7fa533cf519249cb3fb2579a79a0`: tentativa 1, job 146080075461, FAILURE no runtime com diálogo `Pixel Launcher isn't responding`; relatório 15987088680 confirma 105 testes unitários aprovados, lint/build e rede sintética, mas demais grupos runtime bloqueados. Tentativa 2, job 146082871333, FAILURE na inicialização de quatro suítes Robolectric: 71 entradas, 4 falhas `classMethod`, não a execução completa dos 105 testes. Artefato 15987996727 inspecionado mostra HTTP 429 ao baixar `org.robolectric:android-all-instrumented:14-robolectric-10818077-i7` do Maven; TelemetryCachePolicyTest 6/6 passou nesta tentativa. Os quatro conjuntos afetados não foram executados integralmente. Falha externa não prova sucesso do candidato nem falha do app.
+
+Foi requisitado um novo retry dos jobs falhos, mesmo SHA; job mais recente 146083751171, IN_PROGRESS na consulta. Confirmar tentativa e resultado, relatórios individuais e evidências de todas as etapas. Não alterar workflow/dependências para mascarar HTTP 429 nem repetir indefinidamente; se persistir, avaliar causa e alternativas autorizadas. Dados de tentativas não devem ser misturados como se um único CI estivesse aprovado.
+
+Preparação local `c5787078e40aaf89013b14e33f6e8dca82d24b8d` permanece não integrada e não validada: aviso na tela estática e horário global de publicação; reavaliação no fim da coleta de caches de RAM detalhada, CPU, armazenamento e zonas/headroom térmicos. Diretório temporário `/workspace/scratch/9d1e35af567d/cl-cleaner`, branch local `work/et01-04b`; pode desaparecer. Rever cobertura de RAM global, bateria, cancelamento e idade durante pausa. Não integrar lote dependente antes de gate e não fechar ET-01.04 por preparação. Progresso formal ET-01 3/6, plano 3/44, 0/8 ETs e 0/25 ATs concluídos; AT-25/publicação suspensos; sem homologação ou merge.
+
 ## Checkpoint ET-01.04 — retry após falha de emulador e preparação local (06/12/2026)
 
 Este adendo prevalece sobre estados operacionais anteriores; histórico e evidências anteriores permanecem intactos. Titular autorizou execução coordenada da ET-01.
