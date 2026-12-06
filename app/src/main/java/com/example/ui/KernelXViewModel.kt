@@ -14,7 +14,6 @@ import com.example.data.preferences.KernelPreferencesRepository
 import com.example.data.update.UpdateChecker
 import com.example.data.support.LocalErrorReport
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -97,7 +96,14 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     private val preferenceFeedback = Channel<String>(Channel.BUFFERED)
     val preferenceMessages = preferenceFeedback.receiveAsFlow()
 
-    private var refreshJob: Job? = null
+    private val manualRefresh = ManualRefreshCoordinator(
+        scope = viewModelScope,
+        initialScope = _activeTelemetryScope.value,
+        initialForeground = _isForeground.value,
+        collect = { telemetryScope -> telemetryRepo.collectSnapshot(scope = telemetryScope, forceRefresh = true) },
+        publish = { _systemState.value = it },
+        recordFailure = { errorReport.record(LocalErrorReport.Operation.REFRESH, it) }
+    )
     private var initialBurstDone = false
 
     private data class MonitoringConfig(
@@ -169,22 +175,18 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
     fun setActiveTelemetryScope(scope: TelemetryScope) {
         if (_activeTelemetryScope.value == scope) return
+        manualRefresh.updateContext(scope, _isForeground.value)
         _activeTelemetryScope.value = scope
     }
 
     fun setAppForeground(inForeground: Boolean) {
         if (_isForeground.value == inForeground) return
+        manualRefresh.updateContext(_activeTelemetryScope.value, inForeground)
         _isForeground.value = inForeground
     }
 
     fun refreshNow() {
-        refreshJob?.cancel()
-        refreshJob = viewModelScope.launch {
-            try {
-                _systemState.value = telemetryRepo.collectSnapshot(scope = _activeTelemetryScope.value, forceRefresh = true)
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { errorReport.record(LocalErrorReport.Operation.REFRESH, e) }
-        }
+        manualRefresh.refresh()
     }
 
     fun toggleMonitoringPaused() {
