@@ -1,6 +1,7 @@
 package com.example.data.collector
 
 import com.example.data.model.CpuCoreInfo
+import com.example.data.model.ThermalZoneReading
 import com.example.data.model.validUsagePair
 
 /** Age is measured against the original monotonic sample, never its last reuse. */
@@ -27,4 +28,16 @@ internal fun ramSampleValues(frameworkTotal: Long, frameworkAvailable: Long,
         else -> emptyMap()
     }
     return pair to details
+}
+
+/** The key is used only inside the collector; it is never exposed as a device identifier. */
+internal data class TimedThermalZone(val key: String, val value: ThermalZoneReading, val sampledAtMs: Long)
+
+internal fun validThermalZones(zones: List<TimedThermalZone>, nowMs: Long, ttlMs: Long): List<TimedThermalZone> =
+    zones.filter { cacheIsCurrent(it.sampledAtMs, nowMs, ttlMs, false) }
+
+internal fun replaceThermalZone(zones: List<TimedThermalZone>, key: String,
+                                newValue: TimedThermalZone?): List<TimedThermalZone> {
+    require(newValue == null || newValue.key == key)
+    return zones.filterNot { it.key == key } + listOfNotNull(newValue)
 }

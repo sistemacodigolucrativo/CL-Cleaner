@@ -3,7 +3,11 @@ package com.example
 import com.example.data.collector.cacheIsCurrent
 import com.example.data.collector.currentCoreSnapshot
 import com.example.data.collector.ramSampleValues
+import com.example.data.collector.TimedThermalZone
+import com.example.data.collector.replaceThermalZone
+import com.example.data.collector.validThermalZones
 import com.example.data.model.CpuCoreInfo
+import com.example.data.model.ThermalZoneReading
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -47,5 +51,18 @@ class TelemetryCachePolicyTest {
         val (framework, refreshed) = ramSampleValues(300L, 20L, fresh, cached, false, true)
         assertEquals(300L to 20L, framework)
         assertEquals(fresh, refreshed)
+    }
+
+    @Test fun sensorRefreshChangesOnlyItsOwnSampleAndFailureRemovesIt() {
+        val a = TimedThermalZone("a", ThermalZoneReading("cpu", 30f), 100L)
+        val b = TimedThermalZone("b", ThermalZoneReading("cpu", 40f), 100L)
+        val updated = TimedThermalZone("a", ThermalZoneReading("cpu", 35f), 2999L)
+        val merged = replaceThermalZone(listOf(a, b), "a", updated)
+        assertEquals(2, merged.size)
+        assertEquals(100L, merged.first { it.key == "b" }.sampledAtMs)
+        val current = validThermalZones(merged, 3100L, 3000L)
+        assertEquals(listOf(updated), current)
+        assertTrue(replaceThermalZone(current, "a", null).isEmpty())
+        assertTrue(validThermalZones(listOf(updated), 2998L, 3000L).isEmpty())
     }
 }

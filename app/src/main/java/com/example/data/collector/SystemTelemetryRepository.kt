@@ -114,8 +114,11 @@ class SystemTelemetryRepository(private val context: Context) {
     // Secondary volume scans are independent of /data refreshes.
     private var lastSecondaryStorage: List<StorageVolumeInfo> = emptyList()
     private var lastSecondaryStorageAtMs: Long? = null
-    private var lastThermalSnapshot: ThermalSnapshot? = null
-    private var lastFullThermalScanAtMs: Long = 0L
+    private var lastThermalZones: List<TimedThermalZone> = emptyList()
+    private var lastFullThermalScanAtMs: Long? = null
+    private var lastThermalHeadroom: Float? = null
+    private var lastThermalHeadroomAtMs: Long? = null
+    private var lastThermalHeadroomAttemptAtMs: Long? = null
 
     private data class StaticCpuMetadata(
         val modelName: String,
@@ -754,8 +757,6 @@ class SystemTelemetryRepository(private val context: Context) {
         nowMs: Long,
         forceRefresh: Boolean
     ): ThermalSnapshot {
-        val zones = mutableListOf<ThermalZoneReading>()
-
         if (!thermalZoneProbeDone) {
             val discovered = mutableListOf<Pair<String, File>>()
             try {
@@ -787,37 +788,30 @@ class SystemTelemetryRepository(private val context: Context) {
             thermalZoneProbeDone = true
         }
 
-        val shouldReadAllZones = scanAllZones && (
-            forceRefresh ||
-                lastThermalSnapshot == null ||
-                (nowMs - lastFullThermalScanAtMs) >= THERMAL_FULL_SCAN_TTL_MS
-            )
+        val shouldReadAllZones = scanAllZones &&
+            !cacheIsCurrent(lastFullThermalScanAtMs, nowMs, THERMAL_FULL_SCAN_TTL_MS, forceRefresh)
+
+        fun readZone(type: String, tempFile: File): TimedThermalZone? {
+            val rawTemp = readLongFromFile(tempFile.absolutePath) ?: return null
+            // Conversion and final sensor identity remain in ET-03.
+            val celsius = if (rawTemp > 1000L || rawTemp < -1000L) rawTemp / 1000f else rawTemp.toFloat()
+            if (celsius !in -30f..130f) return null
+            return TimedThermalZone(tempFile.absolutePath,
+                ThermalZoneReading(type = type, temperatureCelsius = celsius), SystemClock.elapsedRealtime())
+        }
 
         if (shouldReadAllZones) {
-            cachedThermalZoneEntries.orEmpty().forEach { (type, tempFile) ->
-                val rawTemp = readLongFromFile(tempFile.absolutePath)
-                if (rawTemp != null) {
-                    val celsius = if (rawTemp > 1000L || rawTemp < -1000L) rawTemp / 1000f else rawTemp.toFloat()
-                    if (celsius in -30f..130f) {
-                        zones.add(ThermalZoneReading(type = type, temperatureCelsius = celsius))
-                    }
-                }
+            // A failed fresh scan cannot revive values from the previous scan.
+            lastThermalZones = emptyList()
+            lastThermalZones = cachedThermalZoneEntries.orEmpty().mapNotNull { (type, tempFile) ->
+                readZone(type, tempFile)
             }
             lastFullThermalScanAtMs = nowMs
         } else if (!scanAllZones) {
+            if (forceRefresh) lastThermalZones = emptyList()
             cachedPrimaryThermalZoneFile?.let { tempFile ->
-                val rawTemp = readLongFromFile(tempFile.absolutePath)
-                if (rawTemp != null) {
-                    val celsius = if (rawTemp > 1000L || rawTemp < -1000L) rawTemp / 1000f else rawTemp.toFloat()
-                    if (celsius in -30f..130f) {
-                        zones.add(
-                            ThermalZoneReading(
-                                type = cachedPrimaryThermalZoneType ?: "cpu",
-                                temperatureCelsius = celsius
-                            )
-                        )
-                    }
-                }
+                val reading = readZone(cachedPrimaryThermalZoneType ?: "cpu", tempFile)
+                lastThermalZones = replaceThermalZone(lastThermalZones, tempFile.absolutePath, reading)
             }
         }
 
@@ -837,19 +831,34 @@ class SystemTelemetryRepository(private val context: Context) {
             "API < 29 (Não disponível)"
         }
 
-        val headroom = if (shouldReadAllZones && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm != null) {
+        val headroomAttempted = shouldReadAllZones && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm != null &&
+            !cacheIsCurrent(lastThermalHeadroomAttemptAtMs, nowMs, 1_000L, false)
+        if (headroomAttempted && pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            lastThermalHeadroom = null
+            lastThermalHeadroomAtMs = null
+            lastThermalHeadroomAttemptAtMs = SystemClock.elapsedRealtime()
             try {
                 val h = pm.getThermalHeadroom(0)
-                if (!h.isNaN() && h >= 0f) h else null
+                if (h.isFinite() && h >= 0f) {
+                    lastThermalHeadroom = h
+                    lastThermalHeadroomAtMs = SystemClock.elapsedRealtime()
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                null
+                // No previous headroom is revived after an attempted refresh.
             }
-        } else lastThermalSnapshot?.thermalHeadroom
+        }
 
-        val resolvedZones = if (shouldReadAllZones) zones else (lastThermalSnapshot?.zones?.ifEmpty { zones } ?: zones)
-        val primaryCpuOrSocTemp = resolvedZones.firstOrNull {
+        val publishedAt = SystemClock.elapsedRealtime()
+        lastThermalZones = validThermalZones(lastThermalZones, publishedAt, THERMAL_FULL_SCAN_TTL_MS)
+        val resolvedZones = lastThermalZones.map { it.value }
+        val headroom = lastThermalHeadroom.takeIf {
+            cacheIsCurrent(lastThermalHeadroomAtMs, publishedAt, THERMAL_FULL_SCAN_TTL_MS, forceRefresh && !headroomAttempted)
+        }
+        val primaryCpuOrSocTemp = lastThermalZones.firstOrNull {
+            it.key == cachedPrimaryThermalZoneFile?.absolutePath
+        }?.value ?: resolvedZones.firstOrNull {
             val t = it.type.lowercase(Locale.ROOT)
             t.contains("cpu") || t.contains("soc") || t.contains("tsens") || t.contains("ap")
         } ?: resolvedZones.firstOrNull()
@@ -857,7 +866,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val deviceTemp = primaryCpuOrSocTemp?.temperatureCelsius ?: batteryTemp
         val tempSource = when {
             primaryCpuOrSocTemp != null -> "Sensor ${primaryCpuOrSocTemp.type}"
-            batteryTemp != null -> "Sensor da Bateria (CPU restrito)"
+            batteryTemp != null -> "Sensor da Bateria (sensor CPU indisponível)"
             else -> "Não disponível"
         }
 
@@ -868,7 +877,6 @@ class SystemTelemetryRepository(private val context: Context) {
             thermalHeadroom = headroom,
             zones = resolvedZones
         )
-        lastThermalSnapshot = snapshot
         return snapshot
     }
 
