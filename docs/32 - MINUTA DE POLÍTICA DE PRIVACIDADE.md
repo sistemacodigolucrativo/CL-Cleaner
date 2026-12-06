@@ -1,51 +1,149 @@
 # 32 — MINUTA DE POLÍTICA DE PRIVACIDADE
 
-> Nota interna de governança (não integra texto público aprovado): revisão final obrigatória antes de hospedagem/publicação. CI 47581328958 confirmou cliente de atualização com 12 GET TLS1.3, sem corpo ou auth/cookies, User-Agent contendo Android/modelo/build; backup local comprovado, nuvem/D2D não. Cotejar esses metadados, artefato oficial e retenção/exclusão na revisão posterior. Nenhuma mudança ao texto aprovado nem vigência; não configurar URL nem publicar.
-> [Estado do ciclo e gate final](37%20-%20RELAT%C3%93RIO%20DE%20FECHAMENTO%20T%C3%89CNICO%20DO%20CICLO%2001.md). Registros anteriores internos são históricos; texto aprovado abaixo preservado integralmente.
+**Aceite da política revisada CL-B01 — 06/12/2026 (estado operacional vigente e prevalente):** o titular respondeu literalmente “Novo texto aprovado.” à proposta integral de 11 seções registrada no doc 33 do commit `91911b837134873eaccdcf7ac90dd800fa2fff73`. A revisão foi aceita expressamente, sem ressalvas textuais; o texto foi transferido integralmente, sem mudanças de redação, para o doc 32, preservando a versão anterior no Git. Aprovação do texto não equivale a vigência, hospedagem ou homologação integral do controle. CL-B01 permanece AGUARDANDO HOMOLOGAÇÃO até conferência do AAB oficial e práticas efetivas de suporte, backup e tratamento de dados. 7 HOMOLOGADOS, 17 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS; 2 suplementares em validação parcial. Próxima atividade recomendada, mediante autorização específica: CL-B02, preparação e hospedagem da política em página pública isolada, com definição de vigência e verificação da URL, sem expor a documentação interna. CL-B03/P01 e Data Safety permanecem pendentes; não configurar URL, gerar chave/AAB oficial, fazer merge, submeter ou publicar o aplicativo sem autorização. Desenvolvimento congelado. Este registro prevalece sobre as próximas ações e estados históricos anteriores.
 
-**TEXTO APROVADO PELO PROPRIETÁRIO EM 05/12/2026 — REVISÃO FINAL OBRIGATÓRIA; NÃO VIGENTE, NÃO AUTORIZADO PARA HOSPEDAGEM OU PUBLICAÇÃO.** CL-B01. Revisão 05/12/2026. Identidade e inexistência de backend próprio declaradas pelo proprietário. O texto a seguir descreve o comportamento identificado no código e deve ser confrontado com o AAB final, testes de backup e tráfego e declarações do responsável antes da publicação. Não configurar URL oficial nem enviar ao Console até aprovação.
+> Nota interna: texto aprovado pelo titular em 06/12/2026. Não vigente; data de vigência e autorização de hospedagem pendentes. A versão anterior está preservada no [commit de revisão](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/91911b837134873eaccdcf7ac90dd800fa2fff73/docs/32%20-%20MINUTA%20DE%20POL%C3%8DTICA%20DE%20PRIVACIDADE.md). Somente o trecho delimitado abaixo constitui o texto aprovado; não publicar notas internas.
 
 ---
 
 # Política de Privacidade — CL-Cleaner
 
+**Versão do aplicativo:** 1.0.0 FINAL  
+**Data de vigência:** a definir antes da publicação oficial.
+
 ## 1. Responsável e contato
-CL-Cleaner (identificador Android candidato: com.sistemacodigolucrativo.clcleaner) é um aplicativo de monitoramento, diagnóstico e benchmark do Android. Proprietário e responsável técnico: Marcelo R. Souza. O CL-Cleaner é desenvolvido de forma independente, sem parceria oficial com o Google. Contato de suporte e privacidade: sistemacodigolucrativo@gmail.com.
 
-Data de vigência: a definir na aprovação e publicação da versão oficial.
+O CL-Cleaner (com.sistemacodigolucrativo.clcleaner) é um aplicativo de monitoramento, diagnóstico e testes de desempenho de dispositivos Android, desenvolvido de forma independente, sem parceria oficial com o Google.
 
-## 2. Informações utilizadas e finalidade
-As funções de monitoramento, diagnóstico e benchmark processam informações no próprio dispositivo, tais como processador, GPU, memória, armazenamento, bateria, condições térmicas, versão Android, kernel, fabricante, modelo, arquitetura, compilação e processos visíveis pelas APIs do Android. Essas informações servem para exibir métricas e diagnósticos e medir desempenho. A visibilidade de processos é limitada pelo sistema. A propriedade Build.FINGERPRINT identifica uma compilação do Android e é exibida na tela de sistema. Não consta nos dois textos exportáveis examinados. A pontuação diagnóstica não constitui atestação de segurança.
+O proprietário e responsável pelo aplicativo e pelo tratamento dos dados recebidos no suporte é Marcelo R. Souza.
 
-## 3. Servidores, contas e publicidade
-O CL-Cleaner não possui servidor ou backend próprio, conforme declaração do proprietário. O processamento das métricas não depende de conta ou conexão a servidor do desenvolvedor. Não há cadastro de conta identificado na versão examinada. O proprietário confirmou que a primeira versão será gratuita, sem anúncios, e que não contratou serviços de acompanhamento de utilização ou falhas. A inclusão futura de publicidade exigirá revisão prévia desta política. Na árvore de dependências release examinada não foram identificados SDKs ativos de publicidade, Firebase ou Google Play Billing. Essas constatações devem corresponder à versão efetivamente distribuída. Não existe base de dados remota própria destinada a armazenar a telemetria.
+Contato para suporte e assuntos de privacidade: sistemacodigolucrativo@gmail.com.
 
-## 4. Comunicação externa opcional
-O aplicativo possui uma consulta manual de atualização, desativada enquanto não há endereço configurado. Se o usuário informar uma URL e solicitar a consulta, é realizada requisição GET por HTTPS. O código não acrescenta explicitamente métricas de hardware ou diagnóstico à requisição. O serviço escolhido pode observar o endereço IP, cabeçalhos de conexão e informações contidas na URL. O aplicativo recusa HTTP, credenciais embutidas e redirecionamentos para protocolos inseguros. Não insira senhas, tokens ou dados pessoais no endereço. Serviços de terceiros escolhidos pelo usuário possuem práticas próprias de tratamento e retenção, que não são controladas pelo desenvolvedor. Links e contato por e-mail podem abrir serviços externos quando acionados.
+## 2. Informações acessadas e suas finalidades
 
-## 5. Relatórios e compartilhamento
-O usuário pode copiar especificações e relatórios técnicos para a área de transferência ou escolher um aplicativo destinatário pelo seletor de compartilhamento do Android. Os relatórios podem conter métricas, informações do dispositivo, data e resultados de diagnóstico/benchmark. Esse fluxo é iniciado pelo usuário; nenhum destinatário é escolhido automaticamente pelo CL-Cleaner. O conteúdo pode ser armazenado ou encaminhado pelo usuário ou aplicativo destinatário, conforme suas próprias práticas. Os relatórios não são enviados a servidor próprio do desenvolvedor.
+Para apresentar informações sobre o funcionamento do dispositivo, o CL-Cleaner utiliza dados técnicos, incluindo:
 
-## 6. Armazenamento, retenção e exclusão
-Tema, intervalo de monitoramento e endereço opcional de atualização são armazenados no armazenamento privado do aplicativo, utilizando DataStore. Essas preferências permanecem até serem modificadas ou apagadas; podem ser restauradas se houver backup do Android. Para redefini-las, utilize Definições → Limpar Preferências Locais ou as opções de armazenamento do Android. As informações de monitoramento e os resultados de diagnóstico são mantidos em memória para utilização pelo aplicativo. O benchmark cria um arquivo temporário com dados sintéticos em cache privado e tenta excluí-lo ao terminar; o Android também pode limpar o cache.
+- Processador, GPU, memória RAM e armazenamento;
+- Bateria, temperatura e condições térmicas;
+- Fabricante, modelo, arquitetura, versão do Android, kernel e informações da compilação do sistema;
+- Processos que o Android permite consultar, incluindo nomes, identificadores de processo e informações de uso de memória, quando disponíveis;
+- Resultados de diagnósticos e testes de desempenho.
 
-O backup Android das preferências está habilitado na configuração atual. A decisão sobre backup em nuvem foi adiada pelo proprietário; esta descrição deve ser revista se a configuração mudar. Preferências podem integrar backup ou transferência de dispositivo conforme versão, configuração e transporte do sistema. A retenção e exclusão das cópias geridas pelo Android dependem do sistema e serviço de backup utilizados. Redefinir preferências locais não garante apagar cópias anteriores de backup, conteúdo da área de transferência ou dados já compartilhados. Gerencie tais cópias nas configurações do sistema e nos serviços destinatários. Não há conta do CL-Cleaner ou armazenamento remoto próprio para solicitar exclusão.
+Essas informações são processadas no dispositivo para exibir métricas, identificar condições de funcionamento e medir desempenho. A disponibilidade e a precisão das métricas dependem do aparelho e das limitações do Android.
 
-## 6.1. Registros de erro e envio voluntário
-Quando possível, o aplicativo registra localmente o último erro técnico, com operação, instante, versão do aplicativo, versão API Android e informações limitadas de classe, método e linha da exceção. Não inclui mensagens brutas de exceção nem lê os logs gerais de outros aplicativos. O registro fica em armazenamento privado excluído do backup, é substituído pelo erro posterior e pode ser apagado pelo usuário. Não há envio automático ao desenvolvedor. Em Definições → Enviar relatório de erro, o usuário revisa o conteúdo e pode abrir seu aplicativo de e-mail com destinatário, assunto e texto preenchidos, editar, cancelar ou enviar a mensagem. Se não for possível abrir o e-mail, pode copiar o relatório. A entrega e eventual armazenamento da mensagem dependem do serviço de e-mail utilizado e da ação do usuário. A caixa postal de suporte não é um backend do aplicativo. As mensagens efetivamente enviadas ao suporte são tratadas conforme a seção 8.
+O Build.FINGERPRINT identifica uma compilação do sistema Android. Ele é exibido na tela de informações do sistema e não é incluído nos relatórios textuais de diagnóstico ou no resumo copiável do sistema. A pontuação de diagnóstico não representa garantia de segurança do dispositivo.
 
-## 7. Segurança
-O aplicativo utiliza armazenamento privado do Android para preferências e HTTPS na consulta opcional de atualização. As proteções dependem também do sistema operacional e da segurança dos serviços escolhidos pelo usuário. Não há promessa de segurança absoluta, criptografia de todos os dados locais ou exclusão de dados sob controle de terceiros.
+## 3. Contas, servidores e publicidade
 
-## 8. Solicitações de privacidade e suporte
-Solicitações relativas ao tratamento de dados e dúvidas podem ser encaminhadas a sistemacodigolucrativo@gmail.com. Ao enviar mensagem por iniciativa própria, o usuário fornece ao destinatário o conteúdo enviado e seu endereço de contato. Não envie dados sensíveis desnecessários. O conteúdo das mensagens de suporte e o endereço de contato podem ser conservados para responder às solicitações, investigar falhas e consultar o histórico de atendimento quando necessário. A conservação deve se limitar às finalidades legítimas que a justifiquem, inclusive obrigações legais aplicáveis. Não há prazo fixo de retenção aprovado. Solicitações de acesso, correção ou exclusão de informações pessoais podem ser enviadas ao e-mail oficial indicado acima. Cada solicitação será avaliada de acordo com os direitos e obrigações aplicáveis, inclusive eventual necessidade legítima de conservação. O atendimento não permite apagar cópias que estejam sob controle de terceiros.
+O aplicativo não exige cadastro, conta ou login. O CL-Cleaner não possui backend próprio para receber ou armazenar as métricas do dispositivo.
 
-## 9. Alterações da política
-A versão vigente e a data de atualização serão informadas no endereço oficial da política quando publicado. O acesso à política está preparado por configuração de build, a ser preenchida com a URL HTTPS aprovada.
+Esta versão é gratuita e não exibe anúncios. Não utiliza serviços integrados de publicidade, acompanhamento de utilização ou envio automático de relatórios de falhas ao desenvolvedor.
+
+As funções principais de monitoramento, diagnóstico e benchmark não dependem de conexão com servidores do desenvolvedor. As comunicações opcionais e as mensagens enviadas ao suporte são descritas a seguir.
+
+## 4. Consulta opcional de atualização e serviços externos
+
+O usuário pode informar um endereço de atualização e solicitar manualmente uma consulta. Sem endereço configurado, essa consulta não é realizada.
+
+A comunicação utiliza uma requisição GET por HTTPS. O aplicativo não adiciona explicitamente métricas de hardware ou resultados de diagnóstico ao corpo da requisição.
+
+O servidor consultado e eventuais destinos de redirecionamento HTTPS podem receber o endereço IP, o endereço solicitado, seus parâmetros e cabeçalhos técnicos da conexão, que podem incluir a versão do Android, o modelo do dispositivo e informações da compilação do sistema.
+
+O aplicativo rejeita HTTP, credenciais embutidas na URL, fragmentos e redirecionamentos inseguros. Não inclua senhas, tokens ou informações pessoais no endereço configurado.
+
+O usuário escolhe o serviço consultado. Suas práticas de armazenamento, utilização e retenção de dados não são controladas pelo CL-Cleaner.
+
+Ao acessar a política de privacidade, links oficiais de comunidades ou opções de contato, o usuário poderá abrir um navegador, aplicativo de mensagens ou serviço de e-mail externo. Esses serviços podem tratar dados de conexão e informações fornecidas pelo usuário de acordo com suas próprias políticas.
+
+## 5. Relatórios e compartilhamento voluntário
+
+O usuário pode copiar informações técnicas para a área de transferência ou compartilhar relatórios por meio do seletor de aplicativos do Android.
+
+Os relatórios podem incluir data, informações do dispositivo, métricas de hardware e resultados de diagnóstico e desempenho. A lista de nomes e identificadores de processos não integra o relatório textual de diagnóstico.
+
+O compartilhamento é iniciado pelo usuário. O CL-Cleaner não seleciona automaticamente o destinatário desses relatórios nem os envia para um servidor próprio.
+
+Depois da cópia ou do compartilhamento, as informações poderão ser armazenadas, encaminhadas ou utilizadas pelo aplicativo destinatário conforme suas práticas. O usuário deve avaliar o conteúdo antes de compartilhá-lo.
+
+## 6. Armazenamento local e backup
+
+O tema, o intervalo de monitoramento e o endereço opcional de atualização são armazenados de forma privada no dispositivo por meio do DataStore. Essas preferências permanecem armazenadas até serem modificadas ou apagadas, podendo ser restauradas por backups do Android.
+
+Para redefinir as preferências, utilize Definições → Limpar Preferências Locais ou as opções de armazenamento do Android.
+
+Os resultados de monitoramento e diagnóstico são mantidos em memória. Durante o teste de desempenho, o aplicativo pode criar um arquivo temporário de dados sintéticos no cache privado e tenta excluí-lo ao terminar.
+
+O backup nativo do Android está habilitado. As preferências podem integrar backups locais, em nuvem ou transferências entre dispositivos, conforme a versão do Android, o aparelho, a conta e as configurações do sistema.
+
+O CL-Cleaner não opera um serviço próprio de backup em nuvem. O armazenamento, a retenção e a exclusão das cópias gerenciadas pelo Android dependem do sistema e do provedor de backup utilizado.
+
+A redefinição das preferências não garante a exclusão de cópias anteriores de backup, de informações copiadas para a área de transferência ou de relatórios já compartilhados. Essas cópias devem ser gerenciadas nos respectivos serviços ou configurações do dispositivo.
+
+## 7. Registros de erro e suporte
+
+Quando possível, o aplicativo armazena apenas o último registro técnico de erro, limitado a 12 KiB, em área privada do dispositivo excluída do backup Android.
+
+Esse registro pode conter a operação afetada, a data e hora, a versão do aplicativo, a API do Android, o tipo de exceção e informações limitadas de classe, método e linha do código. Não inclui mensagens brutas de exceção nem logs gerais de outros aplicativos.
+
+O registro pode ser substituído por um erro posterior ou excluído pelo usuário. A captura de todas as falhas possíveis não é garantida.
+
+Em Definições → Enviar relatório de erro, o usuário pode revisar o conteúdo, abrir um rascunho no aplicativo de e-mail, editar, cancelar ou enviar a mensagem. Se não for possível abrir o cliente de e-mail, o relatório poderá ser copiado.
+
+Nenhum relatório é enviado automaticamente.
+
+Ao enviar uma mensagem ao suporte, o usuário fornece seu endereço de e-mail, o conteúdo da mensagem e eventuais informações adicionais que decidir incluir. Essas informações podem ser processadas pelo serviço de e-mail e pelo responsável pelo CL-Cleaner para responder a solicitações, investigar falhas e consultar o histórico de atendimento.
+
+As mensagens serão conservadas enquanto forem justificadamente necessárias a essas finalidades ou ao cumprimento de obrigações legais aplicáveis. Não há prazo fixo de retenção. Pedidos de exclusão serão avaliados conforme os direitos do titular e as hipóteses legais de conservação.
+
+Não envie dados pessoais ou sensíveis desnecessários ao atendimento.
+
+## 8. Segurança e proteção das informações
+
+O CL-Cleaner utiliza armazenamento privado do Android e HTTPS na consulta opcional de atualização. O registro técnico de erro é limitado e mantido fora do backup nativo.
+
+A segurança das informações também depende das proteções do dispositivo, das configurações do usuário e dos serviços externos utilizados. Nenhum sistema oferece garantia absoluta de segurança.
+
+## 9. Privacidade de crianças e adolescentes
+
+O CL-Cleaner destina-se a usuários a partir de 13 anos, observadas as exigências legais aplicáveis em cada localidade.
+
+O aplicativo não solicita cadastro, data de nascimento ou informações de identificação de menores para utilizar suas funções principais. Esta versão não utiliza publicidade personalizada.
+
+Crianças e adolescentes, seus pais ou responsáveis podem encaminhar questões de privacidade ao contato indicado nesta política. O tratamento de eventuais dados pessoais de menores deve observar seu melhor interesse e as exigências legais aplicáveis.
+
+## 10. Direitos de privacidade e exclusão de dados
+
+O usuário pode redefinir preferências e excluir o registro de erro local pelo aplicativo ou gerenciar seus dados pelas configurações do Android.
+
+Para solicitar informações sobre dados pessoais tratados pelo responsável pelo CL-Cleaner, acesso, correção, exclusão ou outros direitos previstos na legislação aplicável, utilize:
+
+sistemacodigolucrativo@gmail.com.
+
+O atendimento considerará a natureza da solicitação, a necessidade de verificar a identidade do solicitante quando apropriado e as obrigações legais aplicáveis.
+
+O CL-Cleaner não possui contas de usuário para exclusão. A exclusão de informações mantidas por serviços externos deve ser solicitada aos respectivos responsáveis.
+
+## 11. Atualizações desta política
+
+Esta política poderá ser atualizada para refletir mudanças nas funcionalidades, práticas de tratamento de dados ou exigências legais. A versão vigente e sua data de atualização serão disponibilizadas no endereço oficial da política.
+
+Alterações relevantes no tratamento de dados serão comunicadas conforme as exigências aplicáveis.
 
 ---
 
-## Checklist interno de aprovação (não faz parte do texto público)
+## Checklist interno vigente (não integra a política pública)
+- [x] Revisão do texto e confronto com código e evidências do candidato.
+- [x] Aprovação expressa da revisão integral de 06/12/2026.
+- [x] Transferência sem alterações do texto aprovado no doc 33 para o doc 32.
+- [ ] Conferência final do AAB oficial, dependências, rede, backup e práticas efetivas de suporte; CL-B01/B12/B13.
+- [ ] Autorização específica de hospedagem, data de vigência e URL pública acessível; CL-B02/B03/P01.
+- [ ] Data Safety e requisitos regionais na distribuição; não submeter sem autorização.
+
+
+
+---
+
+## Histórico e checklist da revisão anterior de 05/12/2026 (não faz parte do texto público; estados superados)
 - [x] Nome oficial, proprietário declarado e contato fornecidos.
 - [x] Ausência de backend próprio declarada pelo proprietário; fonte compatível.
 - [x] Processamento local, URL opcional, exportação e backup Android descritos.
