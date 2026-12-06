@@ -1,5 +1,17 @@
 # 23 — DECISÕES ARQUITETURAIS
 
+## Checkpoint ET-01.04 — falha do teste de relatório e revisão em CI (06/12/2026)
+
+Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou a continuidade da ET-01.
+
+[Run 47648535507](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648535507), tentativa 1, job 146079029703, SHA `70e4e1a1a5e3f70bb2ddeb11a5c45103d082680e`: **FAILURE** em testes unitários; 105 testes, 1 falha. Lint e demais etapas não podem ser considerados aprovados. Evidência 15987002677 e log: KernelXTestSuite, teste `report distinguishes missing capacity from legitimate zero usage`, linha 608. A fixture fornecia armazenamento disponível sem `internalReading` nem instante de amostra; a nova regra não mostra essa leitura como atual. Portanto a asserção de zero falhou por fixture incompatível com o contrato, não é falha do emulador. Manter hipótese sujeita à confirmação no CI novo.
+
+**Correção candidata:** [commit f645e09](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/f645e0974dcb7fa533cf519249cb3fb2579a79a0) altera apenas KernelXTestSuite.kt: cria uma amostra StatFs de teste válida com tempo monotônico atual para o caso de zero real, preserva a asserção original e acrescenta verificação de que amostra sem horário é indisponível/desatualizada. `git diff --check` passou; nenhum teste local Android/Gradle executado. Não afirmar teste aprovado até analisar o relatório.
+
+**Validação:** [run 47648872341](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341), SHA `f645e0974dcb7fa533cf519249cb3fb2579a79a0`, IN_PROGRESS na consulta. Conferir job/tentativa, 105 testes e o teste individual, lint, build, runtime/aviso de pausa, rede, logs e artefatos; comparar o HEAD com a árvore técnica antes de qualquer integração dependente. A aprovação anterior da térmica `9495685` não valida `70e4e1a` ou `f645e09`.
+
+ET-01.04 permanece aberta: validade de métricas na publicação/pausa, rotas estáticas, falha e cancelamento em coletores, integração e cobertura seguem pendentes. ET-01.05 preparada apenas analiticamente; integração aguarda 01.04. Contagem formal ET-01 3/6, plano 3/44, 0/8 ETs e 0/25 ATs fechados; AT-25 e publicação suspensos. Sem homologação física/formal nem merge.
+
 ## Checkpoint ET-01.04 — térmica validada e lote pausa/relatório em CI (06/12/2026)
 
 Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou continuidade e execução coordenada de toda a ET-01.
