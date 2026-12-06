@@ -1,9 +1,9 @@
 # 05 — ESTRUTURA DE DIRETÓRIOS
 
 ## Estado operacional atual
-**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada, homologação integral/lançamento pendentes (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução; C02-01 IMPLEMENTADO / VALIDADO AUTOMATICAMENTE, aguardando aceite físico quando aplicável. Revisão funcional `a08112b656f526097e7a8a410273cc526426bc81`. [Run original 47584968720](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47584968720) FAIL global por interrupção do emulador (system_server SIGSEGV/DeadSystemException): 29/29 unitários, lint 0 erros/78 avisos, build/16 KB, instalação, privacidade, backup e rede PASS. [Revalidação focal 47588084448](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47588084448) SUCCESS: navegação e diagnóstico/benchmark/compartilhamento/cancelamento 2/2 PASS no mesmo APK original, sem recompilar, hash/proveniência verificados. Aprovação automatizada composta 5/5 grupos runtime e 29/29 unitários, sem alterar o FAIL histórico. Referência técnica Ciclo 01: 4e9d51b, run 47581328958 PASS. Próxima prioridade do Ciclo 02 ainda não implementada/definida; retomar pelo doc 38. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
+**Estado vigente — 05/12/2026:** Ciclo 00 executado; preparação técnica do Ciclo 01 encerrada; gate de homologação integral/lançamento pendente (24 AGUARDANDO HOMOLOGAÇÃO, 23 BLOQUEADOS, 0 HOMOLOGADOS; 47 controles e 2 suplementares preservados). Ciclo 02 em execução: C02-01 VALIDADO AUTOMATICAMENTE na revisão a08112b por evidência composta dos runs 47584968720 e 47588084448 (29/29 unitários, 5/5 runtime, rede PASS; FAIL histórico preservado). C02-02 IMPLEMENTADO / EM TESTES na revisão `bb1a81d616247767733e2291d5e03b9a9b6a7d92`, [run 47591454842](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47591454842) iniciado; resultado ainda não comprovado. Sete testes adicionados, 36 unitários esperados. Revisão funcional nova exige evidência própria; reutilizar resultados anteriores apenas quando tecnicamente válidos. Próximo passo: verificar CI e registrar resultados no doc 38. Nenhum merge, hospedagem, chave definitiva, AAB oficial, submissão ou publicação autorizado.
 
-Inventário atual (90 blobs não Markdown, revisão `82e0563d555633634776d2cedfb5027666886e3e`): revisão funcional a08112b preservada; apenas dois arquivos de automação focal adicionados. Comparar com HEAD a cada retomada.
+Inventário atual (92 blobs não Markdown), revisão funcional `bb1a81d616247767733e2291d5e03b9a9b6a7d92`; CI pendente. C02-02 modificou 1 arquivo e acrescentou 2; histórico anterior preservado.
 
 | Caminho | SHA Git | Bytes |
 | --- | --- | ---: |
@@ -32,8 +32,9 @@ Inventário atual (90 blobs não Markdown, revisão `82e0563d555633634776d2cedfb
 | `app/src/main/java/com/example/data/support/LocalErrorReport.kt` | `f26e2c1fbff0b9b2f4e56e242047a1fb17e212be` | 4201 |
 | `app/src/main/java/com/example/data/update/UpdateChecker.kt` | `8826eb791a30d0eecc4a2f204179a04de6ebdeb9` | 4145 |
 | `app/src/main/java/com/example/ui/KernelXApp.kt` | `10cc5b21c25308403fd71a8b1dba027d37dff7dd` | 28263 |
-| `app/src/main/java/com/example/ui/KernelXViewModel.kt` | `70df2742f8f9ab86adb84b95bb8362d1eb5a8070` | 11481 |
+| `app/src/main/java/com/example/ui/KernelXViewModel.kt` | `1c6f047e214798d9326c568a62967320ee379c84` | 11035 |
 | `app/src/main/java/com/example/ui/PreferenceWriteFeedback.kt` | `ad47314f7dbe655dc1b40ef9253d775d6924be1f` | 1459 |
+| `app/src/main/java/com/example/ui/UpdateCheckCoordinator.kt` | `98d48cf4563d48ea27f52a9c1b60f237c1e6ba75` | 3515 |
 | `app/src/main/java/com/example/ui/components/KernelCards.kt` | `bd80f3096ffffb0205591cbbf77440e220c9762c` | 8383 |
 | `app/src/main/java/com/example/ui/components/SocialIcons.kt` | `61ad92db1db12fdd8d2a103adece65b2cde3b6ef` | 1674 |
 | `app/src/main/java/com/example/ui/components/TelemetryCharts.kt` | `e6e382b56d99ead41a0de7f2f5bc58e4cecedc99` | 17354 |
@@ -85,6 +86,7 @@ Inventário atual (90 blobs não Markdown, revisão `82e0563d555633634776d2cedfb
 | `app/src/test/java/com/example/KernelXTestSuite.kt` | `bf1be8d206bc5a49c61befb2b7a16d8c22720e26` | 22460 |
 | `app/src/test/java/com/example/LocalErrorReportTest.kt` | `8d3ca0ccf87763b4148b1cc1de789ddb22a24321` | 2494 |
 | `app/src/test/java/com/example/PreferenceWriteFeedbackTest.kt` | `048af7ca0e494836d816deaeddf5df3f635c69dd` | 3626 |
+| `app/src/test/java/com/example/UpdateCheckCoordinatorTest.kt` | `d19c029720a15b0684cc15d65f38f7dd5c59388e` | 6107 |
 | `app/src/test/java/com/example/UpdateCheckerTest.kt` | `2f630c861b4dea38bf0c6c5598b64ef0ebe7d02f` | 1847 |
 | `build.gradle.kts` | `a0be215ded5e16d0df2d57ded20f8f2fbec65583` | 361 |
 | `gradle.properties` | `bf26ee594cd72b1b12305714ccc42eed92e58f73` | 1546 |
