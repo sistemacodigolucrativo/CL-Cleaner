@@ -1,5 +1,17 @@
 # 21 — BACKLOG DE TAREFAS
 
+## Checkpoint ET-01.04-B — RAM/CPU aprovados e candidato térmico em CI (06/12/2026)
+
+Este checkpoint substitui os estados operacionais anteriores, que permanecem preservados. Titular autorizou a continuidade de toda a ET-01.
+
+**Gate RAM/CPU:** [run 47646013539](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47646013539), tentativa 1, job 146071000445, SHA `8f7b9896123351e0a48f536edda0325af7b56fe1`, SUCCESS nas 20 etapas. Artefato de evidência 15986193674 inspecionado: 102 testes unitários, 0 falhas, 0 ignorados; TelemetryCachePolicyTest 3/3. Runtime 5/5 e instrumentação de rede 12 requisições PASS. APK de homologação 15986730188, não é distribuição oficial. Dois commits seguintes alteraram somente Markdown; equivalência técnica comprovada em relação ao HEAD anterior à integração térmica. CI não comprova homologação física nem garante ausência de riscos de tempo de execução.
+
+**Lote térmico integrado e em validação:** [commit 9495685](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/949568510bede918aaedceaede14f303d5e151ca). Três arquivos técnicos: SystemTelemetryRepository.kt, TelemetryCachePolicy.kt e TelemetryCachePolicyTest.kt. Preparado sobre o candidato aprovado e revisado sem sobrepor commits documentais. Cache de zonas usa chave interna por arquivo e timestamp monotônico individual; leitura nova substitui apenas sua zona, falha remove a amostra, varredura completa não ressuscita leituras anteriores e a validade é verificada na publicação do coletor. A leitura primária tem precedência sobre zonas antigas. Headroom possui idade própria e impede tentativas abaixo de um segundo; force refresh não reutiliza valor anterior quando a chamada é limitada. Na ausência da CPU a origem de bateria não afirma restrição sem evidência. Um teste adicional definido para atualização/expiração independente de zonas e remoção após falha; não afirmar aprovação individual antes do relatório do novo CI. A identidade pública dos sensores, conversão térmica e tratamento completo são ET-03. A [referência PowerManager](https://developer.android.com/reference/android/os/PowerManager#getThermalHeadroom(int)) alerta que consultas muito frequentes podem retornar NaN; [guia térmico](https://developer.android.com/games/optimize/adpf/thermal) recomenda verificar intervalo de dez segundos em caso de NaN.
+
+**Validação em andamento:** [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983), SHA `949568510bede918aaedceaede14f303d5e151ca`, IN_PROGRESS na consulta. Verificar tentativa, job, logs, artefatos, testes individuais e equivalência de árvore. Nenhum resultado anterior valida esse SHA. ET-01.04 ainda não fechada: conferir validade na publicação global e durante pausa, indicação de idade/cache aos consumidores, falha e cancelamento dos coletores, sensores duplicados e cobertura integrada. Somente após aprovação do candidato e critérios pendentes seguir ET-01.05 e ET-01.06; preparar independentemente testes e desenho sem integrar dependentes.
+
+**Contagem:** ET-01 3/6 passos; plano 3/44; 0/8 ETs e 0/25 ATs integralmente concluídos. Sem homologação física ou formal, merge, release ou publicação. AT-25 e políticas permanecem suspensos. 
+
 ## Checkpoint ET-01.04 — gate 04-A e lote RAM/CPU em teste (06/12/2026)
 
 Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou conclusão da ET-01 e execução coordenada.
