@@ -1,5 +1,17 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Checkpoint ET-01.04 — candidato anterior aprovado e validade na publicação em CI (06/12/2026)
+
+Este checkpoint prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou continuidade e execução coordenada da ET-01.
+
+**Gate anterior:** [run 47648872341](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341), tentativa 3, job 146083751171, SHA `f645e0974dcb7fa533cf519249cb3fb2579a79a0`, SUCCESS nas 20 etapas. Artefato 15988411490 inspecionado: 105 testes, 0 falhas e 0 ignorados; KernelXTestSuite 27/27 e TelemetryCachePolicyTest 6/6. Runtime 5/5 incluindo aviso de pausa nas rotas de telemetria e instrumentação de rede 12 requisições PASS. APK 15988315722 para homologação, sem homologação física ou formal. As tentativas anteriores falharam separadamente por interrupção Pixel Launcher e HTTP 429; evidências preservadas. Cinco commits posteriores foram somente Markdown, confirmando equivalência técnica até a integração seguinte.
+
+**Novo candidato:** [commit bfc3fbc](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/bfc3fbcd1ead74b477172c47a43e3c36cdfc0d5e), cinco arquivos técnicos. Reavalia no fim da coleta a idade de detalhes de RAM, frequência por núcleo e estimativa derivada de cpufreq, armazenamento/volumes, zonas térmicas e headroom; campos vencidos são omitidos/invalidados na publicação do snapshot, preservando o instante original. Bateria usada como temperatura de fallback só é considerada se a idade medida desde o início da coleta estiver no prazo térmico. Tela Sistema Android, de escopo estático, passa a informar que dados dinâmicos podem estar desatualizados; o aviso de pausa/tela estática informa o horário da última publicação **do painel**, sem afirmar que todos os sensores tenham esse mesmo horário. Teste funcional preparado para aviso da rota estática, e três testes unitários definidos para expirarem detalhes RAM/CPU, armazenamento e térmica/headroom enquanto outras coletas ocorrem. Mudanças não foram compiladas nem testadas localmente no ambiente Android; `git diff --check` passou.
+
+**Validação:** [run 47651362324](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47651362324), SHA `bfc3fbcd1ead74b477172c47a43e3c36cdfc0d5e`, IN_PROGRESS na consulta. Conferir tentativa, job, testes individuais, lint, runtime (inclusive rota estática), rede e logs/artefatos. Resultados do SHA anterior não validam este. Enquanto CI executa, preparação independente é permitida sem integração prematura; comparar HEAD e árvore antes de promover.
+
+**Pendências reais:** TTL e estado/horário de RAM global, CPU global, bateria e indicadores de estado; envelhecimento em pausa por métrica, cancelamento que não publique/mantenha cache parcialmente alterado, testes de coletores integrados, lacunas e concorrência. Aviso de possível desatualização não prova validade individual; não fechar ET-01.04 enquanto seus critérios não estiverem cumpridos. ET-01.05/06 permanecem pendentes. Progresso formal ET-01 3/6, plano 3/44; 0/8 ETs e 0/25 ATs concluídos. AT-25 e lançamento suspensos; sem homologação física/formal, merge ou publicação.
+
 ## Checkpoint ET-01.04 — HTTP 429 na segunda tentativa e novo retry (06/12/2026)
 
 Este checkpoint atualiza o estado operacional; evidências anteriores permanecem no histórico. Titular autorizou a continuidade de toda a ET-01.
