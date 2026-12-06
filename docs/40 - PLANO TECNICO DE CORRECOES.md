@@ -1,5 +1,11 @@
 # 40 — Plano técnico de correções do CL-CLEANER
 
+## Adendo de evidência e preparação da tela estática — ET-01.04 (06/12/2026)
+
+Artefato 15987002677 do [run 47648535507](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648535507), SHA `70e4e1a`: 105 testes, 1 falha e 0 ignorados; TelemetryCachePolicyTest 6/6 passou, KernelXTestSuite 26/27 passou. A falha global permanece e precisa ser sanada no novo SHA; os seis testes aprovados não substituem CI integrado.
+
+Preparação independente não integrada: commit local `0bf784ab284608dfff84ab9d91a4ecb331f49d13`, branch `work/et01-04b`, `/workspace/scratch/9d1e35af567d/cl-cleaner`. Propõe aviso na tela Sistema Android, que usa escopo STATIC e suspende polling, e verificação correspondente no teste runtime. Python compilou sintaticamente; alteração Kotlin/UI e teste funcional ainda não foram executados, e a árvore temporária pode desaparecer. Não é commit remoto nem conclusão. Após confirmar o [CI 47648872341](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341) de `f645e09`, comparar apenas alterações técnicas do rascunho com HEAD, revisar e validar candidato integrado em CI novo; se o gate falhar, corrigir primeiro. Avaliar validade individual dos dados mesmo com aviso visual. Progresso permanece ET-01 3/6 e plano 3/44; sem homologação.
+
 ## Checkpoint ET-01.04 — falha do teste de relatório e revisão em CI (06/12/2026)
 
 Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou a continuidade da ET-01.
