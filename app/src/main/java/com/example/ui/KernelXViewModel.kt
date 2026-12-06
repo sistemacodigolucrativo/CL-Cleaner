@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 sealed interface DiagnosticUiState {
     data object Idle : DiagnosticUiState
@@ -73,8 +75,16 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     private val _benchmarkState = MutableStateFlow<BenchmarkUiState>(BenchmarkUiState.Idle)
     val benchmarkState: StateFlow<BenchmarkUiState> = _benchmarkState.asStateFlow()
 
-    private val _updateCheckResult = MutableStateFlow<UpdateCheckResult>(UpdateCheckResult.Idle)
-    val updateCheckResult: StateFlow<UpdateCheckResult> = _updateCheckResult.asStateFlow()
+    private val preferenceWrites = Mutex()
+    private val updateChecks = UpdateCheckCoordinator(
+        scope = viewModelScope,
+        canPersist = { it.isEmpty() || runCatching { UpdateChecker.normalizeHttpsUrl(it) }.isSuccess },
+        persist = { url -> preferenceWrites.withLock { prefsRepo.setUpdateServiceUrl(url) } },
+        request = UpdateChecker::check,
+        recordPreferenceFailure = { errorReport.record(LocalErrorReport.Operation.PREFERENCES, it) },
+        recordUpdateFailure = { errorReport.record(LocalErrorReport.Operation.UPDATE, it) }
+    )
+    val updateCheckResult: StateFlow<UpdateCheckResult> = updateChecks.result
 
     // One-shot feedback for the root snackbar, not replayed on recomposition.
     private val preferenceFeedback = Channel<String>(Channel.BUFFERED)
@@ -228,7 +238,7 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             completePreferenceWrite(
                 operation = operation,
-                write = write,
+                write = { preferenceWrites.withLock { write() } },
                 onSaved = onSaved,
                 recordFailure = { errorReport.record(LocalErrorReport.Operation.PREFERENCES, it) },
                 notify = { preferenceFeedback.send(it) }
@@ -245,35 +255,16 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setUpdateServiceUrl(url: String) {
-        writePreference(PreferenceOperation.UPDATE_URL, onSaved = {
-            _updateCheckResult.value = UpdateCheckResult.Idle
-        }) { prefsRepo.setUpdateServiceUrl(url) }
+        updateChecks.invalidate()
+        writePreference(PreferenceOperation.UPDATE_URL) { prefsRepo.setUpdateServiceUrl(url) }
     }
 
     fun checkForUpdates(serviceUrl: String) {
-        if (_updateCheckResult.value is UpdateCheckResult.Checking) return
-        _updateCheckResult.value = UpdateCheckResult.Checking
-        viewModelScope.launch {
-            val url = serviceUrl.trim()
-            try {
-                if (url.isEmpty() || runCatching { UpdateChecker.normalizeHttpsUrl(url) }.isSuccess) {
-                    prefsRepo.setUpdateServiceUrl(url)
-                }
-                val result = UpdateChecker.check(url)
-                _updateCheckResult.value = result
-                if (result is UpdateCheckResult.Error) errorReport.record(LocalErrorReport.Operation.UPDATE)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                errorReport.record(LocalErrorReport.Operation.PREFERENCES, e)
-                _updateCheckResult.value = UpdateCheckResult.Error("Não foi possível guardar o endereço de atualização.")
-            }
-        }
+        updateChecks.start(serviceUrl)
     }
 
     fun clearAllPreferences() {
-        writePreference(PreferenceOperation.RESET, onSaved = {
-            _updateCheckResult.value = UpdateCheckResult.Idle
-        }) { prefsRepo.clearAllPreferences() }
+        updateChecks.invalidate()
+        writePreference(PreferenceOperation.RESET) { prefsRepo.clearAllPreferences() }
     }
 }
