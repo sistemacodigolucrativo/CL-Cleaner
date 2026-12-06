@@ -2,7 +2,7 @@ name: Conformidade Android (candidato de teste)
 
 on:
   push:
-    branches: [docs/governanca-continuacao]
+    branches: [docs/governanca-continuacao, correcoes]
     paths:
       - 'app/**'
       - 'gradle/**'
