@@ -1,6 +1,0 @@
-{
-  "name": "CL-Cleaner",
-  "description": "Ferramenta profissional de análise, monitorização e diagnóstico do sistema Android.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
