@@ -116,8 +116,7 @@ class SystemTelemetryRepository(private val context: Context) {
     private var lastSecondaryStorageAtMs: Long? = null
     private var lastThermalZones: List<TimedThermalZone> = emptyList()
     private var lastFullThermalScanAtMs: Long? = null
-    private var lastThermalHeadroom: Float? = null
-    private var lastThermalHeadroomAtMs: Long? = null
+    private var lastThermalHeadroom: TimedHeadroom? = null
     private var lastThermalHeadroomAttemptAtMs: Long? = null
 
     private data class StaticCpuMetadata(
@@ -833,15 +832,13 @@ class SystemTelemetryRepository(private val context: Context) {
 
         val headroomAttempted = shouldReadAllZones && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm != null &&
             !cacheIsCurrent(lastThermalHeadroomAttemptAtMs, nowMs, 1_000L, false)
+        lastThermalHeadroom = headroomBeforeRefresh(lastThermalHeadroom, forceRefresh, headroomAttempted)
         if (headroomAttempted && pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            lastThermalHeadroom = null
-            lastThermalHeadroomAtMs = null
             lastThermalHeadroomAttemptAtMs = SystemClock.elapsedRealtime()
             try {
                 val h = pm.getThermalHeadroom(0)
                 if (h.isFinite() && h >= 0f) {
-                    lastThermalHeadroom = h
-                    lastThermalHeadroomAtMs = SystemClock.elapsedRealtime()
+                    lastThermalHeadroom = TimedHeadroom(h, SystemClock.elapsedRealtime())
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -853,9 +850,9 @@ class SystemTelemetryRepository(private val context: Context) {
         val publishedAt = SystemClock.elapsedRealtime()
         lastThermalZones = validThermalZones(lastThermalZones, publishedAt, THERMAL_FULL_SCAN_TTL_MS)
         val resolvedZones = lastThermalZones.map { it.value }
-        val headroom = lastThermalHeadroom.takeIf {
-            cacheIsCurrent(lastThermalHeadroomAtMs, publishedAt, THERMAL_FULL_SCAN_TTL_MS, forceRefresh && !headroomAttempted)
-        }
+        val headroom = lastThermalHeadroom?.takeIf {
+            cacheIsCurrent(it.sampledAtMs, publishedAt, THERMAL_FULL_SCAN_TTL_MS, false)
+        }?.value
         val primaryCpuOrSocTemp = lastThermalZones.firstOrNull {
             it.key == cachedPrimaryThermalZoneFile?.absolutePath
         }?.value ?: resolvedZones.firstOrNull {
@@ -1250,9 +1247,13 @@ class SystemTelemetryRepository(private val context: Context) {
     ): String {
         val dateStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             .format(Date(System.currentTimeMillis()))
+        val reportElapsedMs = SystemClock.elapsedRealtime()
+        val storageCurrent = reportStorageIsCurrent(state.storage.usageAvailable, state.storage.internalReading, reportElapsedMs)
         return buildString {
             appendLine("=== CL-Cleaner — RELATÓRIO DE ENGENHARIA DO SISTEMA ===")
             appendLine("Gerado em: $dateStr")
+            appendLine("Última atualização do painel: ${if (state.lastUpdatedMillis > 0L) SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(state.lastUpdatedMillis)) else "Não disponível"}")
+            appendLine("As informações podem ter instantes e prazos de validade diferentes.")
             appendLine("Estado Geral: ${state.overallStatus.label}")
             appendLine("Resumo: ${state.overallSummary}")
             state.collectionIssues.forEach { (subsystem, issue) ->
@@ -1278,12 +1279,18 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("GPU: ${state.cpu.gpu.renderer ?: "Não disponível"}")
             appendLine()
             appendLine("[ARMAZENAMENTO INTERNO]")
-            appendLine("Capacidade: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalTotalBytes) else "Não disponível"}")
-            appendLine("Utilizado: ${if (state.storage.usageAvailable) "${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)" else "Não disponível"}")
-            appendLine("Disponível: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalAvailableBytes) else "Não disponível"}")
+            appendLine("Capacidade: ${if (storageCurrent) formatBytes(state.storage.internalTotalBytes) else "Não disponível ou desatualizado"}")
+            appendLine("Utilizado: ${if (storageCurrent) "${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)" else "Não disponível ou desatualizado"}")
+            appendLine("Disponível: ${if (storageCurrent) formatBytes(state.storage.internalAvailableBytes) else "Não disponível ou desatualizado"}")
             (state.storage.internalReading as? MetricReading.Available<*>)?.let { reading ->
                 val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(reading.sampledAt.wallTimeMs))
-                appendLine("Amostra de armazenamento: $date (${if (!state.storage.usageAvailable) "expirada" else if (reading.fromCache) "cache" else "nova"})")
+                val status = when (reading.freshnessAt(reportElapsedMs)) {
+                    com.example.data.model.MetricFreshness.FRESH -> if (storageCurrent) "nova" else "indisponível"
+                    com.example.data.model.MetricFreshness.CACHED -> if (storageCurrent) "cache" else "indisponível"
+                    com.example.data.model.MetricFreshness.STALE -> "expirada"
+                    com.example.data.model.MetricFreshness.UNKNOWN -> "idade desconhecida"
+                }
+                appendLine("Amostra de armazenamento: $date ($status)")
             }
             appendLine()
             appendLine("[BATERIA & TÉRMICA]")

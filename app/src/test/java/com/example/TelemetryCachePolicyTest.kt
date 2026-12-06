@@ -6,8 +6,14 @@ import com.example.data.collector.ramSampleValues
 import com.example.data.collector.TimedThermalZone
 import com.example.data.collector.replaceThermalZone
 import com.example.data.collector.validThermalZones
+import com.example.data.collector.reportStorageIsCurrent
+import com.example.data.collector.TimedHeadroom
+import com.example.data.collector.headroomBeforeRefresh
 import com.example.data.model.CpuCoreInfo
 import com.example.data.model.ThermalZoneReading
+import com.example.data.model.StorageCapacitySample
+import com.example.data.model.MetricInstance
+import com.example.data.model.MetricSampleTime
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -64,5 +70,27 @@ class TelemetryCachePolicyTest {
         assertEquals(listOf(updated), current)
         assertTrue(replaceThermalZone(current, "a", null).isEmpty())
         assertTrue(validThermalZones(listOf(updated), 2998L, 3000L).isEmpty())
+    }
+
+    @Test fun reportRechecksStorageAgeAtGenerationTime() {
+        val reading = requireNotNull(StorageCapacitySample.create(100L, 100L,
+            MetricInstance.StorageVolume("primary"), MetricSampleTime(100L, 1000L), 1000L)).usage
+        assertTrue(reportStorageIsCurrent(true, reading, 1099L))
+        assertFalse(reportStorageIsCurrent(true, reading, 1100L))
+        assertFalse(reportStorageIsCurrent(true, reading, 99L))
+        assertFalse(reportStorageIsCurrent(false, reading, 101L))
+        assertFalse(reportStorageIsCurrent(true, null, 101L))
+    }
+
+    @Test fun forcedOrFailedHeadroomRefreshCannotReviveOldSample() {
+        val old = TimedHeadroom(0.25f, 100L)
+        assertEquals(old, headroomBeforeRefresh(old, false, false))
+        val rateLimitedForce = headroomBeforeRefresh(old, true, false)
+        assertNull(rateLimitedForce)
+        assertNull(headroomBeforeRefresh(rateLimitedForce, false, false))
+        val beforeAttempt = headroomBeforeRefresh(old, false, true)
+        assertNull(beforeAttempt)
+        // If the attempt fails, the cleared value remains absent on the next read.
+        assertNull(headroomBeforeRefresh(beforeAttempt, false, false))
     }
 }

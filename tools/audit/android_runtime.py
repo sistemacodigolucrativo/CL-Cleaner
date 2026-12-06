@@ -166,11 +166,14 @@ def setup():
     verify_initial_launch()
     tap("Pausar monitorização")
     find("Retomar monitorização")
+    find("Monitorização pausada.", exact=False)
 
 def routes():
     for title in ("Memória RAM", "Processador (CPU)", "Armazenamento", "Bateria",
                   "Sistema Android", "Diagnóstico", "Creator Dashboard", "Definições", "Visão Geral"):
         navigate(title)
+        if title not in ("Sistema Android", "Creator Dashboard", "Definições"):
+            find("Monitorização pausada.", exact=False)
 
 def diagnostics():
     navigate("Diagnóstico")

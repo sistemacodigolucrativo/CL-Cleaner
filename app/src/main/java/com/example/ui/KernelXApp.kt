@@ -452,6 +452,7 @@ private fun KernelScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
+            Column {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -527,6 +528,18 @@ private fun KernelScaffold(
                     }
                 }
             )
+            if (isPaused && showTelemetryActions) {
+                Text(
+                    text = "Monitorização pausada. Os dados exibidos podem estar desatualizados; atualize para recolher novas informações.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth()
+                        .background(ext.amberAlert.copy(alpha = 0.14f))
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .testTag("telemetry_paused_notice")
+                )
+            }
+            }
         },
         bottomBar = {
             if (!isExpanded) {
