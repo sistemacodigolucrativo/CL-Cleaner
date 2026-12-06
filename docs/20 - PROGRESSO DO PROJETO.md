@@ -1,5 +1,12 @@
 # 20 — PROGRESSO DO PROJETO
 
+## Adendo operacional — monitoramento agendado e preparação na janela CI (06/12/2026)
+
+O titular solicitou uso de recursos oficiais da OpenAI para monitoramento em background e paralelismo. Tarefa agendada "Monitor CI CL-CLEANER" criada e ativa, recorrência horária condicional, com consulta read-only ao GitHub da branch correcoes, comparação por SHA/run/attempt, alerta de conclusão/falha e preparação independente de testes. Não é monitoramento em tempo real; acesso ao GitHub pela primeira execução agendada ainda não comprovado. Consulta de fontes de eventos/webhooks retornou 404; não há gatilho de conclusão de Actions configurado. Não há ferramenta de delegação Codex Cloud/Work invocável nesta sessão; produto disponível separadamente conforme elegibilidade. A automação não modifica código, não dispara CI e não concorre com o integrador. Referências: https://help.openai.com/pt-br/articles/10291617-scheduled-tasks-in-chatgpt e https://help.openai.com/pt-br/articles/20001545-using-codex-cloud.
+
+Trilha A: run [47636513484](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47636513484), SHA 82c00b681e153a9956c62e7ae7920ce15db647bd; última inspeção de jobs: testes unitários/lint, AAB descartável, inventário, alinhamento 16 KB, APK e compilação de instrumentação aprovados; emulador em andamento; não declarar SUCCESS integrado antes do resultado. ET-01.02 continua em validação; 1/44 passos fechados, 0/8 ETs e 0/25 ATs solucionados. ET-01.03/04 aguardam gate para integração técnica. Main e demais restrições preservadas.
+
+
 ## Estado operacional vigente — checkpoint ET-01.02 (06/12/2026)
 
 Este bloco substitui **somente o estado operacional** dos registros abaixo; preservar histórico e demais regras. Titular autorizou prosseguir após diagnóstico. Main preservada em `db6a0784857b7627dc014c41d8546b8d577051fd`; correcoes é a frente ativa. ET-01.01 concluída (1/44 passos, 0/8 ETs, 0/25 ATs solucionados). Run [47631946741](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47631946741), SHA `78913511bb3bd66524ce948c304ccbc5c8f959d7`, SUCCESS: relatório HTML do artefato `conformidade-evidencias` ID 15980183802 inspecionado, 71 testes, 0 falhas, 0 ignorados; classe MetricReadingTest 6/6; lint 78 avisos, runtime 5/5 grupos e instrumentação de rede PASS. Evidência equivalente ao HEAD documental anterior c976928, não ao novo candidato. Não repetir testes da revisão anterior sem justificativa.

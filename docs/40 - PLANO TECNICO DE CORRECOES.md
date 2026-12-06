@@ -1,5 +1,26 @@
 # 40 — Plano técnico de correções do CL-CLEANER
 
+## Adendo operacional — monitoramento agendado e preparação na janela CI (06/12/2026)
+
+O titular solicitou uso de recursos oficiais da OpenAI para monitoramento em background e paralelismo. Tarefa agendada "Monitor CI CL-CLEANER" criada e ativa, recorrência horária condicional, com consulta read-only ao GitHub da branch correcoes, comparação por SHA/run/attempt, alerta de conclusão/falha e preparação independente de testes. Não é monitoramento em tempo real; acesso ao GitHub pela primeira execução agendada ainda não comprovado. Consulta de fontes de eventos/webhooks retornou 404; não há gatilho de conclusão de Actions configurado. Não há ferramenta de delegação Codex Cloud/Work invocável nesta sessão; produto disponível separadamente conforme elegibilidade. A automação não modifica código, não dispara CI e não concorre com o integrador. Referências: https://help.openai.com/pt-br/articles/10291617-scheduled-tasks-in-chatgpt e https://help.openai.com/pt-br/articles/20001545-using-codex-cloud.
+
+Trilha A: run [47636513484](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47636513484), SHA 82c00b681e153a9956c62e7ae7920ce15db647bd; última inspeção de jobs: testes unitários/lint, AAB descartável, inventário, alinhamento 16 KB, APK e compilação de instrumentação aprovados; emulador em andamento; não declarar SUCCESS integrado antes do resultado. ET-01.02 continua em validação; 1/44 passos fechados, 0/8 ETs e 0/25 ATs solucionados. ET-01.03/04 aguardam gate para integração técnica. Main e demais restrições preservadas.
+
+### Preparação adicional ET-01.04 — inventário de cadências e fixtures (não executadas)
+
+Fonte: SystemTelemetryRepository.kt @ 82c00b6, linhas 96–102, 208–292, 365–404, 517–630, 709–828, 1251–1255; KernelXViewModel.kt 143–181. As constantes abaixo são cadências existentes de renovação, não garantia de validade física. Preservar cadência salvo justificativa, separar validade por leitura e fonte, não renovar idade em cache. Polling configurável 750–5000 ms. Cache expirado não deve ser representado como fresco.
+
+| Coleta | Cadência de renovação atual | Fixture planejada |
+|---|---:|---|
+| Detalhes RAM | 2000 ms | Detalhe coletado t=1000, renovação de RAM global não altera o instante do detalhe; t=2999/3000: limite da política após definição explícita. |
+| Frequência por núcleo | 1200 ms | Mesmo núcleo e fonte: preservar instante; outro núcleo jamais reutiliza o valor; fora do escopo, dados antigos marcados explicitamente. |
+| Armazenamento escopo ativo | 4000 ms | Atualizar /data sem renovar timestamp de volume secundário; falha StatFs não vira 0 B. |
+| Armazenamento escopo geral | 10000 ms | Mudança de escopo não prolonga silenciosamente leitura antiga; teste com relógio injetado e refresh forçado. |
+| Varredura térmica completa | 3000 ms | Leitura nova da zona primária não é substituída por lista antiga; outras zonas mantêm timestamp original. Correção de aquisição e identificação fina reservada à ET-03. |
+
+Risco concreto confirmado estaticamente: collectStorageSnapshot linhas 538–546 usa cached.copy preservando lista de volumes antiga ao atualizar /data, depois renova lastStorageAtMs. Diferenciar carimbo de coleta por volume e publicação; não confundir este risco com reprodução física. collectCpuSnapshot 379–389 pode manter frequências antigas fora do escopo de CPU; coletor térmico 805–807 privilegia lista cacheada não vazia à leitura nova. Encaminhar correções específicas de fonte à ET correspondente; ET-01.04 implementará base de validade e representação honesta. Fixtures: erro isolado após sucesso; cache expirado não é usado para decisão de estado; mudança de identidade/fonte; relógio regressivo; escopo ativo/geral; cancelar sem publicar erro. Testes ainda não implementados/executados. Próximo lote: finalizar ET-01.02 mediante relatório CI, então ET-01.03/04 coordenadas.
+
+
 ## Estado operacional vigente — checkpoint ET-01.02 (06/12/2026)
 
 Este bloco substitui **somente o estado operacional** dos registros abaixo; preservar histórico e demais regras. Titular autorizou prosseguir após diagnóstico. Main preservada em `db6a0784857b7627dc014c41d8546b8d577051fd`; correcoes é a frente ativa. ET-01.01 concluída (1/44 passos, 0/8 ETs, 0/25 ATs solucionados). Run [47631946741](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47631946741), SHA `78913511bb3bd66524ce948c304ccbc5c8f959d7`, SUCCESS: relatório HTML do artefato `conformidade-evidencias` ID 15980183802 inspecionado, 71 testes, 0 falhas, 0 ignorados; classe MetricReadingTest 6/6; lint 78 avisos, runtime 5/5 grupos e instrumentação de rede PASS. Evidência equivalente ao HEAD documental anterior c976928, não ao novo candidato. Não repetir testes da revisão anterior sem justificativa.
