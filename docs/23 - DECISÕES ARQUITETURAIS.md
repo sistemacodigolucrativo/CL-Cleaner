@@ -1,5 +1,17 @@
 # 23 — DECISÕES ARQUITETURAIS
 
+## Checkpoint ET-01.04 — cancelamento validado em CI e teste integrado em execução (06/12/2026)
+
+Este checkpoint prevalece sobre estados anteriores; histórico preservado. Titular autorizou continuidade da ET-01.
+
+**Gate candidato de cancelamento:** [run 47652686995](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47652686995), tentativa 2, job 146092841316, SHA `d3345327ddb14888d70ebace155ebea08789bfc2`, SUCCESS nas 20 etapas. Artefato 15989257621 inspecionado: 110 testes unitários, 0 falhas, 0 ignorados; CollectionOutcomeTest 9/9 e TelemetryCachePolicyTest 9/9; runtime 5/5, incluindo pausar/retomar e nove rotas, e rede sintética 12 requisições PASS. APK 15988964099 é candidato de homologação, sem homologação física. Tentativa 1 falhou por HTTP 429 na dependência Robolectric, preservada no histórico. Seis commits posteriores foram apenas Markdown, equivalência técnica conferida.
+
+**Novo candidato de teste integrado:** [commit 3620061](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/3620061b0700d4fdab153e690f7be845e7ead5bc), dois arquivos: SystemTelemetryRepository.kt e KernelXTestSuite.kt. Ponto de injeção interno, nulo por padrão, provoca CancellationException após coletores e antes da publicação. Teste Robolectric proposto executa coleta real, captura caches, força segunda coleta, exige que tenha havido mutação efetiva, cancela e compara restauração de caches/histórico. Não cobre todos os momentos de cancelamento, todos os fornecedores nem corrida de retorno/publicação; a variável de teste não é exibida no produto. `git diff --check` passou; teste não executado localmente. A preparação do histórico ET-01.05 permaneceu local e não foi incluída.
+
+**CI em andamento:** [run 47654421478](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47654421478), SHA `3620061b0700d4fdab153e690f7be845e7ead5bc`, IN_PROGRESS na consulta. Conferir job, tentativa, teste individual de cancelamento, suite, runtime e artefatos; resultados do SHA anterior não validam este. Comparar árvore técnica antes de integrar dependentes.
+
+Persistem análise da validade de RAM global, CPU global, bateria e indicadores na pausa, testes de falha/cancelamento nos demais momentos e garantia de ordenação de publicações; as duas últimas fases são relacionadas à ET-01.05. Não declarar ET-01.04 concluída somente com esse CI, sem confrontar critérios do plano. Contagem formal ET-01 3/6 e plano 3/44; 0/8 ETs e 0/25 ATs integralmente concluídos. AT-25/publicação suspensos; sem homologação física/formal, merge ou release.
+
 ## Checkpoint ET-01.04 — falha HTTP 429 e retry do cancelamento (06/12/2026)
 
 Este checkpoint atualiza os estados anteriores, preservados como histórico. O titular autorizou continuidade coordenada da ET-01.
