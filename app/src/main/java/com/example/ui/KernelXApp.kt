@@ -102,6 +102,9 @@ import com.example.ui.screens.StorageScreen
 import com.example.ui.theme.LocalKernelXColors
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 enum class KernelDestination(
     val route: String,
@@ -528,9 +531,18 @@ private fun KernelScaffold(
                     }
                 }
             )
-            if (isPaused && showTelemetryActions) {
+            if ((isPaused && showTelemetryActions) || currentDest == KernelDestination.SYSTEM) {
+                val snapshot by viewModel.systemState.collectAsStateWithLifecycle()
+                val lastPanelUpdate = remember(snapshot.lastUpdatedMillis) {
+                    if (snapshot.lastUpdatedMillis > 0L) DateFormat.getDateTimeInstance(
+                        DateFormat.SHORT, DateFormat.MEDIUM, Locale.getDefault()
+                    ).format(Date(snapshot.lastUpdatedMillis)) else null
+                }
                 Text(
-                    text = "Monitorização pausada. Os dados exibidos podem estar desatualizados; atualize para recolher novas informações.",
+                    text = (if (currentDest == KernelDestination.SYSTEM)
+                        "As informações dinâmicas podem estar desatualizadas: a coleta automática não ocorre nesta tela."
+                    else "Monitorização pausada. Os dados exibidos podem estar desatualizados; atualize para recolher novas informações.") +
+                        "\nÚltima atualização do painel: ${lastPanelUpdate ?: "Não disponível"}.",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.fillMaxWidth()

@@ -1,9 +1,14 @@
 package com.example.data.collector
 
 import com.example.data.model.CpuCoreInfo
+import com.example.data.model.CpuSnapshot
+import com.example.data.model.RamSnapshot
+import com.example.data.model.StorageSnapshot
+import com.example.data.model.ThermalSnapshot
 import com.example.data.model.ThermalZoneReading
 import com.example.data.model.MetricReading
 import com.example.data.model.validUsagePair
+import java.util.Locale
 
 /** Age is measured against the original monotonic sample, never its last reuse. */
 internal fun cacheIsCurrent(sampledAtMs: Long?, nowMs: Long, ttlMs: Long, forceRefresh: Boolean): Boolean {
@@ -52,3 +57,58 @@ internal data class TimedHeadroom(val value: Float, val sampledAtMs: Long)
 internal fun headroomBeforeRefresh(previous: TimedHeadroom?, forceRefresh: Boolean,
                                    headroomAttempted: Boolean): TimedHeadroom? =
     if (forceRefresh || headroomAttempted) null else previous
+
+/** Recheck at the end of collection, not only at its start. */
+internal fun ramDetailsAtPublication(ram: RamSnapshot, sampledAtMs: Long?, nowMs: Long,
+                                     ttlMs: Long): RamSnapshot =
+    if (cacheIsCurrent(sampledAtMs, nowMs, ttlMs, false)) ram
+    else ram.copy(memInfoDetails = emptyMap(), swapTotalBytes = null, swapFreeBytes = null,
+        cachedBytes = null, buffersBytes = null, activeProcesses = emptyList(),
+        processVisibilityNote = "Detalhes de memória indisponíveis ou desatualizados.")
+
+internal fun cpuAtPublication(cpu: CpuSnapshot, sampledAtMs: Long?, nowMs: Long, ttlMs: Long): CpuSnapshot {
+    if (cacheIsCurrent(sampledAtMs, nowMs, ttlMs, false)) return cpu
+    val stripped = currentCoreSnapshot(cpu.cores, sampledAtMs, nowMs, ttlMs, false)
+    return if (cpu.usageSourceLabel == "Escala de frequência (cpufreq)")
+        cpu.copy(cores = stripped, usagePercent = null, usageSourceLabel = "Não disponível")
+    else cpu.copy(cores = stripped)
+}
+
+internal fun storageAtPublication(storage: StorageSnapshot, nowMs: Long): StorageSnapshot {
+    val current = reportStorageIsCurrent(storage.usageAvailable, storage.internalReading, nowMs)
+    return storage.copy(
+        internalTotalBytes = if (current) storage.internalTotalBytes else 0L,
+        internalUsedBytes = if (current) storage.internalUsedBytes else 0L,
+        internalAvailableBytes = if (current) storage.internalAvailableBytes else 0L,
+        internalUsedPercent = if (current) storage.internalUsedPercent else 0f,
+        usageAvailable = current,
+        volumes = storage.volumes.filter { volume ->
+            (!volume.isPrimary || current) && volume.usageReading?.currentValueAt(nowMs) != null
+        }
+    )
+}
+
+internal fun thermalAtPublication(thermal: ThermalSnapshot, zones: List<TimedThermalZone>,
+                                  primaryKey: String?, headroom: TimedHeadroom?, batteryTemp: Float?,
+                                  batterySampleAtMs: Long, nowMs: Long, ttlMs: Long): ThermalSnapshot {
+    val current = validThermalZones(zones, nowMs, ttlMs)
+    val primary = current.firstOrNull { it.key == primaryKey }?.value
+        ?: current.firstOrNull {
+            val type = it.value.type.lowercase(Locale.ROOT)
+            type.contains("cpu") || type.contains("soc") || type.contains("tsens") || type.contains("ap")
+        }?.value ?: current.firstOrNull()?.value
+    val currentBattery = batteryTemp.takeIf { cacheIsCurrent(batterySampleAtMs, nowMs, ttlMs, false) }
+    val currentHeadroom = headroom?.takeIf {
+        thermal.thermalHeadroom != null && cacheIsCurrent(it.sampledAtMs, nowMs, ttlMs, false)
+    }?.value
+    return thermal.copy(
+        deviceTempCelsius = primary?.temperatureCelsius ?: currentBattery,
+        tempSource = when {
+            primary != null -> "Sensor ${primary.type}"
+            currentBattery != null -> "Sensor da Bateria (sensor CPU indisponível)"
+            else -> "Não disponível"
+        },
+        thermalHeadroom = currentHeadroom,
+        zones = current.map { it.value }
+    )
+}

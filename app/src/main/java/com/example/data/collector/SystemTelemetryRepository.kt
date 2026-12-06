@@ -171,11 +171,19 @@ class SystemTelemetryRepository(private val context: Context) {
 
             val (batteryOutcome, thermalOutcome) = battAndThermal
             val systemOutcome = collectIsolated { getOrBuildSystemInfo(nowMs) }
-            val ram = ramOutcome.valueOrNull() ?: RamSnapshot()
-            val cpu = cpuOutcome.valueOrNull() ?: CpuSnapshot(usageSourceLabel = "Não disponível")
-            val storage = storageOutcome.valueOrNull() ?: StorageSnapshot()
+            val publicationTimeMs = SystemClock.elapsedRealtime()
+            val collectedRam = ramOutcome.valueOrNull() ?: RamSnapshot()
+            val ram = if (includeRamDetails) ramDetailsAtPublication(
+                collectedRam, lastRamDetailsAtMs, publicationTimeMs, RAM_DETAILS_CACHE_TTL_MS
+            ) else collectedRam
+            val cpu = cpuAtPublication(cpuOutcome.valueOrNull() ?: CpuSnapshot(usageSourceLabel = "Não disponível"),
+                lastCoresAtMs, publicationTimeMs, CORE_FREQ_CACHE_TTL_MS)
+            val storage = storageAtPublication(storageOutcome.valueOrNull() ?: StorageSnapshot(), publicationTimeMs)
             val battery = batteryOutcome.valueOrNull() ?: BatterySnapshot()
-            val thermal = thermalOutcome.valueOrNull() ?: ThermalSnapshot()
+            val thermal = thermalOutcome.valueOrNull()?.let {
+                thermalAtPublication(it, lastThermalZones, cachedPrimaryThermalZoneFile?.absolutePath,
+                    lastThermalHeadroom, battery.temperatureCelsius, nowMs, publicationTimeMs, THERMAL_FULL_SCAN_TTL_MS)
+            } ?: ThermalSnapshot()
             val systemInfo = systemOutcome.valueOrNull() ?: AndroidSystemInfo()
             val collectionIssues = buildMap<TelemetrySubsystem, MetricIssue> {
                 listOf(

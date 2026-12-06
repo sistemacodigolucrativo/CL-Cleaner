@@ -9,7 +9,15 @@ import com.example.data.collector.validThermalZones
 import com.example.data.collector.reportStorageIsCurrent
 import com.example.data.collector.TimedHeadroom
 import com.example.data.collector.headroomBeforeRefresh
+import com.example.data.collector.ramDetailsAtPublication
+import com.example.data.collector.cpuAtPublication
+import com.example.data.collector.storageAtPublication
+import com.example.data.collector.thermalAtPublication
 import com.example.data.model.CpuCoreInfo
+import com.example.data.model.CpuSnapshot
+import com.example.data.model.RamSnapshot
+import com.example.data.model.StorageSnapshot
+import com.example.data.model.ThermalSnapshot
 import com.example.data.model.ThermalZoneReading
 import com.example.data.model.StorageCapacitySample
 import com.example.data.model.MetricInstance
@@ -92,5 +100,56 @@ class TelemetryCachePolicyTest {
         assertNull(beforeAttempt)
         // If the attempt fails, the cleared value remains absent on the next read.
         assertNull(headroomBeforeRefresh(beforeAttempt, false, false))
+    }
+
+    @Test fun slowCollectionCannotPublishExpiredCachedDetailsOrCpuEstimate() {
+        val ram = RamSnapshot(totalBytes = 100L, availableBytes = 40L, usageAvailable = true,
+            memInfoDetails = mapOf("Cached" to 12L), cachedBytes = 12L)
+        assertEquals(12L, ramDetailsAtPublication(ram, 100L, 2099L, 2000L).cachedBytes ?: -1L)
+        val expiredRam = ramDetailsAtPublication(ram, 100L, 2100L, 2000L)
+        assertTrue(expiredRam.usageAvailable)
+        assertTrue(expiredRam.memInfoDetails.isEmpty())
+        assertNull(expiredRam.cachedBytes)
+        val cpu = CpuSnapshot(usagePercent = 75f, usageSourceLabel = "Escala de frequência (cpufreq)",
+            cores = listOf(CpuCoreInfo(0, 1000L, 500L, 2000L, true)))
+        val expiredCpu = cpuAtPublication(cpu, 100L, 1300L, 1200L)
+        assertNull(expiredCpu.cores.single().currentFreqKhz)
+        assertNull(expiredCpu.usagePercent)
+        val measured = cpu.copy(usageSourceLabel = "Kernel /proc/stat")
+        assertEquals(75f, cpuAtPublication(measured, 100L, 1300L, 1200L).usagePercent ?: -1f, 0f)
+    }
+
+    @Test fun storageIsRecheckedAfterOtherCollectorsFinish() {
+        val sample = requireNotNull(StorageCapacitySample.create(100L, 100L,
+            MetricInstance.StorageVolume("primary"), MetricSampleTime(100L, 1000L), 1000L))
+        val snapshot = StorageSnapshot(internalTotalBytes = 100L, internalAvailableBytes = 100L,
+            internalUsedPercent = 0f, usageAvailable = true, internalReading = sample.usage,
+            volumes = listOf(sample.toVolume("Data", "/data", true)))
+        val before = storageAtPublication(snapshot, 1099L)
+        assertTrue(before.usageAvailable)
+        assertEquals(0f, before.internalUsedPercent, 0f)
+        assertEquals(1, before.volumes.size)
+        val expired = storageAtPublication(snapshot, 1100L)
+        assertFalse(expired.usageAvailable)
+        assertEquals(0L, expired.internalTotalBytes)
+        assertTrue(expired.volumes.isEmpty())
+        assertNotNull(expired.internalReading)
+    }
+
+    @Test fun thermalAndHeadroomCannotExpireWhileOtherCollectorsRun() {
+        val zone = TimedThermalZone("cpu0", ThermalZoneReading("cpu", 35f), 100L)
+        val snapshot = ThermalSnapshot(deviceTempCelsius = 35f, tempSource = "Sensor cpu",
+            thermalHeadroom = 0.4f, zones = listOf(zone.value))
+        val headroom = TimedHeadroom(0.4f, 50L)
+        val before = thermalAtPublication(snapshot, listOf(zone), "cpu0", headroom, 30f, 100L, 1049L, 1000L)
+        assertEquals(35f, before.deviceTempCelsius ?: -1f, 0f)
+        assertEquals(0.4f, before.thermalHeadroom ?: -1f, 0f)
+        val expiredHeadroom = thermalAtPublication(snapshot, listOf(zone), "cpu0", headroom, 30f, 100L, 1050L, 1000L)
+        assertNull(expiredHeadroom.thermalHeadroom)
+        assertEquals(35f, expiredHeadroom.deviceTempCelsius ?: -1f, 0f)
+        val expired = thermalAtPublication(snapshot, listOf(zone), "cpu0", headroom, 30f, 100L, 1100L, 1000L)
+        assertTrue(expired.zones.isEmpty())
+        assertNull(expired.deviceTempCelsius)
+        assertNull(expired.thermalHeadroom)
     }
 }

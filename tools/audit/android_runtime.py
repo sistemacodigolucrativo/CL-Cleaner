@@ -172,7 +172,9 @@ def routes():
     for title in ("Memória RAM", "Processador (CPU)", "Armazenamento", "Bateria",
                   "Sistema Android", "Diagnóstico", "Creator Dashboard", "Definições", "Visão Geral"):
         navigate(title)
-        if title not in ("Sistema Android", "Creator Dashboard", "Definições"):
+        if title == "Sistema Android":
+            find("As informações dinâmicas podem estar desatualizadas", exact=False)
+        elif title not in ("Creator Dashboard", "Definições"):
             find("Monitorização pausada.", exact=False)
 
 def diagnostics():
