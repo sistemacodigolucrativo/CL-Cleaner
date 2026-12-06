@@ -1,5 +1,11 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Adendo de preparação ET-01.05 — reaproveitamento de cache (06/12/2026)
+
+A ponta da preparação **local, não integrada e não testada** de histórico é `bccde715b799566f8817cb506b3733298b3350bc`, sucessora de `6da1df3`, branch `work/et01-04b`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`; o ambiente é temporário. Propõe não inserir novamente uma amostra em cache já presente no histórico, mantendo seu tempo original, inclusive após uma lacuna; uma amostra antiga reaproveitada em cache não deve ser confundida com regressão do relógio. Um quarto teste foi definido, mas Kotlin/Gradle não foram executados. Revisar capacidade/evicção, duplicatas após remoção, intervalo temporal, fontes e integração dos gráficos. Este código não foi enviado ao GitHub nem libera a ET-01.05; aguardar gate 01.04 e validar por SHA novo.
+
+O candidato de cancelamento `d334532` está em retry no [run 47652686995](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47652686995), cuja primeira tentativa falhou por HTTP 429 Maven. Conferir resultado e evidências atualizados; progresso formal ET-01 3/6, plano 3/44, sem homologação.
+
 ## Checkpoint ET-01.04 — falha HTTP 429 e retry do cancelamento (06/12/2026)
 
 Este checkpoint atualiza os estados anteriores, preservados como histórico. O titular autorizou continuidade coordenada da ET-01.
