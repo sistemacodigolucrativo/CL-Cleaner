@@ -1,5 +1,9 @@
 # 40 — Plano técnico de correções do CL-CLEANER
 
+## Adendo do checkpoint local — horário de atualização (06/12/2026)
+
+Enquanto [run 47648872341](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341) testa `f645e0974dcb7fa533cf519249cb3fb2579a79a0`, a ponta de preparação local é `843a15bf5440b799cafc6116c476df3bcebed369`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`, branch `work/et01-04b`. O commit local anterior `0bf784a` preparou aviso de possível desatualização na tela estática Sistema Android e checagem funcional; o sucessor acrescenta ao aviso a data da última **publicação do painel**, sem afirmar que cada sensor tenha esse horário. Não está no GitHub nem foi compilado/testado em Android, e o ambiente temporário pode desaparecer. Revisar diff e testes após SUCCESS do candidato atual; executar CI do SHA integrado, sem declarar ET-01.04 fechada apenas pelo aviso. Sem homologação ou publicação; contagem 3/44.
+
 ## Adendo de evidência e preparação da tela estática — ET-01.04 (06/12/2026)
 
 Artefato 15987002677 do [run 47648535507](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648535507), SHA `70e4e1a`: 105 testes, 1 falha e 0 ignorados; TelemetryCachePolicyTest 6/6 passou, KernelXTestSuite 26/27 passou. A falha global permanece e precisa ser sanada no novo SHA; os seis testes aprovados não substituem CI integrado.
