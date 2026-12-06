@@ -1,5 +1,14 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Adendo de preparação — teste integrado de cancelamento e tempo do histórico (06/12/2026)
+
+A ponta **local e não integrada** é `69da0e1d6416dbb083ab6dba85c092f236caa2d4`, branch `work/et01-04b`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`; o ambiente temporário pode desaparecer. Inclui duas frentes separadas que NÃO devem ser integradas juntas antes dos respectivos gates:
+
+- ET-01.04: teste Robolectric proposto para executar os coletores reais, lançar CancellationException por um ponto interno de teste imediatamente antes da publicação e comparar caches/histórico anteriores e posteriores. O ponto de teste é interno e nulo por padrão; revisar seu impacto. O teste não cobre todo momento possível de cancelamento nem corrida após retorno. Ainda não foi executado.
+- ET-01.05: modelo histórico preparado em `4ab9262` com posições calculadas a partir do tempo monotônico real, inclusive lacunas, e teste para intervalo desigual e janela de um instante. Código e seis testes ainda não foram integrados ou executados; revisar origem, cache, limites e integração visual antes do uso.
+
+O candidato de cancelamento `d334532` está em retry no [run 47652686995](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47652686995); confirmar logs e relatórios. Após SUCCESS e comparação de árvore, integrar/testar apenas arquivos do teste de cancelamento ET-01.04 em candidato novo. Manter histórico ET-01.05 local até gate completo da 01.04. Progresso formal 3/44 e ET-01 3/6; sem homologação.
+
 ## Adendo de preparação ET-01.05 — separação de grandezas (06/12/2026)
 
 A ponta da preparação **local e não integrada** do histórico é `2058a4a9f045512a731b9fee1d763799b2f480f1`, sucessora de `bccde71`, branch `work/et01-04b`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`. Acrescenta quinto teste proposto para não unir no mesmo segmento pontos de grandezas diferentes; a estrutura segue desconectada da coleta e dos gráficos e não foi compilada nem executada. O diretório temporário pode desaparecer. Revisar o modelo e integrar apenas após gates da ET-01.04; não atribuir progresso ou homologação a esta preparação.
