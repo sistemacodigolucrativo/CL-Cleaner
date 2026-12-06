@@ -1,5 +1,13 @@
 # 40 — Plano técnico de correções do CL-CLEANER
 
+## Preparação de cancelamento transacional ET-01.04 — não integrada (06/12/2026)
+
+Enquanto [run 47651362324](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47651362324) testa `bfc3fbcd1ead74b477172c47a43e3c36cdfc0d5e`, foi preparado o commit **local** `7a0b917d278c9ce169cfad675ba354dc6c2fe610`, branch `work/et01-04b`, `/workspace/scratch/9d1e35af567d/cl-cleaner`. Não integrado ao GitHub, não compilado nem testado; scratch pode desaparecer. Inclui proposta de checkpoint/restauração dos caches e históricos mutáveis sob o mutex quando uma coleta é cancelada, e dois testes determinísticos do invólucro de cancelamento/sucesso. O instante da tentativa à API de headroom não retrocede, pois a chamada ao sistema já ocorreu; se ocorreu nova tentativa, não restaurar leitura anterior. GPU estático aquecido em paralelo fica fora da restauração para não sobrescrever o resultado do outro fluxo.
+
+Revisar antes de integrar: todas as mutações e cópias do checkpoint; semântica do refresh forçado e cache original; cancelamento durante cada coletor e descoberta; interação com aquecimento GPU; erro de coleta; corridas após retorno e antes da publicação no ViewModel; testes integrados reais, não apenas o invólucro isolado. O helper verifica cancelamento antes/depois do bloco, mas por si só não comprova ausência de corrida de publicação após o retorno; coordenação por geração permanece ET-01.05. `git diff --check` passou, nenhum teste Kotlin/Android foi executado para este WIP.
+
+Após SUCCESS do candidato anterior e inspeção dos relatórios, comparar árvore técnica, revisar WIP, integrar por SHA novo e executar CI; se houver falha anterior, tratá-la antes. Não declarar cancelamento seguro ou ET-01.04 concluída por este esboço. Contagem formal 3/44, ET-01 3/6; nenhuma homologação ou publicação.
+
 ## Checkpoint ET-01.04 — candidato anterior aprovado e validade na publicação em CI (06/12/2026)
 
 Este checkpoint prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou continuidade e execução coordenada da ET-01.
