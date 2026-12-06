@@ -1,5 +1,17 @@
 # 19 — ROADMAP DE DESENVOLVIMENTO
 
+## Checkpoint ET-01.04 — retry após falha de emulador e preparação local (06/12/2026)
+
+Este adendo prevalece sobre estados operacionais anteriores; histórico e evidências anteriores permanecem intactos. Titular autorizou execução coordenada da ET-01.
+
+[Run 47648872341](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341), tentativa 1, job 146080075461, SHA `f645e0974dcb7fa533cf519249cb3fb2579a79a0`: FAILURE no teste inicial de execução Android; os outros quatro grupos de runtime ficaram bloqueados. O artefato 15987088680 foi inspecionado: 105 testes unitários, 0 falhas, 0 ignorados; KernelXTestSuite 27/27, TelemetryCachePolicyTest 6/6. Lint, build e verificações de bundle/16 KB passaram; rede sintética 12 requisições PASS. A correção da fixture de zero foi confirmada no teste unitário. A UI não exibiu Visão Geral: hierarquia registra diálogo `Pixel Launcher isn't responding`, pacote foreground `android`; launch-attempt relata Status ok; buffer de crashes coletado estava vazio. O diálogo evidencia interrupção do ambiente, mas não prova ausência de qualquer regressão nem aprova runtime. APK 15987003523 é candidato de homologação, não distribuição.
+
+Foi solicitada reexecução dos jobs falhos, sem alterar o candidato. Job mais recente 146082871333, [mesmo run](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47648872341), IN_PROGRESS na consulta; confirmar tentativa, resultado, relatórios, logs e árvore por SHA. Não declarar CI SUCCESS com base nos testes unitários.
+
+**Preparação local não integrada:** commit `c5787078e40aaf89013b14e33f6e8dca82d24b8d`, branch `work/et01-04b`, diretório temporário `/workspace/scratch/9d1e35af567d/cl-cleaner`. Contém o aviso preparado para a tela estática de sistema e horário da última publicação do painel, além de proposta para reavaliar RAM detalhada, frequências/estimativa CPU, armazenamento e zonas/headroom térmicos no momento de publicação após coletas lentas. Três testes unitários de limite/expiração definidos; `git diff --check` passou. Rascunho não compilado nem executado, não existe no GitHub e o ambiente pode ser apagado. Revisar regressões, precisão dos timestamps e casos de falha/cancelamento antes de integrar; comparar com HEAD somente após gate do candidato atual e executar CI por novo SHA. A preparação não garante validade de todos os dados de bateria e RAM global nem resolve idade em pausa por métrica.
+
+Pendentes: CI integrado, validade temporal por métrica/escopo, comportamento em pausa, tratamento de falhas e cancelamento, ET-01.05 e ET-01.06. Não fechar 01.04 com base em aviso de tela ou teste unitário isolado. Progresso formal ET-01 3/6, plano 3/44; 0/8 etapas e 0/25 achados integralmente concluídos. AT-25 e publicação suspensos; sem homologação física/formal, merge ou release.
+
 ## Checkpoint ET-01.04 — falha do teste de relatório e revisão em CI (06/12/2026)
 
 Este registro prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou a continuidade da ET-01.
