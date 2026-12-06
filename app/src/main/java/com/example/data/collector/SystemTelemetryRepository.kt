@@ -107,9 +107,9 @@ class SystemTelemetryRepository(private val context: Context) {
     private var thermalZoneProbeDone: Boolean = false
 
     private var lastRamDetails: RamSnapshot? = null
-    private var lastRamDetailsAtMs: Long = 0L
+    private var lastRamDetailsAtMs: Long? = null
     private var lastCoresSnapshot: List<CpuCoreInfo> = emptyList()
-    private var lastCoresAtMs: Long = 0L
+    private var lastCoresAtMs: Long? = null
     private var lastPrimaryStorage: StorageCapacitySample? = null
     // Secondary volume scans are independent of /data refreshes.
     private var lastSecondaryStorage: List<StorageVolumeInfo> = emptyList()
@@ -230,28 +230,23 @@ class SystemTelemetryRepository(private val context: Context) {
         val memInfo = ActivityManager.MemoryInfo()
         am?.getMemoryInfo(memInfo)
 
-        val needFreshDetails = includeDetails && (
-            forceRefresh ||
-                lastRamDetails == null ||
-                (nowMs - lastRamDetailsAtMs) >= RAM_DETAILS_CACHE_TTL_MS
-            )
+        val detailsCurrent = includeDetails && lastRamDetails != null &&
+            cacheIsCurrent(lastRamDetailsAtMs, nowMs, RAM_DETAILS_CACHE_TTL_MS, forceRefresh)
+        val needFreshDetails = includeDetails && !detailsCurrent
 
         val frameworkPair = validUsagePair(memInfo.totalMem, memInfo.availMem)
         // Never combine total from one source with available memory from another.
         // A valid zero available is not a failed reading.
-        val procMem = if (needFreshDetails || frameworkPair == null) {
-            parseProcMemInfo()
-        } else {
-            lastRamDetails?.memInfoDetails.orEmpty()
-        }
-        val pair = frameworkPair ?: validUsagePair(procMem["MemTotal"], procMem["MemAvailable"])
+        val freshProcMem = if (needFreshDetails || frameworkPair == null) parseProcMemInfo() else emptyMap()
+        val (pair, procMem) = ramSampleValues(memInfo.totalMem, memInfo.availMem, freshProcMem,
+            lastRamDetails?.memInfoDetails.orEmpty(), detailsCurrent, needFreshDetails)
         val total = pair?.first ?: 0L
         val avail = pair?.second ?: 0L
         val used = total - avail
         val percent = if (pair != null) ((used.toDouble() / total.toDouble()) * 100.0).toFloat() else 0f
 
-        var processes = lastRamDetails?.activeProcesses.orEmpty()
-        var processNote = lastRamDetails?.processVisibilityNote
+        var processes = if (detailsCurrent) lastRamDetails?.activeProcesses.orEmpty() else emptyList()
+        var processNote = (if (detailsCurrent) lastRamDetails?.processVisibilityNote else null)
             ?: "O Android restringe a leitura da memória de outras aplicações sem privilégios de sistema (API 24+)."
 
         if (needFreshDetails && am != null) {
@@ -287,7 +282,7 @@ class SystemTelemetryRepository(private val context: Context) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                processNote = "Acesso aos processos em execução bloqueado pelas políticas de segurança do Android."
+                processNote = "Não foi possível consultar os processos nesta atualização."
             }
             processes = freshProcesses.sortedByDescending { it.totalPssKb ?: 0 }
         }
@@ -402,8 +397,8 @@ class SystemTelemetryRepository(private val context: Context) {
             cachedGpuInfo ?: GpuInfo()
         }
 
-        val needCoreFreqs = lastCoresSnapshot.isEmpty() ||
-            (includePerCoreFreqs && (forceRefresh || (nowMs - lastCoresAtMs) >= CORE_FREQ_CACHE_TTL_MS))
+        val coresCurrent = cacheIsCurrent(lastCoresAtMs, nowMs, CORE_FREQ_CACHE_TTL_MS, forceRefresh)
+        val needCoreFreqs = lastCoresSnapshot.isEmpty() || (includePerCoreFreqs && !coresCurrent)
 
         val cores = if (needCoreFreqs) {
             (0 until meta.coreCount).map { idx -> readCpuCoreInfo(idx) }.also {
@@ -411,7 +406,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 lastCoresAtMs = nowMs
             }
         } else {
-            lastCoresSnapshot
+            currentCoreSnapshot(lastCoresSnapshot, lastCoresAtMs, nowMs, CORE_FREQ_CACHE_TTL_MS, forceRefresh)
         }
 
         val (usage, sourceLabel) = readCpuUsagePercent(cores)
