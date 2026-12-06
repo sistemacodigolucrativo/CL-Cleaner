@@ -52,6 +52,7 @@ import com.example.data.model.AppPreferences
 import com.example.data.model.UpdateCheckResult
 import com.example.ui.theme.KernelXTheme
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -661,6 +662,39 @@ class KernelXTestSuite {
 
         // Warm-up completes cleanly without blocking or crashing
         repo.warmUpGpuMetadata()
+    }
+
+    @Test
+    fun `cancelled repository collection restores previously published caches`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Application>()
+        val repo = SystemTelemetryRepository(context)
+        repo.collectSnapshot(scope = TelemetryScope.OVERVIEW, includeGpu = false)
+        val names = listOf("prevCpuTotal", "prevCpuIdle", "prevProcessCpuMs", "prevWallMs",
+            "lastRamDetails", "lastRamDetailsAtMs", "lastCoresSnapshot", "lastCoresAtMs",
+            "lastPrimaryStorage", "lastSecondaryStorage", "lastSecondaryStorageAtMs",
+            "lastThermalZones", "lastFullThermalScanAtMs", "lastRamHistoryList", "lastCpuHistoryList")
+        fun state(): List<Any?> = names.map { name ->
+            SystemTelemetryRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repo)
+        }
+        val before = state()
+        var hookReached = false
+        var stateChangedBeforeCancellation = false
+        repo.beforePublicationForTest = {
+            hookReached = true
+            stateChangedBeforeCancellation = state() != before
+            throw CancellationException("test cancellation")
+        }
+        try {
+            repo.collectSnapshot(scope = TelemetryScope.DIAGNOSTICS, forceRefresh = true, includeGpu = false)
+            throw AssertionError("A cancelled snapshot must not be returned")
+        } catch (_: CancellationException) {
+            // Expected: cache and history mutations from this collection must be rolled back.
+        } finally {
+            repo.beforePublicationForTest = null
+        }
+        assertTrue(hookReached)
+        assertTrue("The test must exercise an actual cache or history mutation", stateChangedBeforeCancellation)
+        assertEquals(before, state())
     }
 
     @Test

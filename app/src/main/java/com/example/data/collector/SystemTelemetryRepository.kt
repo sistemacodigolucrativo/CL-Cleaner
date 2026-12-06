@@ -64,6 +64,8 @@ class SystemTelemetryRepository(private val context: Context) {
 
     private val appContext = context.applicationContext
     private val collectMutex = Mutex()
+    // Internal test seam to exercise cancellation after real collectors have run.
+    @Volatile internal var beforePublicationForTest: (() -> Unit)? = null
 
     private val activityManager: ActivityManager? by lazy {
         appContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -254,6 +256,7 @@ class SystemTelemetryRepository(private val context: Context) {
 
             val (healthStatus, summary) = evaluateSystemHealth(ram, cpu, storage, battery, thermal)
 
+            beforePublicationForTest?.invoke()
             SystemOverviewState(
                 ram = ram,
                 cpu = cpu,
