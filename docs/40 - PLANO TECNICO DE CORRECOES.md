@@ -1,5 +1,13 @@
 # 40 — Plano técnico de correções do CL-CLEANER
 
+## Preparação de validade em pausa e relatórios — não integrada (06/12/2026)
+
+O candidato térmico `949568510bede918aaedceaede14f303d5e151ca` está em validação no [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983). Enquanto isso, foi preparado outro lote local, sem integração remota: commit local `585d433e5e06f36dd807c12721b8ef7aec4e8b49`, branch `work/et01-04b`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`. Scratch pode desaparecer; o commit local não é evidência remota nem resultado de teste. Substitui o checkpoint local fdc873d como ponta de preparação; contém o candidato térmico e o novo diff.
+
+O rascunho acrescenta aviso visível nas telas de telemetria enquanto a monitorização está pausada, indicando que dados podem estar desatualizados; o relatório registra hora da última publicação e reavalia a validade monotônica do armazenamento no instante em que é gerado, sem mostrar campos numéricos expirados como atuais. Há um teste unitário definido para validade no limite, relógio regressivo e ausência e uma checagem funcional do aviso no script de runtime. `python3 -m py_compile tools/audit/android_runtime.py` e `git diff --check` passaram; Kotlin, UI, teste funcional e candidato integrado ainda NÃO foram compilados ou executados. Revisar acessibilidade, navegação, cache por métrica e mudanças de relatório; não considerar isso suficiente para fechar a ET-01.04.
+
+Após SUCCESS do CI térmico e análise dos relatórios, comparar a árvore técnica, revisar o diff entre `9495685` e o rascunho local, integrar somente o lote autorizado e executar CI pelo SHA novo. Caso CI térmico falhe, investigar primeiro; não integrar o lote dependente. As demais pendências de validade, testes de coletores, cancelamento e ET-01.05/06 permanecem abertas. Contagem formal 3/44 e 3/6; nenhuma homologação física, formal ou publicação.
+
 ## Checkpoint ET-01.04-B — RAM/CPU aprovados e candidato térmico em CI (06/12/2026)
 
 Este checkpoint substitui os estados operacionais anteriores, que permanecem preservados. Titular autorizou a continuidade de toda a ET-01.
