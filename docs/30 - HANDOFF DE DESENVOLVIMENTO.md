@@ -1,5 +1,9 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Adendo de preparação local ET-01.04 (06/12/2026)
+
+O checkpoint local mais recente do rascunho de aviso de pausa e relatório é `c80fa12f9fb1a68fff36cbc4166493f5a6d795d2`, sucessor de `585d433` na branch local `work/et01-04b`; não é commit remoto. O teste funcional preparado confere o aviso nas rotas de telemetria ativas e exclui Sistema Android, Creator Dashboard e Definições, classificadas como escopo estático. O comportamento da tela de sistema e de dados após mudança de escopo ainda deve ser avaliado. Python compilou sintaticamente; Kotlin, UI e fluxo funcional não foram executados. O candidato térmico `9495685` segue em validação no [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983); conferir resultado real antes de qualquer integração. Código local temporário pode deixar de estar disponível.
+
 ## Preparação de validade em pausa e relatórios — não integrada (06/12/2026)
 
 O candidato térmico `949568510bede918aaedceaede14f303d5e151ca` está em validação no [run 47647174983](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47647174983). Enquanto isso, foi preparado outro lote local, sem integração remota: commit local `585d433e5e06f36dd807c12721b8ef7aec4e8b49`, branch `work/et01-04b`, em `/workspace/scratch/9d1e35af567d/cl-cleaner`. Scratch pode desaparecer; o commit local não é evidência remota nem resultado de teste. Substitui o checkpoint local fdc873d como ponta de preparação; contém o candidato térmico e o novo diff.
