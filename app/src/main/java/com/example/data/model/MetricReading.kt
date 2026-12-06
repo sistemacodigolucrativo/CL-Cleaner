@@ -17,6 +17,21 @@ enum class MetricAvailability { LOADING, AVAILABLE, UNSUPPORTED, RESTRICTED, UNA
 enum class MetricFreshness { FRESH, CACHED, STALE, UNKNOWN }
 enum class MetricIssue { NOT_COLLECTED, API_UNSUPPORTED, ACCESS_DENIED, SOURCE_MISSING, INVALID_VALUE, COLLECTION_FAILED }
 
+/** Local, stable identities for quantities with multiple simultaneous instances.
+ * Adapters must supply opaque keys, not raw filesystem paths or device identifiers.
+ */
+sealed interface MetricInstance {
+    data class CpuCore(val index: Int) : MetricInstance {
+        init { require(index >= 0) }
+    }
+    data class StorageVolume(val key: String) : MetricInstance {
+        init { require(key.isNotBlank()) }
+    }
+    data class ThermalZone(val key: String) : MetricInstance {
+        init { require(key.isNotBlank()) }
+    }
+}
+
 enum class MetricQuantity(
     val unit: MetricUnit,
     val scope: MetricScope,
@@ -43,6 +58,13 @@ enum class MetricQuantity(
 
     fun accepts(source: MetricSource): Boolean = source in sources
 
+    internal fun acceptsInstance(instance: MetricInstance?): Boolean = when (this) {
+        CPU_FREQUENCY, CPU_FREQUENCY_POSITION -> instance is MetricInstance.CpuCore
+        STORAGE_TOTAL, STORAGE_AVAILABLE, STORAGE_USAGE -> instance is MetricInstance.StorageVolume
+        THERMAL_ZONE_TEMPERATURE -> instance is MetricInstance.ThermalZone
+        else -> instance == null
+    }
+
     internal fun acceptsValue(value: Any): Boolean {
         if (unit == MetricUnit.TEXT) return value is String && value.isNotBlank()
         if (value !is Number) return false
@@ -68,12 +90,13 @@ data class MetricSampleTime(val elapsedRealtimeMs: Long, val wallTimeMs: Long) {
 /**
  * An unavailable reading cannot carry a numeric substitute. A cached value keeps
  * its original sample time, never the time at which it was reused.
- * No Throwable, file path, identifier or raw exception message is retained.
+ * No Throwable, raw file path, device identifier or raw exception message is retained.
  */
 sealed interface MetricReading<out T : Any> {
     val quantity: MetricQuantity
     val source: MetricSource?
     val availability: MetricAvailability
+    val instance: MetricInstance?
 
     data class Available<T : Any>(
         override val quantity: MetricQuantity,
@@ -82,12 +105,14 @@ sealed interface MetricReading<out T : Any> {
         val quality: MetricQuality,
         val sampledAt: MetricSampleTime,
         val validForMs: Long,
-        val fromCache: Boolean = false
+        val fromCache: Boolean = false,
+        override val instance: MetricInstance? = null
     ) : MetricReading<T> {
         override val availability = MetricAvailability.AVAILABLE
 
         init {
             require(quantity.accepts(source)) { "Source does not measure this quantity" }
+            require(quantity.acceptsInstance(instance)) { "Invalid or missing metric instance" }
             require(quantity.acceptsValue(value)) { "Invalid value for quantity" }
             require(validForMs > 0L) { "Validity must be positive" }
         }
@@ -118,10 +143,13 @@ sealed interface MetricReading<out T : Any> {
         override val source: MetricSource? = null,
         override val availability: MetricAvailability,
         val issue: MetricIssue,
-        val attemptedAt: MetricSampleTime? = null
+        val attemptedAt: MetricSampleTime? = null,
+        override val instance: MetricInstance? = null
     ) : MetricReading<Nothing> {
         init {
             require(source == null || quantity.accepts(source))
+            // Discovery may fail before an instance can be identified.
+            require(instance == null || quantity.acceptsInstance(instance))
             require(
                 when (availability) {
                     MetricAvailability.LOADING -> issue == MetricIssue.NOT_COLLECTED
