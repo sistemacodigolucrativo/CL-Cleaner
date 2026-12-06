@@ -1,5 +1,17 @@
 # 19 — ROADMAP DE DESENVOLVIMENTO
 
+## Checkpoint ET-01.04 — publicação validada e cancelamento em CI (06/12/2026)
+
+Este checkpoint prevalece sobre estados anteriores, preservados como histórico. O titular autorizou continuidade de toda a ET-01.
+
+**Gate de publicação:** [run 47651362324](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47651362324), tentativa 1, job 146087938826, SHA `bfc3fbcd1ead74b477172c47a43e3c36cdfc0d5e`: SUCCESS nas 20 etapas. Artefato 15988763660 inspecionado: 108 testes unitários, 0 falhas, 0 ignorados; TelemetryCachePolicyTest 9/9 e KernelXTestSuite 27/27. Runtime 5/5, incluindo nove rotas e aviso da tela estática; rede sintética 12 requisições PASS. APK 15988174319 para homologação, não distribuição. Dois commits posteriores somente documentais; equivalência técnica conferida antes da integração seguinte. CI não equivale a homologação física.
+
+**Candidato de cancelamento:** [commit d334532](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/d3345327ddb14888d70ebace155ebea08789bfc2), seis arquivos: CollectionOutcome.kt, SystemTelemetryRepository.kt, TelemetryCachePolicy.kt, CollectionOutcomeTest.kt, TelemetryCachePolicyTest.kt e tools/audit/android_runtime.py. O repositório captura sob mutex o estado de caches/histórico e restaura em caso de CancellationException dentro do invólucro; verifica atividade antes e depois da coleta. A última tentativa à API de headroom não retrocede, pois é um efeito já realizado no sistema; se ocorreu nova tentativa, a leitura anterior não é restaurada. GPU estático aquecido em paralelo não é revertido, evitando sobrescrita do outro fluxo. Dois testes de cancelamento/sucesso definidos para o invólucro, teste de decisão de headroom ampliado; script de runtime passa a verificar aviso ao pausar, seu desaparecimento ao retomar e reaparecimento após nova pausa. `git diff --check` e sintaxe Python passaram localmente; Kotlin/Android e testes novos ainda não foram executados localmente.
+
+**CI:** [run 47652686995](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47652686995), SHA `d3345327ddb14888d70ebace155ebea08789bfc2`, IN_PROGRESS na consulta. Conferir tentativa, job, testes individuais, lint, runtime/pausa, logs, rede e artefatos; nenhum CI anterior valida esse SHA. Comparar árvore técnica antes de integrar dependentes.
+
+**Pendências:** o teste isolado do invólucro não demonstra cancelamento em cada coletor real, corrida de entrega após retorno do dispatcher ou ordenação de publicações no ViewModel; validar com fixtures integradas e tratar ordenação por geração na ET-01.05. Permanecem TTL/estado de RAM global, CPU global, bateria e indicadores, validade por métrica durante pausa e verificação dos critérios finais da 01.04. Não fechar etapa apenas pelo CI. ET-01.05/06 seguem pendentes. Progresso formal ET-01 3/6, plano 3/44; 0/8 ETs e 0/25 achados integralmente concluídos; AT-25/publicação suspensos; sem homologação física/formal, merge ou release.
+
 ## Checkpoint ET-01.04 — candidato anterior aprovado e validade na publicação em CI (06/12/2026)
 
 Este checkpoint prevalece sobre estados operacionais anteriores, preservados abaixo. Titular autorizou continuidade e execução coordenada da ET-01.
