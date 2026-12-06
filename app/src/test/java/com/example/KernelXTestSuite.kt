@@ -58,11 +58,20 @@ class KernelXTestSuite {
 
     @Test
     fun `only requested communities accept official HTTPS hosts`() {
-        assertEquals(listOf(OfficialCommunity.WHATSAPP_COMMUNITY, OfficialCommunity.TELEGRAM_CHANNEL,
+        assertEquals(listOf(OfficialCommunity.WHATSAPP_CHANNEL, OfficialCommunity.TELEGRAM_CHANNEL,
             OfficialCommunity.TELEGRAM_GROUP), OfficialCommunity.entries)
-        assertEquals("https://chat.whatsapp.com/SyntheticInvite", OfficialCommunity.WHATSAPP_COMMUNITY.validate("https://chat.whatsapp.com/SyntheticInvite"))
+        val whatsapp = OfficialCommunity.WHATSAPP_CHANNEL
+        val official = "https://whatsapp.com/channel/0029VbEFN066xCSN7czBUs3q"
+        assertEquals(official, BuildConfig.WHATSAPP_CHANNEL_URL)
+        assertEquals(official, whatsapp.validate(official))
+        assertEquals(null, whatsapp.validate("https://chat.whatsapp.com/SyntheticInvite"))
+        assertEquals(null, whatsapp.validate("https://whatsapp.com/SyntheticChannel"))
+        assertEquals(null, whatsapp.validate("https://whatsapp.com/channel/Synthetic?x=1"))
+        assertEquals(null, whatsapp.validate("https://whatsapp.com.evil.invalid/channel/Synthetic"))
+        assertEquals(null, whatsapp.validate("https://user@whatsapp.com/channel/Synthetic"))
+        assertEquals(null, whatsapp.validate("http://whatsapp.com/channel/Synthetic"))
+        assertEquals(null, whatsapp.validate("https://wa.me/123"))
         assertEquals("https://t.me/SyntheticChannel", OfficialCommunity.TELEGRAM_CHANNEL.validate("https://t.me/SyntheticChannel"))
-        assertEquals(null, OfficialCommunity.WHATSAPP_COMMUNITY.validate("https://wa.me/123"))
         assertEquals(null, OfficialCommunity.TELEGRAM_GROUP.validate("https://t.me.evil.invalid/a"))
         assertEquals(null, OfficialCommunity.TELEGRAM_GROUP.validate("https://user@t.me/a"))
         assertEquals(null, OfficialCommunity.TELEGRAM_GROUP.validate("http://t.me/a"))
@@ -135,6 +144,25 @@ class KernelXTestSuite {
         assertNotNull(intent)
         assertEquals(Intent.ACTION_VIEW, intent.action)
         assertEquals(url, intent.data.toString())
+    }
+
+    @Test
+    fun `official WhatsApp channel opens its exact URL only after click`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        composeRule.setContent {
+            KernelXTheme(darkTheme = true) {
+                CreatorDashboardScreen(onShowMessage = {})
+            }
+        }
+        composeRule.onNodeWithTag("creator_lazy_list").performScrollToNode(hasTestTag("community_whatsapp_channel"))
+        composeRule.onNodeWithTag("community_whatsapp_channel").assertIsDisplayed()
+        assertEquals(null, shadowOf(app).nextStartedActivity)
+        composeRule.onNodeWithTag("community_whatsapp_channel").performClick()
+        composeRule.waitForIdle()
+        val intent = shadowOf(app).nextStartedActivity
+        assertNotNull(intent)
+        assertEquals(Intent.ACTION_VIEW, intent.action)
+        assertEquals("https://whatsapp.com/channel/0029VbEFN066xCSN7czBUs3q", intent.data.toString())
     }
 
     @Test

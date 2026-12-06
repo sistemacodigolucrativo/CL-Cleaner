@@ -42,9 +42,18 @@ android {
     versionCode = 1
     versionName = "1.0.0 FINAL"
     buildConfigField("String", "PRIVACY_POLICY_URL", "\"$validatedPrivacyPolicyUrl\"")
-    listOf("WHATSAPP_COMMUNITY_URL", "TELEGRAM_CHANNEL_URL", "TELEGRAM_GROUP_URL").forEach { name ->
-      val raw = providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orElse("").get().trim()
-      require(raw.isEmpty() || raw.matches(Regex("https://(?:chat\\.whatsapp\\.com|t\\.me)/(?:joinchat/)?[A-Za-z0-9_+\\-]+/?"))) {
+    mapOf(
+      "WHATSAPP_CHANNEL_URL" to "https://whatsapp.com/channel/0029VbEFN066xCSN7czBUs3q",
+      "TELEGRAM_CHANNEL_URL" to "",
+      "TELEGRAM_GROUP_URL" to ""
+    ).forEach { (name, defaultUrl) ->
+      val raw = providers.gradleProperty(name).orElse(providers.environmentVariable(name)).orElse(defaultUrl).get().trim()
+      val pattern = if (name == "WHATSAPP_CHANNEL_URL") {
+        Regex("https://whatsapp\\.com/channel/[A-Za-z0-9_\\-]+/?")
+      } else {
+        Regex("https://t\\.me/(?:joinchat/)?[A-Za-z0-9_+\\-]+/?")
+      }
+      require(raw.isEmpty() || raw.matches(pattern)) {
         "Link de comunidade inválido: $name"
       }
       buildConfigField("String", name, "\"$raw\"")
