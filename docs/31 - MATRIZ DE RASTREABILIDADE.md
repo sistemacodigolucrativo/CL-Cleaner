@@ -1,5 +1,17 @@
 # 31 — MATRIZ DE RASTREABILIDADE
 
+## Checkpoint ET-01.04 — falha HTTP 429 e retry do cancelamento (06/12/2026)
+
+Este checkpoint atualiza os estados anteriores, preservados como histórico. O titular autorizou continuidade coordenada da ET-01.
+
+[Run 47652686995](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47652686995), tentativa 1, job 146092059618, SHA `d3345327ddb14888d70ebace155ebea08789bfc2`: FAILURE na inicialização de quatro suítes Robolectric. Artefato 15988798827 inspecionado: HTTP 429 ao buscar `android-all-instrumented:14-robolectric-10818077-i7` no Maven; 76 entradas, 4 falhas `classMethod`, suites Android afetadas não executadas integralmente. CollectionOutcomeTest 9/9 e TelemetryCachePolicyTest 9/9 passaram nesta tentativa, incluindo os dois testes novos do invólucro de cancelamento. Isso não comprova CI integrado, testes em coletores reais nem homologação. Etapas posteriores de build/runtime não foram concluídas nesta tentativa.
+
+Foi solicitado retry dos jobs falhos, mesmo SHA. Job mais recente 146092841316, IN_PROGRESS na consulta, mesma run; confirmar tentativa, logs, relatórios e runtime após término. Não misturar resultados de tentativas nem repetir indefinidamente em caso de HTTP 429 persistente. Nenhuma mudança de workflow, dependência ou política foi feita para mascarar a falha.
+
+**Preparação independente ET-01.05, não integrada:** commit local `6da1df3b2ad6d2089db59cc65ce22ef47b3d8931`, branch `work/et01-04b`, `/workspace/scratch/9d1e35af567d/cl-cleaner`, ambiente temporário que pode desaparecer. Propõe janela limitada de eventos temporais com amostra tipada, lacuna explícita, interrupção por regressão de relógio e segmentação por mudança de grandeza/origem/instância/qualidade. Três testes definidos para zero/lacuna, mudança de origem/regressão e limite de retenção; `git diff --check` passou. Código local não está conectado ao repositório de telemetria ou gráficos, não foi compilado nem executado, e não fecha ET-01.05. Revisar eventos duplicados de cache, transições de fonte CPU, eixos de tempo, pausa e limites; integrar consumidores somente depois dos gates de 01.04.
+
+Persistem validação integrada de cancelamento por coletor, geração/publicação concorrente, validade e origem de métricas durante pausa, RAM global/CPU/bateria e critérios finais da ET-01.04. Contagem formal ET-01 3/6 e plano 3/44; nenhuma ET ou AT integralmente fechado. AT-25/publicação suspensos; sem homologação física/formal, merge ou release.
+
 ## Checkpoint ET-01.04 — publicação validada e cancelamento em CI (06/12/2026)
 
 Este checkpoint prevalece sobre estados anteriores, preservados como histórico. O titular autorizou continuidade de toda a ET-01.
