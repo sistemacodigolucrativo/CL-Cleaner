@@ -81,6 +81,10 @@ fun StorageScreen(
                     }
                     Spacer(modifier = Modifier.height(14.dp))
                     LinearMetricBar(progressPercent = storage.internalUsedPercent.takeIf { storage.usageAvailable }, heightDp = 10)
+                    val reading = storage.internalReading as? com.example.data.model.MetricReading.Available<*>
+                    if (reading?.fromCache == true && storage.usageAvailable) {
+                        Text("Leitura em cache", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
 
@@ -112,7 +116,7 @@ fun StorageScreen(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = vol.path,
+                        text = if (vol.usageReading?.fromCache == true) "${vol.path} • Cache" else vol.path,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

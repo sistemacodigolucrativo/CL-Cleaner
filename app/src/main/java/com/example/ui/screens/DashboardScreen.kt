@@ -345,6 +345,10 @@ fun DashboardScreen(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     LinearMetricBar(progressPercent = state.storage.internalUsedPercent.takeIf { state.storage.usageAvailable }, heightDp = 10)
+                    val reading = state.storage.internalReading as? com.example.data.model.MetricReading.Available<*>
+                    if (reading?.fromCache == true && state.storage.usageAvailable) {
+                        Text("Leitura em cache", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),

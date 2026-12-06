@@ -27,6 +27,14 @@ import com.example.data.model.GpuInfo
 import com.example.data.model.ProcessRamInfo
 import com.example.data.model.RamSnapshot
 import com.example.data.model.StorageSnapshot
+import com.example.data.model.StorageCapacitySample
+import com.example.data.model.MetricAvailability
+import com.example.data.model.MetricInstance
+import com.example.data.model.MetricQuantity
+import com.example.data.model.MetricReading
+import com.example.data.model.MetricSampleTime
+import com.example.data.model.MetricSource
+import com.example.data.model.reusableStorageVolume
 import com.example.data.model.StorageVolumeInfo
 import com.example.data.model.SystemHealthStatus
 import com.example.data.model.SystemOverviewState
@@ -102,8 +110,10 @@ class SystemTelemetryRepository(private val context: Context) {
     private var lastRamDetailsAtMs: Long = 0L
     private var lastCoresSnapshot: List<CpuCoreInfo> = emptyList()
     private var lastCoresAtMs: Long = 0L
-    private var lastStorageSnapshot: StorageSnapshot? = null
-    private var lastStorageAtMs: Long = 0L
+    private var lastPrimaryStorage: StorageCapacitySample? = null
+    // Secondary volume scans are independent of /data refreshes.
+    private var lastSecondaryStorage: List<StorageVolumeInfo> = emptyList()
+    private var lastSecondaryStorageAtMs: Long? = null
     private var lastThermalSnapshot: ThermalSnapshot? = null
     private var lastFullThermalScanAtMs: Long = 0L
 
@@ -542,109 +552,112 @@ class SystemTelemetryRepository(private val context: Context) {
         nowMs: Long,
         forceRefresh: Boolean
     ): StorageSnapshot {
-        val cached = lastStorageSnapshot
-        if (cached != null && !forceRefresh) {
-            val ttl = if (includeSecondaryVolumes) STORAGE_ACTIVE_TTL_MS else STORAGE_BACKGROUND_TTL_MS
-            if ((nowMs - lastStorageAtMs) < ttl && (!includeSecondaryVolumes || cached.volumes.size > 1)) {
-                return cached
-            }
-        }
-
+        val ttl = if (includeSecondaryVolumes) STORAGE_ACTIVE_TTL_MS else STORAGE_BACKGROUND_TTL_MS
         val dataDir = Environment.getDataDirectory()
-        val rawDataStats = safeStatFs(dataDir.path)
-        val dataStats = validUsagePair(rawDataStats?.first, rawDataStats?.second)
-        val total = dataStats?.first ?: 0L
-        val avail = dataStats?.second ?: 0L
-        val used = (total - avail).coerceAtLeast(0L)
-        val pct = if (total > 0L) ((used.toDouble() / total.toDouble()) * 100.0).toFloat().coerceIn(0f, 100f) else 0f
-
-        if (!includeSecondaryVolumes && cached != null) {
-            val updated = cached.copy(
-                internalTotalBytes = total,
-                internalUsedBytes = used,
-                internalAvailableBytes = avail,
-                internalUsedPercent = pct,
-                usageAvailable = dataStats != null
+        val primaryIdentity = MetricInstance.StorageVolume("internal-data")
+        val reused = lastPrimaryStorage?.reusableAt(nowMs, ttl, forceRefresh)
+        var missing: MetricReading.Missing? = null
+        val primary = reused ?: run {
+            // Invalidate the old sample before attempting a refresh; failure cannot revive it.
+            lastPrimaryStorage = null
+            val sampledAt = MetricSampleTime(SystemClock.elapsedRealtime(), System.currentTimeMillis())
+            var issue = MetricIssue.INVALID_VALUE
+            val raw = try {
+                val stat = StatFs(dataDir.path)
+                stat.totalBytes to stat.availableBytes
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: SecurityException) {
+                issue = MetricIssue.ACCESS_DENIED
+                null
+            } catch (_: Exception) {
+                issue = MetricIssue.COLLECTION_FAILED
+                null
+            }
+            val fresh = StorageCapacitySample.create(
+                raw?.first, raw?.second, primaryIdentity, sampledAt, ttl
             )
-            lastStorageSnapshot = updated
-            lastStorageAtMs = nowMs
-            return updated
-        }
-
-        val volumes = mutableListOf<StorageVolumeInfo>()
-        if (total > 0L) {
-            volumes.add(
-                StorageVolumeInfo(
-                    name = "Armazenamento Interno (/data)",
-                    path = dataDir.path,
-                    totalBytes = total,
-                    usedBytes = used,
-                    availableBytes = avail,
-                    usedPercent = pct,
-                    isPrimary = true
-                )
-            )
-        }
-
-        if (includeSecondaryVolumes) {
-            val rootDir = Environment.getRootDirectory()
-            safeStatFs(rootDir.path)?.let { (sysTotal, sysAvail) ->
-                val sysUsed = (sysTotal - sysAvail).coerceAtLeast(0L)
-                val sysPct = if (sysTotal > 0L) ((sysUsed.toDouble() / sysTotal.toDouble()) * 100.0).toFloat().coerceIn(0f, 100f) else 0f
-                volumes.add(
-                    StorageVolumeInfo(
-                        name = "Partição do Sistema (/system)",
-                        path = rootDir.path,
-                        totalBytes = sysTotal,
-                        usedBytes = sysUsed,
-                        availableBytes = sysAvail,
-                        usedPercent = sysPct,
-                        isPrimary = false
-                    )
+            if (fresh == null) {
+                missing = MetricReading.Missing(
+                    quantity = MetricQuantity.STORAGE_USAGE,
+                    source = MetricSource.STAT_FS,
+                    availability = if (issue == MetricIssue.ACCESS_DENIED) MetricAvailability.RESTRICTED else MetricAvailability.ERROR,
+                    issue = issue,
+                    attemptedAt = sampledAt,
+                    instance = primaryIdentity
                 )
             }
+            lastPrimaryStorage = fresh
+            fresh
+        }
 
+        val primaryVolume = primary?.toVolume("Armazenamento Interno (/data)", dataDir.path, true)
+        val volumes = mutableListOf<StorageVolumeInfo>()
+        primaryVolume?.let { volumes.add(it) }
+
+        // The secondary scan cadence is not reset by a primary sample.
+        val lastScan = lastSecondaryStorageAtMs
+        val scanCurrent = lastScan != null && nowMs >= lastScan &&
+            nowMs - lastScan < STORAGE_ACTIVE_TTL_MS
+        if (includeSecondaryVolumes && (forceRefresh || !scanCurrent)) {
+            lastSecondaryStorage = emptyList()
+            lastSecondaryStorageAtMs = null
+            val scanStartedAt = SystemClock.elapsedRealtime()
+            val secondary = mutableListOf<StorageVolumeInfo>()
+            fun readVolume(name: String, path: String, localKey: String): StorageVolumeInfo? {
+                val sampledAt = MetricSampleTime(SystemClock.elapsedRealtime(), System.currentTimeMillis())
+                val raw = safeStatFs(path) ?: return null
+                return StorageCapacitySample.create(
+                    raw.first, raw.second, MetricInstance.StorageVolume(localKey),
+                    sampledAt, STORAGE_ACTIVE_TTL_MS
+                )?.toVolume(name, path, false)
+            }
+            val rootDir = Environment.getRootDirectory()
+            readVolume("Partição do Sistema (/system)", rootDir.path, "system-root")?.let { secondary.add(it) }
             try {
                 val extDirs = appContext.getExternalFilesDirs(null)
                 extDirs.forEachIndexed { idx, file ->
                     if (file != null && file.exists()) {
-                        safeStatFs(file.path)?.let { (extTotal, extAvail) ->
-                            val alreadyListed = volumes.any { it.totalBytes == extTotal && it.availableBytes == extAvail }
-                            if (!alreadyListed && extTotal > 0L) {
-                                val extUsed = (extTotal - extAvail).coerceAtLeast(0L)
-                                val extPct = ((extUsed.toDouble() / extTotal.toDouble()) * 100.0).toFloat().coerceIn(0f, 100f)
-                                volumes.add(
-                                    StorageVolumeInfo(
-                                        name = if (idx == 0) "Volume Externo Principal" else "Volume Externo #${idx + 1}",
-                                        path = file.path,
-                                        totalBytes = extTotal,
-                                        usedBytes = extUsed,
-                                        availableBytes = extAvail,
-                                        usedPercent = extPct,
-                                        isPrimary = false
-                                    )
-                                )
-                            }
+                        // Identity/deduplication of mounted volumes will be revisited in ET-04.03.
+                        // Slot keys are opaque, local to this discovery, not device identifiers.
+                        val volume = readVolume(
+                            if (idx == 0) "Volume Externo Principal" else "Volume Externo #${idx + 1}",
+                            file.path, "external-slot-$idx"
+                        )
+                        if (volume != null && (volumes + secondary).none {
+                                it.totalBytes == volume.totalBytes && it.availableBytes == volume.availableBytes
+                            }) {
+                            secondary.add(volume)
                         }
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
+                // Keep only the readings actually obtained during this attempt.
             }
+            lastSecondaryStorage = secondary.toList()
+            lastSecondaryStorageAtMs = scanStartedAt
+            val publishedAt = SystemClock.elapsedRealtime()
+            volumes.addAll(secondary.filter { it.usageReading?.currentValueAt(publishedAt) != null })
+        } else if (!forceRefresh && scanCurrent) {
+            volumes.addAll(lastSecondaryStorage.mapNotNull { it.reusableStorageVolume(nowMs) })
         }
-
+        // If the collection itself exceeded validity, do not publish an expired primary.
+        val publishedAt = SystemClock.elapsedRealtime()
+        val usablePrimary = primary?.takeIf { it.usage.currentValueAt(publishedAt) != null }
+        val usableVolume = primaryVolume?.takeIf { usablePrimary != null }
         return StorageSnapshot(
-            internalTotalBytes = total,
-            internalUsedBytes = used,
-            internalAvailableBytes = avail,
-            internalUsedPercent = pct,
-            volumes = volumes,
-            usageAvailable = dataStats != null
-        ).also {
-            lastStorageSnapshot = it
-            lastStorageAtMs = nowMs
-        }
+            internalTotalBytes = usableVolume?.totalBytes ?: 0L,
+            internalUsedBytes = usableVolume?.usedBytes ?: 0L,
+            internalAvailableBytes = usableVolume?.availableBytes ?: 0L,
+            internalUsedPercent = usableVolume?.usedPercent ?: 0f,
+            volumes = volumes.filter {
+                (!it.isPrimary || usableVolume != null) && it.usageReading?.currentValueAt(publishedAt) != null
+            },
+            usageAvailable = usablePrimary != null,
+            internalReading = primary?.usage ?: missing
+        )
     }
 
     private fun safeStatFs(path: String): Pair<Long, Long>? {
@@ -1265,6 +1278,10 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("Capacidade: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalTotalBytes) else "Não disponível"}")
             appendLine("Utilizado: ${if (state.storage.usageAvailable) "${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)" else "Não disponível"}")
             appendLine("Disponível: ${if (state.storage.usageAvailable) formatBytes(state.storage.internalAvailableBytes) else "Não disponível"}")
+            (state.storage.internalReading as? MetricReading.Available<*>)?.let { reading ->
+                val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(reading.sampledAt.wallTimeMs))
+                appendLine("Amostra de armazenamento: $date (${if (!state.storage.usageAvailable) "expirada" else if (reading.fromCache) "cache" else "nova"})")
+            }
             appendLine()
             appendLine("[BATERIA & TÉRMICA]")
             appendLine("Nível: ${state.battery.levelPercent?.let { "$it%" } ?: "Não disponível"} (${state.battery.statusLabel})")
