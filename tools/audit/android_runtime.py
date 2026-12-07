@@ -183,6 +183,21 @@ def routes():
         elif title not in ("Creator Dashboard", "Definições"):
             find("Monitorização pausada.", exact=False)
 
+def storage_freshness():
+    # Observe a real current reading first; never pass solely because it was absent.
+    navigate("Armazenamento")
+    tap("Retomar monitorização")
+    wait_find("OCUPADO", exact=False, timeout=40)
+    tap("Pausar monitorização")
+    find("Monitorização pausada.", exact=False)
+    # The longest existing primary storage TTL is 10 s. Leave time for UI updates.
+    time.sleep(12)
+    nodes = ui()
+    assert any(match(node, "N/D") for node in nodes), "Valor vencido ainda aparece como atual"
+    assert not any(match(node, "OCUPADO", exact=False) for node in nodes), "Ocupação vencida ainda visível"
+    tap("Retomar monitorização")
+    wait_find("OCUPADO", exact=False, timeout=40)
+
 def diagnostics():
     navigate("Diagnóstico")
     tap("Executar Diagnóstico Geral")
@@ -257,7 +272,8 @@ def backup():
 
 record("install_launch_16kb", setup)
 if results[0]["status"] == "PASS":
-    for name, fn in (("nine_routes", routes), ("diagnostics_benchmark_share_cancel", diagnostics),
+    for name, fn in (("nine_routes", routes), ("storage_freshness_pause_resume", storage_freshness),
+                     ("diagnostics_benchmark_share_cancel", diagnostics),
                      ("privacy_dialog", privacy), ("manual_backup_picker_cancel_reset", backup)):
         # Recover clean activity state after an earlier failure, preserving app preferences.
         try:
@@ -271,7 +287,7 @@ if results[0]["status"] == "PASS":
             print("Restart warning: " + str(e), flush=True)
         record(name, fn)
 else:
-    for name in ("nine_routes", "diagnostics_benchmark_share_cancel", "privacy_dialog", "manual_backup_picker_cancel_reset"):
+    for name in ("nine_routes", "storage_freshness_pause_resume", "diagnostics_benchmark_share_cancel", "privacy_dialog", "manual_backup_picker_cancel_reset"):
         results.append({"test": name, "status": "BLOCKED", "detail": "Installation or 16 KB environment failed"})
 (OUT / "runtime-results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
 sys.exit(0 if all(r["status"] == "PASS" for r in results) else 1)
