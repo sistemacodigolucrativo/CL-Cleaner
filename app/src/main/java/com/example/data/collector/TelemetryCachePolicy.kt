@@ -71,11 +71,24 @@ internal fun ramDetailsAtPublication(ram: RamSnapshot, sampledAtMs: Long?, nowMs
         processVisibilityNote = "Detalhes de memória indisponíveis ou desatualizados.")
 
 internal fun cpuAtPublication(cpu: CpuSnapshot, sampledAtMs: Long?, nowMs: Long, ttlMs: Long): CpuSnapshot {
-    if (cacheIsCurrent(sampledAtMs, nowMs, ttlMs, false)) return cpu
-    val stripped = currentCoreSnapshot(cpu.cores, sampledAtMs, nowMs, ttlMs, false)
-    return if (cpu.usageSourceLabel == "Escala de frequência (cpufreq)")
-        cpu.copy(cores = stripped, usagePercent = null, usageSourceLabel = "Não disponível")
-    else cpu.copy(cores = stripped)
+    fun <T : Any> valid(reading: MetricReading<T>?): MetricReading<T>? =
+        if (reading is MetricReading.Available && reading.currentValueAt(nowMs) == null) null else reading
+    val typed = valid(cpu.globalUsageReading)
+    val process = valid(cpu.processUsageReading)
+    val coreCurrent = cacheIsCurrent(sampledAtMs, nowMs, ttlMs, false)
+    val globalExpired = cpu.globalUsageReading is MetricReading.Available && typed == null
+    val legacyExpired = !coreCurrent && cpu.usageSourceLabel == "Escala de frequência (cpufreq)"
+    return cpu.copy(
+        cores = currentCoreSnapshot(cpu.cores, sampledAtMs, nowMs, ttlMs, false),
+        usagePercent = if (globalExpired || legacyExpired) null else cpu.usagePercent,
+        usageSourceLabel = if (globalExpired) "Leitura expirada" else if (legacyExpired) "Não disponível" else cpu.usageSourceLabel,
+        globalUsageReading = typed,
+        loadAverageOne = valid(cpu.loadAverageOne),
+        loadAverageFive = valid(cpu.loadAverageFive),
+        loadAverageFifteen = valid(cpu.loadAverageFifteen),
+        processUsageReading = process,
+        processWindowMs = cpu.processWindowMs.takeIf { process is MetricReading.Available }
+    )
 }
 
 internal fun storageAtPublication(storage: StorageSnapshot, nowMs: Long): StorageSnapshot {

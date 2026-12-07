@@ -1055,7 +1055,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 id = "cpu_check",
                 category = "Processador",
                 title = "Arquitetura e Carga de Processamento",
-                detail = "${state.cpu.coreCount} núcleos • ABI ${if (is64Bit) "64-bit" else "32-bit"} • Fonte: ${state.cpu.usageSourceLabel}",
+                detail = "${state.cpu.coreCount} processadores disponíveis ao app • ABI ${if (is64Bit) "64-bit" else "32-bit"} • Fonte global: ${state.cpu.usageSourceLabel}",
                 measuredValue = if (cpuStatus == DiagnosticStatus.UNAVAILABLE) "Não disponível"
                     else state.cpu.usagePercent?.let { "${it.roundToInt()}%" } ?: "Não disponível",
                 status = cpuStatus
@@ -1292,8 +1292,16 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine()
             appendLine("[PROCESSADOR & GPU]")
             appendLine("Modelo: ${state.cpu.modelName}")
-            appendLine("Núcleos: ${state.cpu.coreCount}")
+            appendLine("Processadores disponíveis ao app: ${state.cpu.coreCount}")
+            appendLine("Topologia: ${state.cpu.topologySourceLabel}; IDs: ${state.cpu.cores.joinToString(", ") { it.coreIndex.toString() }.ifBlank { "Não disponível" }}")
             appendLine("Utilização: ${state.cpu.usagePercent?.let { "${it.roundToInt()}% (${state.cpu.usageSourceLabel})" } ?: "Não disponível"}")
+            fun loadLabel(reading: MetricReading<Double>?): String =
+                (reading as? MetricReading.Available<Double>)?.value?.let { String.format(Locale.US, "%.2f", it) }
+                    ?: "Não disponível"
+            appendLine("Carga média (/proc/loadavg), não percentagem: 1 min ${loadLabel(state.cpu.loadAverageOne)}; 5 min ${loadLabel(state.cpu.loadAverageFive)}; 15 min ${loadLabel(state.cpu.loadAverageFifteen)}")
+            val own = (state.cpu.processUsageReading as? MetricReading.Available<Float>)?.value
+            appendLine("CPU do próprio processo: ${own?.let { String.format(Locale.US, "%.1f%%", it) } ?: "Não disponível"}")
+            if (own != null) appendLine("Janela: ${state.cpu.processWindowMs} ms; denominador: ${state.cpu.processProcessorCount} processadores disponíveis ao app")
             appendLine("GPU: ${state.cpu.gpu.renderer ?: "Não disponível"}")
             appendLine()
             appendLine("[ARMAZENAMENTO INTERNO]")

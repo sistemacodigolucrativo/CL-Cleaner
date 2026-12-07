@@ -20,8 +20,9 @@ internal class SnapshotHistoryCoordinator {
             source != null && MetricQuantity.RAM_USAGE.accepts(source) && ramValue in 0f..100f)
             HistorySample(HistorySeriesKey(MetricQuantity.RAM_USAGE, source, null, MetricQuality.DERIVED),
                 ramValue, sampled, 10_000L) else null)
-        // Legacy alternative percentages measure different quantities. ET-02 will present them separately.
-        cpu.observe(now, if (sampled != null && cpuValue != null && cpuValue in 0f..100f &&
+        val typed = snapshot.cpu.globalUsageReading
+        if (typed != null) cpu.observeMetric(now, typed)
+        else cpu.observe(now, if (sampled != null && cpuValue != null && cpuValue in 0f..100f &&
             snapshot.cpu.usageSourceLabel == "Kernel /proc/stat")
             HistorySample(cpuKey, cpuValue, sampled, 10_000L) else null)
         return project(snapshot)

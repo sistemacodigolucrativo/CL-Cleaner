@@ -213,7 +213,7 @@ fun DashboardScreen(
                             val cpuPct = state.cpu.usagePercent
                             CircularTelemetryGauge(
                                 progress = cpuPct,
-                                title = "CPU (${state.cpu.coreCount}x)",
+                                title = "CPU GLOBAL",
                                 centerValueText = cpuPct?.let { "${it.roundToInt()}%" } ?: "N/D",
                                 subtitleText = state.cpu.modelName,
                                 primaryColor = ext.electricBlue,
@@ -245,7 +245,7 @@ fun DashboardScreen(
                     DashboardMetricTile(
                         title = "Processador",
                         primaryValue = state.cpu.usagePercent?.let { "${it.roundToInt()}%" } ?: "N/D",
-                        line1 = "${state.cpu.coreCount} núcleos • ${state.cpu.supportedAbis.firstOrNull() ?: "ABI"}",
+                        line1 = "${state.cpu.coreCount} disp. ao app • ${state.cpu.supportedAbis.firstOrNull() ?: "ABI"}",
                         line2 = state.cpu.usageSourceLabel,
                         progressPercent = state.cpu.usagePercent,
                         icon = Icons.Rounded.DeveloperBoard,
