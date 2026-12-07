@@ -94,4 +94,16 @@ class SnapshotPublicationGateTest {
         runCurrent()
         assertEquals(BenchmarkUiState.Completed(expected), benchmark.state.value)
     }
+
+    @Test fun periodicCannotStarveExplicitAndCancellationReleasesItsOwnToken() {
+        val gate = SnapshotPublicationGate()
+        val periodic = requireNotNull(gate.beginPeriodic())
+        val explicit = gate.begin()
+        assertEquals(null, gate.beginPeriodic())
+        gate.finish(periodic)
+        assertEquals(null, gate.beginPeriodic())
+        gate.finish(explicit)
+        val next = requireNotNull(gate.beginPeriodic())
+        assertTrue(gate.publishIfCurrent(next) {})
+    }
 }
