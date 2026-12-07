@@ -66,7 +66,8 @@ data class GpuInfo(
     val vendor: String? = null,
     val renderer: String? = null,
     val version: String? = null,
-    val available: Boolean = false
+    val available: Boolean = false,
+    val rendererEvidenceLabel: String = "Não disponível"
 )
 
 @Immutable
@@ -100,7 +101,12 @@ data class StorageVolumeInfo(
     val usedPercent: Float,
     val isPrimary: Boolean,
     // Original sample time and cache provenance; null only for legacy/test snapshots.
-    val usageReading: MetricReading.Available<Float>? = null
+    val usageReading: MetricReading.Available<Float>? = null,
+    val freeBytes: Long? = null,
+    val reservedFreeBytes: Long? = null,
+    // Local filesystem identity only; not an installation/device ID or export value.
+    val filesystemKey: String? = null,
+    val external: Boolean = false
 )
 
 @Immutable
@@ -112,7 +118,9 @@ data class StorageSnapshot(
     val volumes: List<StorageVolumeInfo> = emptyList(),
     // A failed or invalid StatFs sample must not count as a normal reading.
     val usageAvailable: Boolean = false,
-    val internalReading: MetricReading<Float>? = null
+    val internalReading: MetricReading<Float>? = null,
+    val internalFreeBytes: Long? = null,
+    val internalReservedFreeBytes: Long? = null
 )
 
 @Immutable
@@ -125,13 +133,17 @@ data class BatterySnapshot(
     val voltageMv: Int? = null,
     val healthLabel: String = "Não disponível",
     val technology: String? = null,
-    val currentNowUa: Int? = null
+    val currentNowUa: Int? = null,
+    val statusCode: Int? = null,
+    val healthCode: Int? = null,
+    val pluggedCode: Int? = null
 )
 
 @Immutable
 data class ThermalZoneReading(
     val type: String,
-    val temperatureCelsius: Float
+    val temperatureCelsius: Float,
+    val id: String? = null
 )
 
 @Immutable
@@ -140,7 +152,8 @@ data class ThermalSnapshot(
     val tempSource: String = "Não disponível",
     val thermalStatusLabel: String = "Não disponível",
     val thermalHeadroom: Float? = null,
-    val zones: List<ThermalZoneReading> = emptyList()
+    val zones: List<ThermalZoneReading> = emptyList(),
+    val statusCode: Int? = null
 )
 
 @Immutable

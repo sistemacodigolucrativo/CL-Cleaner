@@ -154,6 +154,9 @@ fun CpuScreen(
                     TelemetrySpecRow("Fabricante GPU", cpu.gpu.vendor)
                     TelemetrySpecRow("Renderizador GPU", cpu.gpu.renderer)
                     TelemetrySpecRow("Versão OpenGL", cpu.gpu.version)
+                    TelemetrySpecRow("Evidência EGL", cpu.gpu.rendererEvidenceLabel)
+                    Text("A identificação do renderizador não comprova aceleração física.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 

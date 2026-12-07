@@ -6,16 +6,24 @@ import android.opengl.EGLContext
 import android.opengl.EGLDisplay
 import android.opengl.EGLSurface
 import android.opengl.GLES20
+import android.os.SystemClock
+import kotlinx.coroutines.CancellationException
 import com.example.data.model.GpuInfo
 
 object GpuInfoCollector {
     @Volatile
     private var cachedGpuInfo: GpuInfo? = null
 
+    private var lastAttemptAtMs: Long? = null
+
+    @Synchronized
     fun getGpuInfo(): GpuInfo {
         cachedGpuInfo?.let { return it }
+        val now = SystemClock.elapsedRealtime()
+        if (cacheIsCurrent(lastAttemptAtMs, now, 60_000L, false)) return GpuInfo()
+        lastAttemptAtMs = now
         val result = queryEglGpuInfo()
-        cachedGpuInfo = result
+        if (result.available) cachedGpuInfo = result
         return result
     }
 
@@ -76,13 +84,21 @@ object GpuInfoCollector {
             val renderer = GLES20.glGetString(GLES20.GL_RENDERER)?.takeIf { it.isNotBlank() }
             val glVersion = GLES20.glGetString(GLES20.GL_VERSION)?.takeIf { it.isNotBlank() }
 
+            val evidence = rendererEvidence(renderer, contextCurrent = true)
             GpuInfo(
                 vendor = vendor,
                 renderer = renderer,
                 version = glVersion,
-                available = vendor != null || renderer != null
+                available = evidence != RendererEvidence.UNAVAILABLE,
+                rendererEvidenceLabel = when (evidence) {
+                    RendererEvidence.UNAVAILABLE -> "Não disponível"
+                    RendererEvidence.SOFTWARE_INDICATED -> "Renderizador indica software"
+                    RendererEvidence.REPORTED_RENDERER -> "Renderizador reportado pelo contexto EGL"
+                }
             )
-        } catch (_: Throwable) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
             GpuInfo(available = false)
         } finally {
             try {

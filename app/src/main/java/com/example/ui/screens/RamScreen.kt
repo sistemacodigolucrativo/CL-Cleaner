@@ -91,14 +91,16 @@ fun RamScreen(
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            TelemetrySpecRow("RAM Total", ram.totalBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) })
+                            TelemetrySpecRow("RAM visível ao Android", ram.totalBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) })
                             TelemetrySpecRow("RAM Utilizada", ram.usedBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyanAccent)
-                            TelemetrySpecRow("RAM Disponível", ram.availableBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyberGreen)
+                            TelemetrySpecRow("Disponível ao sistema", ram.availableBytes.takeIf { ram.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyberGreen)
                             TelemetrySpecRow("Limiar Crítico", ram.thresholdBytes.takeIf { it > 0L }?.let { formatBytes(it) })
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     LinearMetricBar(progressPercent = ram.usagePercent.takeIf { ram.usageAvailable }, heightDp = 10)
+                    Text("Capacidade reconhecida pelo sistema operacional; não corresponde necessariamente à capacidade física anunciada.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 

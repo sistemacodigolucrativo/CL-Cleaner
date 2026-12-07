@@ -102,6 +102,7 @@ class SystemTelemetryRepository(private val context: Context) {
     private var cachedThermalZoneEntries: List<Pair<String, File>>? = null
     @Volatile
     private var thermalZoneProbeDone: Boolean = false
+    private var lastThermalProbeAtMs: Long? = null
 
     private var lastRamDetails: RamSnapshot? = null
     private var lastRamDetailsAtMs: Long? = null
@@ -122,6 +123,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val staticSystem: AndroidSystemInfo?, val staticCpu: StaticCpuMetadata?,
         val primaryZoneFile: File?, val primaryZoneType: String?,
         val thermalZoneEntries: List<Pair<String, File>>?, val thermalProbeDone: Boolean,
+        val thermalProbeAt: Long?,
         val ramDetails: RamSnapshot?, val ramDetailsAt: Long?,
         val cores: List<CpuCoreInfo>, val coresAt: Long?,
         val primaryStorage: StorageCapacitySample?, val secondaryStorage: List<StorageVolumeInfo>,
@@ -134,7 +136,7 @@ class SystemTelemetryRepository(private val context: Context) {
     private fun captureDynamicCache() = DynamicCacheCheckpoint(
         prevCpuTicks, prevProcessCpuMs, prevWallMs, prevProcessCount,
         cachedStaticSystemInfo, cachedStaticCpuMetadata, cachedPrimaryThermalZoneFile,
-        cachedPrimaryThermalZoneType, cachedThermalZoneEntries, thermalZoneProbeDone,
+        cachedPrimaryThermalZoneType, cachedThermalZoneEntries, thermalZoneProbeDone, lastThermalProbeAtMs,
         lastRamDetails, lastRamDetailsAtMs, lastCoresSnapshot, lastCoresAtMs,
         lastPrimaryStorage, lastSecondaryStorage, lastSecondaryStorageAtMs,
         lastThermalZones, lastFullThermalScanAtMs, lastThermalHeadroom, lastThermalHeadroomAttemptAtMs,
@@ -147,6 +149,7 @@ class SystemTelemetryRepository(private val context: Context) {
         cachedStaticSystemInfo = before.staticSystem; cachedStaticCpuMetadata = before.staticCpu
         cachedPrimaryThermalZoneFile = before.primaryZoneFile; cachedPrimaryThermalZoneType = before.primaryZoneType
         cachedThermalZoneEntries = before.thermalZoneEntries; thermalZoneProbeDone = before.thermalProbeDone
+        lastThermalProbeAtMs = before.thermalProbeAt
         lastRamDetails = before.ramDetails; lastRamDetailsAtMs = before.ramDetailsAt
         lastCoresSnapshot = before.cores; lastCoresAtMs = before.coresAt
         lastPrimaryStorage = before.primaryStorage; lastSecondaryStorage = before.secondaryStorage
@@ -170,7 +173,7 @@ class SystemTelemetryRepository(private val context: Context) {
 
     suspend fun warmUpGpuMetadata(): GpuInfo = withContext(Dispatchers.IO) {
         cachedGpuInfo?.let { return@withContext it }
-        GpuInfoCollector.getGpuInfo().also { cachedGpuInfo = it }
+        GpuInfoCollector.getGpuInfo().also { if (it.available) cachedGpuInfo = it }
     }
 
     suspend fun collectSnapshot(
@@ -290,7 +293,7 @@ class SystemTelemetryRepository(private val context: Context) {
             cacheIsCurrent(lastRamDetailsAtMs, nowMs, RAM_DETAILS_CACHE_TTL_MS, forceRefresh)
         val needFreshDetails = includeDetails && !detailsCurrent
 
-        val frameworkPair = validUsagePair(memInfo.totalMem, memInfo.availMem)
+        val frameworkPair = osMemoryCapacity(memInfo.totalMem, memInfo.availMem)?.let { it.totalBytes to it.availableBytes }
         // Never combine total from one source with available memory from another.
         // A valid zero available is not a failed reading.
         val freshProcMem = if (needFreshDetails || frameworkPair == null) parseProcMemInfo() else emptyMap()
@@ -310,16 +313,23 @@ class SystemTelemetryRepository(private val context: Context) {
             try {
                 val running = am.runningAppProcesses.orEmpty()
                 if (running.isNotEmpty()) {
-                    val pids = IntArray(running.size) { running[it].pid }
+                    val callerUid = Process.myUid()
+                    val eligible = running.filter { Build.VERSION.SDK_INT < 29 || it.uid == callerUid }
                     val debugInfos = try {
-                        am.getProcessMemoryInfo(pids)
+                        if (eligible.isEmpty()) null else am.getProcessMemoryInfo(eligible.map { it.pid }.toIntArray())
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         null
                     }
-                    running.forEachIndexed { index, proc ->
-                        val pssKb = debugInfos?.getOrNull(index)?.totalPss
+                    val measuredByPid = eligible.mapIndexedNotNull { index, proc ->
+                        debugInfos?.getOrNull(index)?.totalPss?.let { proc.pid to it }
+                    }.toMap()
+                    running.forEach { proc ->
+                        val raw = measuredByPid[proc.pid]
+                        val verified = (proc.uid == callerUid && (proc.pid == Process.myPid() || (raw != null && raw > 0))) ||
+                            (Build.VERSION.SDK_INT < 29 && raw != null && raw > 0)
+                        val pssKb = visibleProcessPssKb(Build.VERSION.SDK_INT, callerUid, proc.uid, raw, verified)
                         freshProcesses.add(
                             ProcessRamInfo(
                                 processName = proc.processName,
@@ -329,11 +339,9 @@ class SystemTelemetryRepository(private val context: Context) {
                             )
                         )
                     }
-                    processNote = if (freshProcesses.size <= 1) {
-                        "Por segurança do sistema Android, apenas processos acessíveis ao utilizador atual são listados."
-                    } else {
-                        "Processos visíveis reportados pelo ActivityManager (${freshProcesses.size})."
-                    }
+                    processNote = "Processos visíveis: ${freshProcesses.size}. PSS obtido: ${freshProcesses.count { it.totalPssKb != null }}. " +
+                        if (Build.VERSION.SDK_INT >= 29) "O Android restringe PSS a processos do próprio UID; N/D não é zero."
+                        else "PSS de outros UIDs depende da visibilidade; zero não verificado é N/D."
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -453,7 +461,7 @@ class SystemTelemetryRepository(private val context: Context) {
     ): CpuSnapshot {
         val meta = getOrBuildStaticCpuMetadata()
         val gpu = if (includeGpu) {
-            cachedGpuInfo ?: GpuInfoCollector.getGpuInfo().also { cachedGpuInfo = it }
+            cachedGpuInfo ?: GpuInfoCollector.getGpuInfo().also { if (it.available) cachedGpuInfo = it }
         } else {
             cachedGpuInfo ?: GpuInfo()
         }
@@ -637,8 +645,10 @@ class SystemTelemetryRepository(private val context: Context) {
     ): StorageSnapshot {
         val ttl = if (includeSecondaryVolumes) STORAGE_ACTIVE_TTL_MS else STORAGE_BACKGROUND_TTL_MS
         val dataDir = Environment.getDataDirectory()
-        val primaryIdentity = MetricInstance.StorageVolume("internal-data")
-        val reused = lastPrimaryStorage?.reusableAt(nowMs, ttl, forceRefresh)
+        val primaryKey = filesystemKey(dataDir.path)
+        val primaryIdentity = MetricInstance.StorageVolume(primaryKey ?: "internal-data")
+        val reused = lastPrimaryStorage?.takeIf { it.usage.instance == primaryIdentity }
+            ?.reusableAt(nowMs, ttl, forceRefresh)
         var missing: MetricReading.Missing? = null
         val primary = reused ?: run {
             // Invalidate the old sample before attempting a refresh; failure cannot revive it.
@@ -647,7 +657,7 @@ class SystemTelemetryRepository(private val context: Context) {
             var issue = MetricIssue.INVALID_VALUE
             val raw = try {
                 val stat = StatFs(dataDir.path)
-                stat.totalBytes to stat.availableBytes
+                filesystemCapacity(stat.totalBytes, stat.freeBytes, stat.availableBytes)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: SecurityException) {
@@ -658,7 +668,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 null
             }
             val fresh = StorageCapacitySample.create(
-                raw?.first, raw?.second, primaryIdentity, sampledAt, ttl
+                raw?.totalBytes, raw?.availableToAppBytes, primaryIdentity, sampledAt, ttl, raw?.freeBytes
             )
             if (fresh == null) {
                 missing = MetricReading.Missing(
@@ -675,6 +685,7 @@ class SystemTelemetryRepository(private val context: Context) {
         }
 
         val primaryVolume = primary?.toVolume("Armazenamento Interno (/data)", dataDir.path, true)
+            ?.copy(filesystemKey = primaryKey)
         val volumes = mutableListOf<StorageVolumeInfo>()
         primaryVolume?.let { volumes.add(it) }
 
@@ -687,31 +698,33 @@ class SystemTelemetryRepository(private val context: Context) {
             lastSecondaryStorageAtMs = null
             val scanStartedAt = SystemClock.elapsedRealtime()
             val secondary = mutableListOf<StorageVolumeInfo>()
-            fun readVolume(name: String, path: String, localKey: String): StorageVolumeInfo? {
+            fun readVolume(name: String, path: String, localKey: String, external: Boolean = false): StorageVolumeInfo? {
                 val sampledAt = MetricSampleTime(SystemClock.elapsedRealtime(), System.currentTimeMillis())
+                if (external && !externalMounted(path)) return null
+                // Suppress an emulated view only when Android confirms the same backing UUID.
+                if (external && isEmulatedAliasOfData(path, dataDir)) return null
                 val raw = safeStatFs(path) ?: return null
+                val key = filesystemKey(path)
                 return StorageCapacitySample.create(
-                    raw.first, raw.second, MetricInstance.StorageVolume(localKey),
-                    sampledAt, STORAGE_ACTIVE_TTL_MS
-                )?.toVolume(name, path, false)
+                    raw.totalBytes, raw.availableToAppBytes, MetricInstance.StorageVolume(key ?: localKey),
+                    sampledAt, STORAGE_ACTIVE_TTL_MS, raw.freeBytes
+                )?.toVolume(name, path, false)?.copy(filesystemKey = key, external = external)
             }
             val rootDir = Environment.getRootDirectory()
-            readVolume("Partição do Sistema (/system)", rootDir.path, "system-root")?.let { secondary.add(it) }
+            fun addDistinct(volume: StorageVolumeInfo) {
+                if (volume.filesystemKey == null || (volumes + secondary).none { it.filesystemKey == volume.filesystemKey })
+                    secondary.add(volume)
+            }
+            readVolume("Partição do Sistema (/system)", rootDir.path, "system-root")?.let { addDistinct(it) }
             try {
                 val extDirs = appContext.getExternalFilesDirs(null)
                 extDirs.forEachIndexed { idx, file ->
                     if (file != null && file.exists()) {
-                        // Identity/deduplication of mounted volumes will be revisited in ET-04.03.
-                        // Slot keys are opaque, local to this discovery, not device identifiers.
                         val volume = readVolume(
                             if (idx == 0) "Volume Externo Principal" else "Volume Externo #${idx + 1}",
-                            file.path, "external-slot-$idx"
+                            file.path, "external-slot-$idx", external = true
                         )
-                        if (volume != null && (volumes + secondary).none {
-                                it.totalBytes == volume.totalBytes && it.availableBytes == volume.availableBytes
-                            }) {
-                            secondary.add(volume)
-                        }
+                        volume?.let { addDistinct(it) }
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -724,6 +737,10 @@ class SystemTelemetryRepository(private val context: Context) {
             val publishedAt = SystemClock.elapsedRealtime()
             volumes.addAll(secondary.filter { it.usageReading?.currentValueAt(publishedAt) != null })
         } else if (!forceRefresh && scanCurrent) {
+            lastSecondaryStorage = lastSecondaryStorage.filter { volume ->
+                (!volume.external || (externalMounted(volume.path) && !isEmulatedAliasOfData(volume.path, dataDir))) &&
+                    (volume.filesystemKey == null || filesystemKey(volume.path) == volume.filesystemKey)
+            }
             volumes.addAll(lastSecondaryStorage.mapNotNull { it.reusableStorageVolume(nowMs) })
         }
         // If the collection itself exceeded validity, do not publish an expired primary.
@@ -739,14 +756,16 @@ class SystemTelemetryRepository(private val context: Context) {
                 (!it.isPrimary || usableVolume != null) && it.usageReading?.currentValueAt(publishedAt) != null
             },
             usageAvailable = usablePrimary != null,
-            internalReading = primary?.usage ?: missing
+            internalReading = primary?.usage ?: missing,
+            internalFreeBytes = usableVolume?.freeBytes,
+            internalReservedFreeBytes = usableVolume?.reservedFreeBytes
         )
     }
 
-    private fun safeStatFs(path: String): Pair<Long, Long>? {
+    private fun safeStatFs(path: String): FilesystemCapacity? {
         return try {
             val stat = StatFs(path)
-            stat.totalBytes to stat.availableBytes
+            filesystemCapacity(stat.totalBytes, stat.freeBytes, stat.availableBytes)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -754,85 +773,90 @@ class SystemTelemetryRepository(private val context: Context) {
         }
     }
 
+    // st_dev identifies a filesystem locally, not a physical storage device.
+    // Do not infer identity from capacity or sum these logical partitions.
+    private fun filesystemKey(path: String): String? = try {
+        "fs-${android.system.Os.stat(path).st_dev}"
+    } catch (cancelled: CancellationException) { throw cancelled }
+      catch (_: Exception) { null }
+
+    private fun isEmulatedAliasOfData(path: String, dataDir: File): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        return try {
+            val manager = appContext.getSystemService(Context.STORAGE_SERVICE) as? android.os.storage.StorageManager
+                ?: return false
+            val file = File(path)
+            manager.getStorageVolume(file)?.isEmulated == true &&
+                manager.getUuidForPath(file) == manager.getUuidForPath(dataDir)
+        } catch (cancelled: CancellationException) { throw cancelled }
+          catch (_: Exception) { false }
+    }
+
+    private fun externalMounted(path: String): Boolean = try {
+        Environment.getExternalStorageState(File(path)) in
+            setOf(Environment.MEDIA_MOUNTED, Environment.MEDIA_MOUNTED_READ_ONLY)
+    } catch (cancelled: CancellationException) { throw cancelled }
+      catch (_: Exception) { false }
+
     private fun collectBatterySnapshot(): BatterySnapshot {
-        val intent = try {
-            appContext.registerReceiver(null, batteryIntentFilter)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null
-        }
+        val intent = try { appContext.registerReceiver(null, batteryIntentFilter) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
         val bm = batteryManager
+        fun property(id: Int): Int? = try {
+            bm?.getIntProperty(id)?.takeUnless { it == Int.MIN_VALUE }
+        } catch (cancelled: CancellationException) { throw cancelled }
+          catch (_: Exception) { null }
+        fun extra(key: String): Int? = intent?.takeIf { it.hasExtra(key) }
+            ?.getIntExtra(key, Int.MIN_VALUE)?.takeUnless { it == Int.MIN_VALUE }
 
-        if (intent == null) {
-            val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                ?.takeIf { it in 0..100 }
-            return BatterySnapshot(levelPercent = cap)
-        }
-
-        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).roundToInt().coerceIn(0, 100) else null
-
-        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL
-
+        val level = batteryLevelPercent(extra(BatteryManager.EXTRA_LEVEL), extra(BatteryManager.EXTRA_SCALE))
+            ?: property(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+        val status = extra(BatteryManager.EXTRA_STATUS)
         val statusLabel = when (status) {
             BatteryManager.BATTERY_STATUS_CHARGING -> "A carregar"
             BatteryManager.BATTERY_STATUS_DISCHARGING -> "Em descarga"
             BatteryManager.BATTERY_STATUS_FULL -> "Carga completa"
             BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Não está a carregar"
-            else -> "Desconhecido"
+            BatteryManager.BATTERY_STATUS_UNKNOWN -> "Desconhecido"
+            else -> "Não disponível"
         }
-
-        val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
-        val chargeSource = when (plugged) {
-            BatteryManager.BATTERY_PLUGGED_AC -> "Adaptador AC"
-            BatteryManager.BATTERY_PLUGGED_USB -> "Porta USB"
-            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Carregamento Sem Fios"
-            BatteryManager.BATTERY_PLUGGED_DOCK -> "Base / Dock"
-            else -> if (isCharging) "Fonte externa" else "Bateria"
+        val plugged = extra(BatteryManager.EXTRA_PLUGGED)
+        val pluggedTypes = listOf(BatteryManager.BATTERY_PLUGGED_AC to "Adaptador AC",
+            BatteryManager.BATTERY_PLUGGED_USB to "Porta USB",
+            BatteryManager.BATTERY_PLUGGED_WIRELESS to "Carregamento Sem Fios",
+            BatteryManager.BATTERY_PLUGGED_DOCK to "Base / Dock")
+        val mask = pluggedTypes.fold(0) { acc, (flag, _) -> acc or flag }
+        val source = when {
+            plugged == null || plugged < 0 -> "Não disponível"
+            plugged == 0 -> "Sem alimentação externa"
+            (plugged and mask.inv()) != 0 -> "Fonte externa não identificada"
+            else -> pluggedTypes.filter { (flag, _) -> (plugged and flag) != 0 }.joinToString(" + ") { it.second }
         }
-
-        val tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
-        val tempCelsius = if (tempRaw != Int.MIN_VALUE && tempRaw > -500 && tempRaw < 2000) {
-            tempRaw / 10f
-        } else null
-
-        val voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1).takeIf { it > 0 }
-
-        val health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)
+        val temp = batteryBroadcastCelsius(extra(BatteryManager.EXTRA_TEMPERATURE))
+            ?.takeIf { it > -50.0 && it < 200.0 }?.toFloat()
+        val health = extra(BatteryManager.EXTRA_HEALTH)
         val healthLabel = when (health) {
             BatteryManager.BATTERY_HEALTH_GOOD -> "Boa"
             BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Sobreaquecimento"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Degradada / Sem carga"
+            BatteryManager.BATTERY_HEALTH_DEAD -> "Falha: bateria reportada como morta"
             BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Sobretensão"
             BatteryManager.BATTERY_HEALTH_COLD -> "Fria"
             BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Falha não especificada"
+            BatteryManager.BATTERY_HEALTH_UNKNOWN -> "Desconhecida"
             else -> "Não disponível"
         }
-
-        val tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() }
-        val currentNow = try {
-            bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-                ?.takeIf { it != Int.MIN_VALUE && it != 0 }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null
-        }
-
         return BatterySnapshot(
-            levelPercent = pct,
-            isCharging = isCharging,
+            levelPercent = level,
+            isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING,
             statusLabel = statusLabel,
-            chargeSource = chargeSource,
-            temperatureCelsius = tempCelsius,
-            voltageMv = voltageMv,
+            chargeSource = source,
+            temperatureCelsius = temp,
+            voltageMv = batteryVoltageMillivolts(extra(BatteryManager.EXTRA_VOLTAGE)),
             healthLabel = healthLabel,
-            technology = tech,
-            currentNowUa = currentNow
+            technology = intent?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() },
+            currentNowUa = batteryCurrentMicroamps(property(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)),
+            statusCode = status, healthCode = health, pluggedCode = plugged
         )
     }
 
@@ -842,12 +866,16 @@ class SystemTelemetryRepository(private val context: Context) {
         nowMs: Long,
         forceRefresh: Boolean
     ): ThermalSnapshot {
-        if (!thermalZoneProbeDone) {
+        val rediscover = !thermalZoneProbeDone || (scanAllZones &&
+            !cacheIsCurrent(lastThermalProbeAtMs, nowMs, 60_000L, false))
+        if (rediscover) {
             val discovered = mutableListOf<Pair<String, File>>()
             try {
                 val thermalDir = File("/sys/class/thermal")
                 if (thermalDir.exists() && thermalDir.isDirectory && thermalDir.canRead()) {
                     thermalDir.listFiles { f -> f.name.startsWith("thermal_zone") }
+                        ?.filter { thermalZoneIdentity(it.name) != null }
+                        ?.sortedBy { it.name.removePrefix("thermal_zone").toIntOrNull() ?: Int.MAX_VALUE }
                         ?.take(16)
                         ?.forEach { zoneDir ->
                             val type = File(zoneDir, "type").takeIf { it.canRead() }
@@ -863,6 +891,11 @@ class SystemTelemetryRepository(private val context: Context) {
             } catch (_: Exception) {
             }
             cachedThermalZoneEntries = discovered
+            cachedPrimaryThermalZoneFile = null
+            cachedPrimaryThermalZoneType = null
+            lastThermalZones = emptyList()
+            lastFullThermalScanAtMs = null
+            lastThermalProbeAtMs = nowMs
             discovered.firstOrNull { (type, _) ->
                 val lower = type.lowercase(Locale.ROOT)
                 lower.contains("cpu") || lower.contains("soc") || lower.contains("tsens") || lower.contains("ap")
@@ -878,11 +911,11 @@ class SystemTelemetryRepository(private val context: Context) {
 
         fun readZone(type: String, tempFile: File): TimedThermalZone? {
             val rawTemp = readLongFromFile(tempFile.absolutePath) ?: return null
-            // Conversion and final sensor identity remain in ET-03.
-            val celsius = if (rawTemp > 1000L || rawTemp < -1000L) rawTemp / 1000f else rawTemp.toFloat()
-            if (celsius !in -30f..130f) return null
+            // Linux thermal-zone temp is millidegrees Celsius; use the source contract.
+            val celsius = thermalSysfsCelsius(rawTemp)?.takeIf { it in -30.0..130.0 }?.toFloat() ?: return null
+            val id = thermalZoneIdentity(tempFile.parentFile?.name.orEmpty()) ?: return null
             return TimedThermalZone(tempFile.absolutePath,
-                ThermalZoneReading(type = type, temperatureCelsius = celsius), SystemClock.elapsedRealtime())
+                ThermalZoneReading(type = type, temperatureCelsius = celsius, id = id), SystemClock.elapsedRealtime())
         }
 
         if (shouldReadAllZones) {
@@ -901,8 +934,13 @@ class SystemTelemetryRepository(private val context: Context) {
         }
 
         val pm = powerManager
+        val statusCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm != null) {
+            try { pm.currentThermalStatus }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { null }
+        } else null
         val thermalStatusLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm != null) {
-            when (pm.currentThermalStatus) {
+            when (statusCode) {
                 PowerManager.THERMAL_STATUS_NONE -> "Normal"
                 PowerManager.THERMAL_STATUS_LIGHT -> "Moderada"
                 PowerManager.THERMAL_STATUS_MODERATE -> "Elevada"
@@ -917,13 +955,12 @@ class SystemTelemetryRepository(private val context: Context) {
         }
 
         val headroomAttempted = shouldReadAllZones && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && pm != null &&
-            !cacheIsCurrent(lastThermalHeadroomAttemptAtMs, nowMs, 1_000L, false)
+            !cacheIsCurrent(lastThermalHeadroomAttemptAtMs, nowMs, 10_000L, false)
         lastThermalHeadroom = headroomBeforeRefresh(lastThermalHeadroom, forceRefresh, headroomAttempted)
         if (headroomAttempted && pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             lastThermalHeadroomAttemptAtMs = SystemClock.elapsedRealtime()
             try {
-                val h = pm.getThermalHeadroom(0)
-                if (h.isFinite() && h >= 0f) {
+                validThermalHeadroom(pm.getThermalHeadroom(0))?.let { h ->
                     lastThermalHeadroom = TimedHeadroom(h, SystemClock.elapsedRealtime())
                 }
             } catch (cancelled: CancellationException) {
@@ -958,7 +995,8 @@ class SystemTelemetryRepository(private val context: Context) {
             tempSource = tempSource,
             thermalStatusLabel = thermalStatusLabel,
             thermalHeadroom = headroom,
-            zones = resolvedZones
+            zones = resolvedZones,
+            statusCode = statusCode
         )
         return snapshot
     }
@@ -1085,13 +1123,7 @@ class SystemTelemetryRepository(private val context: Context) {
         )
 
         val battTemp = state.battery.temperatureCelsius
-        val battStatus = when {
-            state.battery.healthLabel == "Sobreaquecimento" || (battTemp != null && battTemp >= 48f) -> DiagnosticStatus.CRITICAL
-            battTemp != null && battTemp >= 42f -> DiagnosticStatus.WARNING
-            state.battery.levelPercent == null -> DiagnosticStatus.UNAVAILABLE
-            state.battery.levelPercent <= 15 && !state.battery.isCharging -> DiagnosticStatus.WARNING
-            else -> DiagnosticStatus.PASS
-        }
+        val battStatus = batteryAssessment(state.battery)
         checks.add(
             DiagnosticCheckItem(
                 id = "battery_check",
@@ -1107,12 +1139,7 @@ class SystemTelemetryRepository(private val context: Context) {
         )
 
         val devTemp = state.thermal.deviceTempCelsius
-        val thermalStatus = when {
-            devTemp == null && state.thermal.thermalStatusLabel.contains("Não disponível") -> DiagnosticStatus.UNAVAILABLE
-            (devTemp != null && devTemp >= 50f) || state.thermal.thermalStatusLabel in listOf("Crítica", "Emergência", "Corte Térmico") -> DiagnosticStatus.CRITICAL
-            (devTemp != null && devTemp >= 43f) || state.thermal.thermalStatusLabel in listOf("Elevada", "Severa") -> DiagnosticStatus.WARNING
-            else -> DiagnosticStatus.PASS
-        }
+        val thermalStatus = systemThermalAssessment(state.thermal)
         checks.add(
             DiagnosticCheckItem(
                 id = "thermal_check",
@@ -1141,9 +1168,10 @@ class SystemTelemetryRepository(private val context: Context) {
             DiagnosticCheckItem(
                 id = "gpu_check",
                 category = "Gráficos",
-                title = "Aceleração OpenGL ES / GPU",
-                detail = state.cpu.gpu.renderer ?: "Informações EGL indisponíveis neste dispositivo.",
-                measuredValue = if (state.cpu.gpu.available) "Ativo" else "Não disponível",
+                title = "Identificação do renderizador EGL",
+                detail = state.cpu.gpu.renderer?.let { "$it • Identificação de contexto não comprova aceleração física." }
+                    ?: "Informações EGL indisponíveis neste dispositivo.",
+                measuredValue = if (state.cpu.gpu.available) state.cpu.gpu.rendererEvidenceLabel else "Não disponível",
                 status = if (state.cpu.gpu.available) DiagnosticStatus.PASS else DiagnosticStatus.UNAVAILABLE
             )
         )
@@ -1287,6 +1315,7 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine()
             appendLine("[MEMÓRIA RAM]")
             appendLine("Total: ${if (state.ram.usageAvailable) formatBytes(state.ram.totalBytes) else "Não disponível"}")
+            appendLine("Escopo RAM: capacidade visível ao Android, não capacidade física comercial; fonte: ${state.ram.usageSource?.name ?: "Não disponível"}")
             appendLine("Utilizada: ${if (state.ram.usageAvailable) "${formatBytes(state.ram.usedBytes)} (${state.ram.usagePercent.roundToInt()}%)" else "Não disponível"}")
             appendLine("Disponível: ${if (state.ram.usageAvailable) formatBytes(state.ram.availableBytes) else "Não disponível"}")
             appendLine()
@@ -1303,11 +1332,15 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("CPU do próprio processo: ${own?.let { String.format(Locale.US, "%.1f%%", it) } ?: "Não disponível"}")
             if (own != null) appendLine("Janela: ${state.cpu.processWindowMs} ms; denominador: ${state.cpu.processProcessorCount} processadores disponíveis ao app")
             appendLine("GPU: ${state.cpu.gpu.renderer ?: "Não disponível"}")
+            appendLine("Evidência EGL: ${state.cpu.gpu.rendererEvidenceLabel}; não comprova aceleração física")
             appendLine()
             appendLine("[ARMAZENAMENTO INTERNO]")
             appendLine("Capacidade: ${if (storageCurrent) formatBytes(state.storage.internalTotalBytes) else "Não disponível ou desatualizado"}")
             appendLine("Utilizado: ${if (storageCurrent) "${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)" else "Não disponível ou desatualizado"}")
             appendLine("Disponível: ${if (storageCurrent) formatBytes(state.storage.internalAvailableBytes) else "Não disponível ou desatualizado"}")
+            appendLine("Escopo: partição /data; disponível ao app não é todo o espaço livre.")
+            appendLine("Livre no filesystem: ${state.storage.internalFreeBytes?.takeIf { storageCurrent }?.let { formatBytes(it) } ?: "Não disponível"}")
+            appendLine("Livre reservado: ${state.storage.internalReservedFreeBytes?.takeIf { storageCurrent }?.let { formatBytes(it) } ?: "Não disponível"}")
             (state.storage.internalReading as? MetricReading.Available<*>)?.let { reading ->
                 val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(reading.sampledAt.wallTimeMs))
                 val status = when (reading.freshnessAt(reportElapsedMs)) {
@@ -1323,7 +1356,9 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("Nível: ${state.battery.levelPercent?.let { "$it%" } ?: "Não disponível"} (${state.battery.statusLabel})")
             appendLine("Temperatura Bateria: ${state.battery.temperatureCelsius?.let { String.format(Locale.US, "%.1f °C", it) } ?: "Não disponível"}")
             appendLine("Tensão: ${state.battery.voltageMv?.let { "$it mV" } ?: "Não disponível"}")
-            appendLine("Saúde: ${state.battery.healthLabel}")
+            appendLine("Saúde: ${state.battery.healthLabel} (estado informado pelo Android; não é desgaste)")
+            appendLine("Corrente instantânea: ${state.battery.currentNowUa?.let { "$it µA" } ?: "Não disponível"}")
+            appendLine("Estado térmico oficial: ${state.thermal.thermalStatusLabel}")
             appendLine("Temperatura Dispositivo: ${state.thermal.deviceTempCelsius?.let { String.format(Locale.US, "%.1f °C (%s)", it, state.thermal.tempSource) } ?: "Não disponível"}")
             if (diagnosticReport != null) {
                 appendLine()
@@ -1398,9 +1433,9 @@ class SystemTelemetryRepository(private val context: Context) {
             val mb = kb * 1024.0
             val gb = mb * 1024.0
             return when {
-                bytes >= gb -> String.format(Locale.US, "%.2f GB", bytes / gb)
-                bytes >= mb -> String.format(Locale.US, "%.1f MB", bytes / mb)
-                bytes >= kb -> String.format(Locale.US, "%.0f KB", bytes / kb)
+                bytes >= gb -> String.format(Locale.US, "%.2f GiB", bytes / gb)
+                bytes >= mb -> String.format(Locale.US, "%.1f MiB", bytes / mb)
+                bytes >= kb -> String.format(Locale.US, "%.0f KiB", bytes / kb)
                 else -> "$bytes B"
             }
         }

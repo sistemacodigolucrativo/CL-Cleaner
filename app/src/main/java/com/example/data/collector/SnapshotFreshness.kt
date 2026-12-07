@@ -40,23 +40,18 @@ internal fun evaluateSystemHealth(
         else -> CheckSeverity.NORMAL
     }
 
-    // Keep the existing temperature thresholds in this transitional evaluator.
-    // A battery-only temperature cannot establish normal system thermal status.
-    // ET-03 will replace legacy source labels and thermal heuristics.
-    val temp = (thermal.deviceTempCelsius ?: battery.temperatureCelsius)?.takeIf { it.isFinite() }
-    val batteryOnly = thermal.deviceTempCelsius == null || thermal.tempSource.startsWith("Sensor da Bateria")
-    val tempLabel = if (batteryOnly) "Temperatura da bateria" else "Temperatura do sensor"
-    val thermalCheck = when {
-        thermal.thermalStatusLabel in listOf("Crítica", "Emergência", "Corte Térmico") ->
-            critical("Android indica estado térmico ${thermal.thermalStatusLabel}")
-        temp != null && temp >= 52f -> critical("$tempLabel crítica (${String.format(Locale.US, "%.1f", temp)} °C)")
-        thermal.thermalStatusLabel in listOf("Elevada", "Severa") ->
-            warning("Android indica estado térmico ${thermal.thermalStatusLabel}")
-        temp != null && temp >= 43f -> warning("$tempLabel elevada (${String.format(Locale.US, "%.1f", temp)} °C)")
-        thermal.thermalStatusLabel == "Normal" -> CheckSeverity.NORMAL
-        thermal.thermalStatusLabel == "Moderada" -> warning("Android indica estado térmico moderado")
-        else -> null
+    // Keep system throttling and battery risk independent. A cool sensor or battery
+    // cannot establish an OS thermal status; known critical observations still prevail.
+    fun asCheck(status: DiagnosticStatus, label: String): CheckSeverity? = when (status) {
+        DiagnosticStatus.PASS -> CheckSeverity.NORMAL
+        DiagnosticStatus.WARNING -> warning(label)
+        DiagnosticStatus.CRITICAL -> critical(label)
+        DiagnosticStatus.UNAVAILABLE -> null
     }
+    val thermalCheck = asCheck(systemThermalAssessment(thermal),
+        "Estado térmico do Android: ${thermal.thermalStatusLabel}")
+    val batteryCheck = asCheck(batteryAssessment(battery),
+        "Bateria: estado ${battery.healthLabel}; temperatura ${battery.temperatureCelsius?.let { String.format(Locale.US, "%.1f °C", it) } ?: "N/D"}")
     // The legacy alternatives measure other quantities, not global CPU utilization.
     val globalCpu = cpu.usagePercent?.takeIf {
         cpu.usageSourceLabel == "Kernel /proc/stat" && it.isFinite() && it in 0f..100f
@@ -66,7 +61,7 @@ internal fun evaluateSystemHealth(
         globalCpu >= 90f -> warning("Carga elevada da CPU (${globalCpu.roundToInt()}%)")
         else -> CheckSeverity.NORMAL
     }
-    val assessment = assessHealth(listOf(ramCheck, storageCheck, thermalCheck, cpuCheck))
+    val assessment = assessHealth(listOf(ramCheck, storageCheck, thermalCheck, batteryCheck, cpuCheck))
     val coverage = "Verificações disponíveis: ${assessment.assessed}/${assessment.expected}."
     val summary = when (assessment.status) {
         SystemHealthStatus.CRITICAL -> criticalReasons.joinToString(" • ") + ". " + coverage
@@ -101,7 +96,7 @@ internal fun SystemOverviewState.currentAt(now: Long): SystemOverviewState {
     val heat = thermalAtPublication(thermal, zones, t.primary.toString(),
         t.headroom?.let { time -> thermal.thermalHeadroom?.let { TimedHeadroom(it, time) } },
         power.temperatureCelsius, t.started, now, THERMAL_FULL_SCAN_TTL_MS).let {
-        if (live) it else it.copy(thermalStatusLabel = "Não disponível")
+        if (live) it else it.copy(thermalStatusLabel = "Não disponível", statusCode = null)
     }
     val (status, summary) = evaluateSystemHealth(memory, processor, disk, power, heat)
     return copy(ram = memory, cpu = processor, storage = disk, battery = power, thermal = heat,

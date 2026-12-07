@@ -48,6 +48,9 @@ import com.example.data.collector.SystemTelemetryRepository.Companion.formatByte
 import com.example.data.collector.SystemTelemetryRepository.Companion.formatUptime
 import com.example.data.model.SystemHealthStatus
 import com.example.data.model.SystemOverviewState
+import com.example.data.model.DiagnosticStatus
+import com.example.data.collector.systemThermalAssessment
+import com.example.data.collector.batteryAssessment
 import com.example.ui.components.CircularTelemetryGauge
 import com.example.ui.components.KernelCard
 import com.example.ui.components.LinearMetricBar
@@ -234,7 +237,7 @@ fun DashboardScreen(
                         title = "Memória RAM",
                         primaryValue = state.ram.usagePercent.takeIf { state.ram.usageAvailable }?.let { "${it.roundToInt()}%" } ?: "N/D",
                         line1 = "Usada: ${if (state.ram.usageAvailable) formatBytes(state.ram.usedBytes) else "N/D"}",
-                        line2 = "Livre: ${if (state.ram.usageAvailable) formatBytes(state.ram.availableBytes) else "N/D"}",
+                        line2 = "Disp. ao sistema: ${if (state.ram.usageAvailable) formatBytes(state.ram.availableBytes) else "N/D"}",
                         progressPercent = state.ram.usagePercent.takeIf { state.ram.usageAvailable },
                         icon = Icons.Rounded.Memory,
                         accent = ext.cyanAccent,
@@ -264,18 +267,18 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val tempC = state.thermal.deviceTempCelsius
-                    val tempColor = when {
-                        tempC == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                        tempC >= 48f -> ext.crimsonCrit
-                        tempC >= 40f -> ext.amberAlert
-                        else -> ext.cyberGreen
+                    val tempColor = when (systemThermalAssessment(state.thermal)) {
+                        DiagnosticStatus.CRITICAL -> ext.crimsonCrit
+                        DiagnosticStatus.WARNING -> ext.amberAlert
+                        DiagnosticStatus.PASS -> ext.cyberGreen
+                        DiagnosticStatus.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
                     }
                     DashboardMetricTile(
                         title = "Temperatura",
                         primaryValue = tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "N/D",
                         line1 = "Estado: ${state.thermal.thermalStatusLabel}",
                         line2 = state.thermal.tempSource,
-                        progressPercent = tempC?.let { ((it / 70f) * 100f).coerceIn(0f, 100f) },
+                        progressPercent = null,
                         icon = Icons.Rounded.Thermostat,
                         accent = tempColor,
                         testTag = "dash_card_thermal",
@@ -293,7 +296,12 @@ fun DashboardScreen(
                         } ?: "Temp: Não disponível",
                         progressPercent = battPct?.toFloat(),
                         icon = if (state.battery.isCharging) Icons.Rounded.BatteryChargingFull else Icons.Rounded.BatteryStd,
-                        accent = if (state.battery.isCharging) ext.cyberGreen else ext.cyanAccent,
+                        accent = when (batteryAssessment(state.battery)) {
+                            DiagnosticStatus.CRITICAL -> ext.crimsonCrit
+                            DiagnosticStatus.WARNING -> ext.amberAlert
+                            DiagnosticStatus.PASS -> ext.cyberGreen
+                            DiagnosticStatus.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         testTag = "dash_card_battery",
                         onClick = onNavigateToBattery,
                         modifier = Modifier.weight(1f)

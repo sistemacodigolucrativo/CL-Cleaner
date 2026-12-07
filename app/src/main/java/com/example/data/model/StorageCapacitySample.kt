@@ -4,7 +4,8 @@ package com.example.data.model
 internal data class StorageCapacitySample private constructor(
     val total: MetricReading.Available<Long>,
     val available: MetricReading.Available<Long>,
-    val usage: MetricReading.Available<Float>
+    val usage: MetricReading.Available<Float>,
+    val freeBytes: Long
 ) {
     fun reusableAt(nowMs: Long, requestedTtlMs: Long, forceRefresh: Boolean): StorageCapacitySample? {
         require(requestedTtlMs > 0)
@@ -23,22 +24,25 @@ internal data class StorageCapacitySample private constructor(
     fun toVolume(name: String, path: String, isPrimary: Boolean): StorageVolumeInfo =
         StorageVolumeInfo(
             name = name, path = path, totalBytes = total.value,
-            usedBytes = total.value - available.value, availableBytes = available.value,
-            usedPercent = usage.value, isPrimary = isPrimary, usageReading = usage
+            usedBytes = total.value - freeBytes, availableBytes = available.value,
+            usedPercent = usage.value, isPrimary = isPrimary, usageReading = usage,
+            freeBytes = freeBytes, reservedFreeBytes = freeBytes - available.value
         )
 
     companion object {
         fun create(total: Long?, available: Long?, instance: MetricInstance.StorageVolume,
-                   sampledAt: MetricSampleTime, ttlMs: Long): StorageCapacitySample? {
-            val (capacity, free) = validUsagePair(total, available) ?: return null
+                   sampledAt: MetricSampleTime, ttlMs: Long, freeBytes: Long? = available): StorageCapacitySample? {
+            val (capacity, appAvailable) = validUsagePair(total, available) ?: return null
+            val free = freeBytes?.takeIf { it in appAvailable..capacity } ?: return null
             val percent = ((capacity - free).toDouble() / capacity.toDouble() * 100.0).toFloat()
             return StorageCapacitySample(
                 MetricReading.Available(MetricQuantity.STORAGE_TOTAL, MetricSource.STAT_FS,
                     capacity, MetricQuality.MEASURED, sampledAt, ttlMs, instance = instance),
                 MetricReading.Available(MetricQuantity.STORAGE_AVAILABLE, MetricSource.STAT_FS,
-                    free, MetricQuality.MEASURED, sampledAt, ttlMs, instance = instance),
+                    appAvailable, MetricQuality.MEASURED, sampledAt, ttlMs, instance = instance),
                 MetricReading.Available(MetricQuantity.STORAGE_USAGE, MetricSource.STAT_FS,
-                    percent, MetricQuality.DERIVED, sampledAt, ttlMs, instance = instance)
+                    percent, MetricQuality.DERIVED, sampledAt, ttlMs, instance = instance),
+                free
             )
         }
     }
