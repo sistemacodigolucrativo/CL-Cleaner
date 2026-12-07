@@ -66,7 +66,8 @@ data class GpuInfo(
     val vendor: String? = null,
     val renderer: String? = null,
     val version: String? = null,
-    val available: Boolean = false
+    val available: Boolean = false,
+    val rendererEvidenceLabel: String = "Não disponível"
 )
 
 @Immutable

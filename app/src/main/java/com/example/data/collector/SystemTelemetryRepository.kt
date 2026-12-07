@@ -170,7 +170,7 @@ class SystemTelemetryRepository(private val context: Context) {
 
     suspend fun warmUpGpuMetadata(): GpuInfo = withContext(Dispatchers.IO) {
         cachedGpuInfo?.let { return@withContext it }
-        GpuInfoCollector.getGpuInfo().also { cachedGpuInfo = it }
+        GpuInfoCollector.getGpuInfo().also { if (it.available) cachedGpuInfo = it }
     }
 
     suspend fun collectSnapshot(
@@ -310,16 +310,23 @@ class SystemTelemetryRepository(private val context: Context) {
             try {
                 val running = am.runningAppProcesses.orEmpty()
                 if (running.isNotEmpty()) {
-                    val pids = IntArray(running.size) { running[it].pid }
+                    val callerUid = Process.myUid()
+                    val eligible = running.filter { Build.VERSION.SDK_INT < 29 || it.uid == callerUid }
                     val debugInfos = try {
-                        am.getProcessMemoryInfo(pids)
+                        if (eligible.isEmpty()) null else am.getProcessMemoryInfo(eligible.map { it.pid }.toIntArray())
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {
                         null
                     }
-                    running.forEachIndexed { index, proc ->
-                        val pssKb = debugInfos?.getOrNull(index)?.totalPss
+                    val measuredByPid = eligible.mapIndexedNotNull { index, proc ->
+                        debugInfos?.getOrNull(index)?.totalPss?.let { proc.pid to it }
+                    }.toMap()
+                    running.forEach { proc ->
+                        val raw = measuredByPid[proc.pid]
+                        val verified = proc.uid == callerUid ||
+                            (Build.VERSION.SDK_INT < 29 && raw != null && raw > 0)
+                        val pssKb = visibleProcessPssKb(Build.VERSION.SDK_INT, callerUid, proc.uid, raw, verified)
                         freshProcesses.add(
                             ProcessRamInfo(
                                 processName = proc.processName,
@@ -329,11 +336,9 @@ class SystemTelemetryRepository(private val context: Context) {
                             )
                         )
                     }
-                    processNote = if (freshProcesses.size <= 1) {
-                        "Por segurança do sistema Android, apenas processos acessíveis ao utilizador atual são listados."
-                    } else {
-                        "Processos visíveis reportados pelo ActivityManager (${freshProcesses.size})."
-                    }
+                    processNote = "Processos visíveis: ${freshProcesses.size}. PSS obtido: ${freshProcesses.count { it.totalPssKb != null }}. " +
+                        if (Build.VERSION.SDK_INT >= 29) "O Android restringe PSS a processos do próprio UID; N/D não é zero."
+                        else "PSS de outros UIDs depende da visibilidade; zero não verificado é N/D."
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -453,7 +458,7 @@ class SystemTelemetryRepository(private val context: Context) {
     ): CpuSnapshot {
         val meta = getOrBuildStaticCpuMetadata()
         val gpu = if (includeGpu) {
-            cachedGpuInfo ?: GpuInfoCollector.getGpuInfo().also { cachedGpuInfo = it }
+            cachedGpuInfo ?: GpuInfoCollector.getGpuInfo().also { if (it.available) cachedGpuInfo = it }
         } else {
             cachedGpuInfo ?: GpuInfo()
         }
@@ -1141,9 +1146,10 @@ class SystemTelemetryRepository(private val context: Context) {
             DiagnosticCheckItem(
                 id = "gpu_check",
                 category = "Gráficos",
-                title = "Aceleração OpenGL ES / GPU",
-                detail = state.cpu.gpu.renderer ?: "Informações EGL indisponíveis neste dispositivo.",
-                measuredValue = if (state.cpu.gpu.available) "Ativo" else "Não disponível",
+                title = "Identificação do renderizador EGL",
+                detail = state.cpu.gpu.renderer?.let { "$it • Identificação de contexto não comprova aceleração física." }
+                    ?: "Informações EGL indisponíveis neste dispositivo.",
+                measuredValue = if (state.cpu.gpu.available) state.cpu.gpu.rendererEvidenceLabel else "Não disponível",
                 status = if (state.cpu.gpu.available) DiagnosticStatus.PASS else DiagnosticStatus.UNAVAILABLE
             )
         )
@@ -1303,6 +1309,7 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("CPU do próprio processo: ${own?.let { String.format(Locale.US, "%.1f%%", it) } ?: "Não disponível"}")
             if (own != null) appendLine("Janela: ${state.cpu.processWindowMs} ms; denominador: ${state.cpu.processProcessorCount} processadores disponíveis ao app")
             appendLine("GPU: ${state.cpu.gpu.renderer ?: "Não disponível"}")
+            appendLine("Evidência EGL: ${state.cpu.gpu.rendererEvidenceLabel}; não comprova aceleração física")
             appendLine()
             appendLine("[ARMAZENAMENTO INTERNO]")
             appendLine("Capacidade: ${if (storageCurrent) formatBytes(state.storage.internalTotalBytes) else "Não disponível ou desatualizado"}")
