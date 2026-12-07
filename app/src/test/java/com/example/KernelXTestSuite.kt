@@ -669,8 +669,8 @@ class KernelXTestSuite {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val repo = SystemTelemetryRepository(context)
         repo.collectSnapshot(scope = TelemetryScope.OVERVIEW, includeGpu = false)
-        val names = listOf("prevCpuTotal", "prevCpuIdle", "prevProcessCpuMs", "prevWallMs",
-            "procStatReadable", "procLoadAvgReadable", "cachedStaticSystemInfo", "cachedStaticCpuMetadata",
+        val names = listOf("prevCpuTicks", "prevProcessCpuMs", "prevWallMs", "prevProcessCount",
+            "cachedStaticSystemInfo", "cachedStaticCpuMetadata",
             "cachedPrimaryThermalZoneFile", "cachedPrimaryThermalZoneType", "cachedThermalZoneEntries",
             "thermalZoneProbeDone", "ramHistoryBuffer", "cpuHistoryBuffer",
             "lastRamDetails", "lastRamDetailsAtMs", "lastCoresSnapshot", "lastCoresAtMs",

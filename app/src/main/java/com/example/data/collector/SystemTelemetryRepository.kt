@@ -33,6 +33,7 @@ import com.example.data.model.MetricQuantity
 import com.example.data.model.MetricReading
 import com.example.data.model.MetricSampleTime
 import com.example.data.model.MetricSource
+import com.example.data.model.MetricQuality
 import com.example.data.model.reusableStorageVolume
 import com.example.data.model.StorageVolumeInfo
 import com.example.data.model.SystemOverviewState
@@ -76,10 +77,10 @@ class SystemTelemetryRepository(private val context: Context) {
     }
     private val batteryIntentFilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
 
-    private var prevCpuTotal: Long = 0L
-    private var prevCpuIdle: Long = 0L
-    private var prevProcessCpuMs: Long = 0L
-    private var prevWallMs: Long = 0L
+    private var prevCpuTicks: CpuTickSample? = null
+    private var prevProcessCpuMs: Long = -1L
+    private var prevWallMs: Long = -1L
+    private var prevProcessCount: Int = 0
 
     private val ramHistoryBuffer = ArrayDeque<Float>(MAX_HISTORY)
     private val cpuHistoryBuffer = ArrayDeque<Float>(MAX_HISTORY)
@@ -93,10 +94,6 @@ class SystemTelemetryRepository(private val context: Context) {
     private var cachedStaticCpuMetadata: StaticCpuMetadata? = null
     @Volatile
     private var cachedGpuInfo: GpuInfo? = null
-    @Volatile
-    private var procStatReadable: Boolean? = null
-    @Volatile
-    private var procLoadAvgReadable: Boolean? = null
     @Volatile
     private var cachedPrimaryThermalZoneFile: File? = null
     @Volatile
@@ -121,8 +118,7 @@ class SystemTelemetryRepository(private val context: Context) {
 
     /** Dynamic values modified under collectMutex. Static GPU warm-up is intentionally separate. */
     private data class DynamicCacheCheckpoint(
-        val prevCpuTotal: Long, val prevCpuIdle: Long, val prevProcessCpuMs: Long, val prevWallMs: Long,
-        val procStatReadable: Boolean?, val procLoadAvgReadable: Boolean?,
+        val prevCpuTicks: CpuTickSample?, val prevProcessCpuMs: Long, val prevWallMs: Long, val prevProcessCount: Int,
         val staticSystem: AndroidSystemInfo?, val staticCpu: StaticCpuMetadata?,
         val primaryZoneFile: File?, val primaryZoneType: String?,
         val thermalZoneEntries: List<Pair<String, File>>?, val thermalProbeDone: Boolean,
@@ -136,7 +132,7 @@ class SystemTelemetryRepository(private val context: Context) {
     )
 
     private fun captureDynamicCache() = DynamicCacheCheckpoint(
-        prevCpuTotal, prevCpuIdle, prevProcessCpuMs, prevWallMs, procStatReadable, procLoadAvgReadable,
+        prevCpuTicks, prevProcessCpuMs, prevWallMs, prevProcessCount,
         cachedStaticSystemInfo, cachedStaticCpuMetadata, cachedPrimaryThermalZoneFile,
         cachedPrimaryThermalZoneType, cachedThermalZoneEntries, thermalZoneProbeDone,
         lastRamDetails, lastRamDetailsAtMs, lastCoresSnapshot, lastCoresAtMs,
@@ -146,9 +142,8 @@ class SystemTelemetryRepository(private val context: Context) {
     )
 
     private fun restoreDynamicCache(before: DynamicCacheCheckpoint) {
-        prevCpuTotal = before.prevCpuTotal; prevCpuIdle = before.prevCpuIdle
-        prevProcessCpuMs = before.prevProcessCpuMs; prevWallMs = before.prevWallMs
-        procStatReadable = before.procStatReadable; procLoadAvgReadable = before.procLoadAvgReadable
+        prevCpuTicks = before.prevCpuTicks
+        prevProcessCpuMs = before.prevProcessCpuMs; prevWallMs = before.prevWallMs; prevProcessCount = before.prevProcessCount
         cachedStaticSystemInfo = before.staticSystem; cachedStaticCpuMetadata = before.staticCpu
         cachedPrimaryThermalZoneFile = before.primaryZoneFile; cachedPrimaryThermalZoneType = before.primaryZoneType
         cachedThermalZoneEntries = before.thermalZoneEntries; thermalZoneProbeDone = before.thermalProbeDone
@@ -249,7 +244,7 @@ class SystemTelemetryRepository(private val context: Context) {
             // ET-01.05 will retain timestamped segments and explicit gaps.
             appendContiguousSample(ramHistoryBuffer, ram.usagePercent.takeIf { ram.usageAvailable }, MAX_HISTORY)
             lastRamHistoryList = ramHistoryBuffer.toList()
-            appendContiguousSample(cpuHistoryBuffer, cpu.usagePercent, MAX_HISTORY)
+            appendContiguousSample(cpuHistoryBuffer, cpu.usagePercent.takeIf { cpu.usageSourceLabel == "Kernel /proc/stat" }, MAX_HISTORY)
             lastCpuHistoryList = cpuHistoryBuffer.toList()
 
 
@@ -466,8 +461,10 @@ class SystemTelemetryRepository(private val context: Context) {
         val coresCurrent = cacheIsCurrent(lastCoresAtMs, nowMs, CORE_FREQ_CACHE_TTL_MS, forceRefresh)
         val needCoreFreqs = lastCoresSnapshot.isEmpty() || (includePerCoreFreqs && !coresCurrent)
 
-        val cores = if (needCoreFreqs) {
-            (0 until meta.coreCount).map { idx -> readCpuCoreInfo(idx) }.also {
+        val topology = discoverCpuTopology()
+        val cores = if (needCoreFreqs || topology.first != lastCoresSnapshot.map { it.coreIndex }.toSet()) {
+            val onlineList = readCpuListFile("/sys/devices/system/cpu/online")
+            topology.first.map { idx -> readCpuCoreInfo(idx, onlineList) }.also {
                 lastCoresSnapshot = it
                 lastCoresAtMs = nowMs
             }
@@ -475,18 +472,25 @@ class SystemTelemetryRepository(private val context: Context) {
             currentCoreSnapshot(lastCoresSnapshot, lastCoresAtMs, nowMs, CORE_FREQ_CACHE_TTL_MS, forceRefresh)
         }
 
-        val (usage, sourceLabel) = readCpuUsagePercent(cores)
+        val global = readGlobalCpuUsage()
+        val loads = readLoadAverages()
+        val processors = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+        val own = readOwnCpuUsage(processors)
 
         return CpuSnapshot(
             modelName = meta.modelName,
             hardware = meta.hardware,
             architecture = meta.architecture,
             supportedAbis = meta.supportedAbis,
-            coreCount = meta.coreCount,
-            usagePercent = usage,
-            usageSourceLabel = sourceLabel,
+            coreCount = processors,
+            usagePercent = (global.first as? MetricReading.Available<Float>)?.value,
+            usageSourceLabel = global.second,
             cores = cores,
-            gpu = gpu
+            gpu = gpu,
+            globalUsageReading = global.first,
+            loadAverageOne = loads[0], loadAverageFive = loads[1], loadAverageFifteen = loads[2],
+            processUsageReading = own.first, processWindowMs = own.second,
+            processProcessorCount = processors, topologySourceLabel = topology.second
         )
     }
 
@@ -514,98 +518,116 @@ class SystemTelemetryRepository(private val context: Context) {
         return map
     }
 
-    private fun readCpuCoreInfo(index: Int): CpuCoreInfo {
-        val base = "/sys/devices/system/cpu/cpu$index"
-        val online = readLongFromFile("$base/online")?.let { it == 1L } ?: true
-        val cur = readLongFromFile("$base/cpufreq/scaling_cur_freq")
-        val min = readLongFromFile("$base/cpufreq/cpuinfo_min_freq")
-        val max = readLongFromFile("$base/cpufreq/cpuinfo_max_freq")
-        return CpuCoreInfo(
-            coreIndex = index,
-            currentFreqKhz = cur,
-            minFreqKhz = min,
-            maxFreqKhz = max,
-            isOnline = online
-        )
+    private fun readCpuListFile(path: String): Set<Int>? = try {
+        File(path).bufferedReader().use { it.readLine() }?.let { parseCpuList(it) }
+    } catch (cancelled: CancellationException) { throw cancelled }
+      catch (_: Exception) { null }
+
+    private fun discoverCpuTopology(): Pair<Set<Int>, String> {
+        val root = "/sys/devices/system/cpu"
+        readCpuListFile("$root/present")?.let { return it to "sysfs present" }
+        val discovered = try {
+            File(root).listFiles()?.mapNotNull { file ->
+                Regex("cpu([0-9]+)").matchEntire(file.name)?.groupValues?.get(1)
+                    ?.toIntOrNull()?.takeIf { it in 0..4095 }
+            }?.toSortedSet().orEmpty()
+        } catch (cancelled: CancellationException) { throw cancelled }
+          catch (_: Exception) { emptySet() }
+        if (discovered.isNotEmpty()) return discovered to "Diretórios CPU sysfs"
+        readCpuListFile("$root/online")?.let { return it to "sysfs online (lista parcial)" }
+        return emptySet<Int>() to "Topologia indisponível"
     }
 
-    private fun readCpuUsagePercent(cores: List<CpuCoreInfo>): Pair<Float?, String> {
-        if (procStatReadable != false) {
-            try {
-                val statFile = File("/proc/stat")
-                if (statFile.canRead()) {
-                    procStatReadable = true
-                    val firstLine = statFile.bufferedReader().use { it.readLine() }
-                    if (firstLine != null && firstLine.startsWith("cpu ")) {
-                        val tokens = firstLine.trim().split(WHITESPACE_REGEX).drop(1).mapNotNull { it.toLongOrNull() }
-                        if (tokens.size >= 4) {
-                            val idle = tokens[3] + tokens.getOrElse(4) { 0L }
-                            val total = tokens.sum()
-                            if (prevCpuTotal > 0L && total > prevCpuTotal) {
-                                val totalDelta = total - prevCpuTotal
-                                val idleDelta = (idle - prevCpuIdle).coerceAtLeast(0L)
-                                val pct = ((totalDelta - idleDelta).toDouble() / totalDelta.toDouble() * 100.0)
-                                    .toFloat().coerceIn(0f, 100f)
-                                prevCpuTotal = total
-                                prevCpuIdle = idle
-                                return pct to "Kernel /proc/stat"
-                            }
-                            prevCpuTotal = total
-                            prevCpuIdle = idle
-                        }
-                    }
-                } else {
-                    procStatReadable = false
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                procStatReadable = false
+    private fun readCpuCoreInfo(index: Int, onlineList: Set<Int>?): CpuCoreInfo {
+        val base = "/sys/devices/system/cpu/cpu$index"
+        val online = cpuOnlineState(index, onlineList, readLongFromFile("$base/online"))
+        val cur = if (online == CpuOnlineState.OFFLINE) null
+            else readLongFromFile("$base/cpufreq/scaling_cur_freq")?.takeIf { it > 0 }
+        val min = readLongFromFile("$base/cpufreq/cpuinfo_min_freq")?.takeIf { it > 0 }
+        val max = readLongFromFile("$base/cpufreq/cpuinfo_max_freq")?.takeIf { it > 0 }
+        return CpuCoreInfo(index, cur, min, max,
+            online == CpuOnlineState.ONLINE, online != CpuOnlineState.UNKNOWN)
+    }
+
+    private fun cpuSampleTime() = MetricSampleTime(SystemClock.elapsedRealtime(), System.currentTimeMillis())
+    private fun cpuMissing(quantity: MetricQuantity, source: MetricSource, time: MetricSampleTime,
+                           issue: MetricIssue): MetricReading.Missing = MetricReading.Missing(
+        quantity, source, when (issue) {
+            MetricIssue.NOT_COLLECTED -> MetricAvailability.LOADING
+            MetricIssue.ACCESS_DENIED -> MetricAvailability.RESTRICTED
+            MetricIssue.SOURCE_MISSING -> MetricAvailability.UNAVAILABLE
+            else -> MetricAvailability.ERROR
+        }, issue, time)
+
+    private fun readGlobalCpuUsage(): Pair<MetricReading<Float>, String> {
+        val source = MetricSource.PROC_STAT
+        val quantity = MetricQuantity.CPU_GLOBAL_USAGE
+        val time = cpuSampleTime()
+        fun missing(issue: MetricIssue, label: String): Pair<MetricReading<Float>, String> =
+            cpuMissing(quantity, source, time, issue) to label
+        val line = try {
+            File("/proc/stat").bufferedReader().use { it.readLine() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: SecurityException) {
+            prevCpuTicks = null
+            return missing(MetricIssue.ACCESS_DENIED, "Acesso restrito a /proc/stat")
+        } catch (_: java.io.FileNotFoundException) {
+            prevCpuTicks = null
+            return missing(MetricIssue.SOURCE_MISSING, "/proc/stat indisponível ou restrito")
+        } catch (_: Exception) {
+            prevCpuTicks = null
+            return missing(MetricIssue.COLLECTION_FAILED, "Falha ao ler /proc/stat")
+        }
+        val current = line?.let { parseAggregateCpuTicks(it) }
+        if (current == null) {
+            prevCpuTicks = null
+            return missing(MetricIssue.INVALID_VALUE, "Formato inválido de /proc/stat")
+        }
+        val delta = globalCpuDelta(prevCpuTicks, current)
+        prevCpuTicks = current
+        return when (delta) {
+            is CpuDelta.Available -> MetricReading.Available(quantity, source, delta.percent,
+                MetricQuality.DERIVED, time, 10_000L) to "Kernel /proc/stat"
+            is CpuDelta.Missing -> when (delta.issue) {
+                CpuDeltaIssue.FIRST_SAMPLE, CpuDeltaIssue.NO_ELAPSED_TICKS ->
+                    missing(MetricIssue.NOT_COLLECTED, "A aguardar intervalo de /proc/stat")
+                else -> missing(MetricIssue.INVALID_VALUE, "Intervalo de /proc/stat inválido; nova referência")
             }
         }
+    }
 
-        if (procLoadAvgReadable != false) {
-            try {
-                val loadFile = File("/proc/loadavg")
-                if (loadFile.canRead()) {
-                    procLoadAvgReadable = true
-                    val line = loadFile.bufferedReader().use { it.readLine() }
-                    val load1m = line?.trim()?.split(WHITESPACE_REGEX)?.firstOrNull()?.toFloatOrNull()
-                    if (load1m != null) {
-                        val coreCount = cores.size.coerceAtLeast(1)
-                        val pct = ((load1m / coreCount.toFloat()) * 100f).coerceIn(0f, 100f)
-                        return pct to "Load average (/proc/loadavg)"
-                    }
-                } else {
-                    procLoadAvgReadable = false
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                procLoadAvgReadable = false
-            }
+    private fun readLoadAverages(): List<MetricReading<Double>> {
+        val time = cpuSampleTime()
+        val source = MetricSource.PROC_LOADAVG
+        val quantity = MetricQuantity.CPU_LOAD_AVERAGE
+        fun missing(issue: MetricIssue): List<MetricReading<Double>> =
+            List(3) { cpuMissing(quantity, source, time, issue) }
+        val line = try { File("/proc/loadavg").bufferedReader().use { it.readLine() } }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: SecurityException) { return missing(MetricIssue.ACCESS_DENIED) }
+        catch (_: java.io.FileNotFoundException) { return missing(MetricIssue.SOURCE_MISSING) }
+        catch (_: Exception) { return missing(MetricIssue.COLLECTION_FAILED) }
+        val load = line?.let { parseCpuLoadAverages(it) } ?: return missing(MetricIssue.INVALID_VALUE)
+        return listOf(load.oneMinute, load.fiveMinutes, load.fifteenMinutes).map {
+            MetricReading.Available(quantity, source, it, MetricQuality.MEASURED, time, 10_000L)
         }
+    }
 
-        val ratios = cores.mapNotNull { it.utilizationRatio }
-        if (ratios.isNotEmpty()) {
-            val pct = (ratios.average().toFloat() * 100f).coerceIn(0f, 100f)
-            return pct to "Escala de frequência (cpufreq)"
-        }
-
-        val nowWall = SystemClock.elapsedRealtime()
-        val nowProcCpu = Process.getElapsedCpuTime()
-        if (prevWallMs > 0L && nowWall > prevWallMs) {
-            val wallDelta = nowWall - prevWallMs
-            val cpuDelta = (nowProcCpu - prevProcessCpuMs).coerceAtLeast(0L)
-            val pct = ((cpuDelta.toFloat() / (wallDelta.toFloat() * cores.size.coerceAtLeast(1))) * 100f)
-                .coerceIn(0f, 100f)
-            prevWallMs = nowWall
-            prevProcessCpuMs = nowProcCpu
-            return pct to "Processo atual (global bloqueado pelo Android)"
-        }
+    private fun readOwnCpuUsage(processors: Int): Pair<MetricReading<Float>, Long?> {
+        val time = cpuSampleTime()
+        val nowWall = time.elapsedRealtimeMs
+        val nowCpu = Process.getElapsedCpuTime()
+        val percent = processCapacityPercent(prevWallMs, nowWall, prevProcessCpuMs, nowCpu,
+            prevProcessCount, processors)
+        val window = if (percent != null) nowWall - prevWallMs else null
         prevWallMs = nowWall
-        prevProcessCpuMs = nowProcCpu
-        return null to "Não disponível (restrição SELinux)"
+        prevProcessCpuMs = nowCpu
+        prevProcessCount = processors
+        return (if (percent == null)
+            cpuMissing(MetricQuantity.CPU_PROCESS_USAGE, MetricSource.PROCESS_CPU_CLOCK, time, MetricIssue.NOT_COLLECTED)
+        else MetricReading.Available(MetricQuantity.CPU_PROCESS_USAGE, MetricSource.PROCESS_CPU_CLOCK,
+            percent, MetricQuality.DERIVED, time, 10_000L)) to window
     }
 
     private fun collectStorageSnapshot(

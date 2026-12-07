@@ -20,7 +20,7 @@ internal fun cacheIsCurrent(sampledAtMs: Long?, nowMs: Long, ttlMs: Long, forceR
 internal fun currentCoreSnapshot(cores: List<CpuCoreInfo>, sampledAtMs: Long?, nowMs: Long,
                                  ttlMs: Long, forceRefresh: Boolean): List<CpuCoreInfo> =
     if (cacheIsCurrent(sampledAtMs, nowMs, ttlMs, forceRefresh)) cores
-    else cores.map { it.copy(currentFreqKhz = null) }
+    else cores.map { it.copy(currentFreqKhz = null, isOnline = false, onlineKnown = false) }
 
 /** A fallback for the global pair must come from the fresh proc read, never the detail cache. */
 internal fun ramSampleValues(frameworkTotal: Long, frameworkAvailable: Long,
