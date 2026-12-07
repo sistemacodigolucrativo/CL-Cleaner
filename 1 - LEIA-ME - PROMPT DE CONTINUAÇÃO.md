@@ -1,5 +1,11 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## ET-01.04 — expiração visual de armazenamento em validação (07/12/2026)
+
+O candidato [ca77bdd](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484) reavalia idade das leituras de armazenamento exibidas em Visão Geral e Armazenamento, inclusive quando a coleta está pausada: dados vencidos são omitidos no limite do TTL original, com volumes independentes. A verificação agenda a próxima expiração e só opera enquanto o ciclo de vida está STARTED; retomada reavalia os tempos. O estado original e relatório continuam separados. Inclui teste unitário definido para limite, relógio regressivo e expiração independente de volumes; `git diff --check` local passou. Kotlin/Android e testes novos não foram executados localmente.
+
+[Run 47835889538](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47835889538), SHA `ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484`, em andamento na consulta: verificar resultado, relatório individual, lifecycle/pausa, emulador, tentativa e artefatos. Testes unitários dos cálculos não demonstram sozinhos o comportamento Compose ou background; acrescentar validação focal. A mudança não cobre validade por métrica de RAM global, CPU, bateria, diagnóstico ou relatório completo, nem ordenação concorrente. ET-01.04 não concluída; ET-01.05/06 pendentes. Progresso formal 3/6 e 3/44; sem homologação física/formal ou publicação.
+
 ## Continuidade ET-01 — segunda tentativa aprovada (07/12/2026)
 
 [Run 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), tentativa 2, job 146606179841, SHA `fb91a0f04bc089825d9e869b3d89e1d94cd04f06`: SUCCESS nas 20 etapas. Artefato 16057002772 inspecionado: 111 testes unitários, zero falhas, zero ignorados; `cancelled repository collection restores previously published caches` passou. Runtime 5/5, incluindo nove rotas e diagnóstico, e rede sintética 12 requisições PASS. APK de homologação 16057366300; sem homologação física/formal. Falha da tentativa 1 e crash do ambiente permanecem registrados separadamente; não se provou sua causa raiz. Resultados não demonstram todos os cenários de cancelamento nem resolvem validade temporal individual e concorrência.
