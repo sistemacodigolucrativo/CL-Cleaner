@@ -1,5 +1,11 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## ET-01.04 — correção aprovada e teste visual específico em execução (07/12/2026)
+
+[Run 47835889538](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47835889538), job 146686572908, SHA `ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484`, SUCCESS nas 20 etapas. Evidência 16067478840 inspecionada: 112 testes, zero falhas/ignorados, incluindo `storageExpiryTimerUsesOriginalTimeAndStopsAfterExpiry`; cinco grupos de runtime PASS. APK 16067951545, candidato a homologação; não há homologação física ou formal. A verificação focal de UI/lifecycle não estava presente nesse run.
+
+Após verificar que o HEAD divergia apenas em Markdown, foi integrado o teste visual em `86cf7e7d2e57cfe089e993df64c60d93df83f7c3`. O script prepara leitura real, pausa, aguarda o TTL, exige N/D e retoma. [Run 47838941177](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47838941177) estava em andamento ao registrar; inspecionar grupo específico `storage_freshness_pause_resume`, os demais grupos, relatórios e tentativa. Não declarar aprovado antes do resultado, nem inferir validação física ou de ciclo de vida completo. Pendências de RAM global, CPU, bateria, concorrência e demais critérios persistem; ET-01.04 não encerrada, 3/6 e 3/44 formalmente concluídos.
+
 ## Preparação de teste visual de pausa — ET-01.04 (07/12/2026)
 
 Branch [wip/et01-04-teste-storage](https://github.com/sistemacodigolucrativo/CL-Cleaner/tree/wip/et01-04-teste-storage), commit `d4a966029b596f12263d0988e70fb8d626440c4f`, baseada no candidato `ca77bdd`. Acrescenta ao smoke do emulador teste que primeiro exige ocupação atual, pausa, aguarda 12 segundos (superior ao TTL existente de 10 segundos), exige N/D e ausência de ocupação e retoma para obter valor novo. `python3 -m py_compile` e `git diff --check` passaram localmente; teste ainda não foi executado, nem integrado à correcoes. Revisar estabilidade, semântica da UI e verificar o resultado de `ca77bdd` antes de integrar; depois rodar CI por SHA novo. Não concluir validade temporal, ET-01.04 ou homologação por preparação.
