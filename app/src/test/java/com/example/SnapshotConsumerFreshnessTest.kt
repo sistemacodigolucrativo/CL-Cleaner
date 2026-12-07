@@ -67,4 +67,20 @@ class SnapshotConsumerFreshnessTest {
         assertEquals("Não disponível", expired.getValue("cpu_check").measuredValue)
         assertEquals("N/D", expired.getValue("battery_check").measuredValue)
     }
+
+    @Test fun exportedPastResultsAreLabelledAsHistorical() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val repo = SystemTelemetryRepository(app)
+        val diagnostic = DiagnosticReport(timestampMillis = 1_700_000_000_000L,
+            checks = emptyList(), healthScorePercent = 88)
+        val benchmark = BenchmarkResult(cpuDurationMs = 10, cpuOpsPerSecond = 1000,
+            cpuScore = 50, memoryDurationMs = 20, memoryBandwidthMbPerSec = 100f,
+            storageDurationMs = 30, storageWriteMbPerSec = 20f, storageReadMbPerSec = 30f,
+            totalScore = 123, executedAtMillis = 1_700_000_001_000L)
+        val report = repo.buildDeviceReport(fixture(), diagnostic, benchmark)
+        assertTrue(report.contains("Diagnóstico executado em: 2023-"))
+        assertTrue(report.contains("Benchmark executado em: 2023-"))
+        assertTrue(report.contains("Resultado da última execução; não é uma avaliação em tempo real."))
+        assertTrue(report.contains("Resultado da última execução; não é uma leitura em tempo real."))
+    }
 }
