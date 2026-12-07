@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.data.model.SystemOverviewState
+import com.example.data.model.DiagnosticStatus
+import com.example.data.collector.systemThermalAssessment
 import com.example.ui.components.CircularTelemetryGauge
 import com.example.ui.components.KernelCard
 import com.example.ui.components.SectionHeader
@@ -133,11 +135,11 @@ fun BatteryScreen(
                         title = "Sensores Térmicos do Dispositivo",
                         icon = Icons.Rounded.Thermostat,
                         badgeText = thermal.thermalStatusLabel.uppercase(Locale.ROOT),
-                        badgeColor = when (thermal.thermalStatusLabel) {
-                            "Normal" -> ext.cyberGreen
-                            "Moderada", "Elevada" -> ext.amberAlert
-                            "Severa", "Crítica", "Emergência", "Corte Térmico" -> ext.crimsonCrit
-                            else -> ext.cyanAccent
+                        badgeColor = when (systemThermalAssessment(thermal)) {
+                            DiagnosticStatus.PASS -> ext.cyberGreen
+                            DiagnosticStatus.WARNING -> ext.amberAlert
+                            DiagnosticStatus.CRITICAL -> ext.crimsonCrit
+                            DiagnosticStatus.UNAVAILABLE -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     )
                     Spacer(modifier = Modifier.height(8.dp))

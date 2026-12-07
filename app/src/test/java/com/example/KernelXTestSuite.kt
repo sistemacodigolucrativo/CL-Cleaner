@@ -672,7 +672,7 @@ class KernelXTestSuite {
         val names = listOf("prevCpuTicks", "prevProcessCpuMs", "prevWallMs", "prevProcessCount",
             "cachedStaticSystemInfo", "cachedStaticCpuMetadata",
             "cachedPrimaryThermalZoneFile", "cachedPrimaryThermalZoneType", "cachedThermalZoneEntries",
-            "thermalZoneProbeDone", "ramHistoryBuffer", "cpuHistoryBuffer",
+            "thermalZoneProbeDone", "lastThermalProbeAtMs", "ramHistoryBuffer", "cpuHistoryBuffer",
             "lastRamDetails", "lastRamDetailsAtMs", "lastCoresSnapshot", "lastCoresAtMs",
             "lastPrimaryStorage", "lastSecondaryStorage", "lastSecondaryStorageAtMs",
             "lastThermalZones", "lastFullThermalScanAtMs", "lastRamHistoryList", "lastCpuHistoryList")

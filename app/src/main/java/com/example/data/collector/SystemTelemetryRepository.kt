@@ -102,6 +102,7 @@ class SystemTelemetryRepository(private val context: Context) {
     private var cachedThermalZoneEntries: List<Pair<String, File>>? = null
     @Volatile
     private var thermalZoneProbeDone: Boolean = false
+    private var lastThermalProbeAtMs: Long? = null
 
     private var lastRamDetails: RamSnapshot? = null
     private var lastRamDetailsAtMs: Long? = null
@@ -122,6 +123,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val staticSystem: AndroidSystemInfo?, val staticCpu: StaticCpuMetadata?,
         val primaryZoneFile: File?, val primaryZoneType: String?,
         val thermalZoneEntries: List<Pair<String, File>>?, val thermalProbeDone: Boolean,
+        val thermalProbeAt: Long?,
         val ramDetails: RamSnapshot?, val ramDetailsAt: Long?,
         val cores: List<CpuCoreInfo>, val coresAt: Long?,
         val primaryStorage: StorageCapacitySample?, val secondaryStorage: List<StorageVolumeInfo>,
@@ -134,7 +136,7 @@ class SystemTelemetryRepository(private val context: Context) {
     private fun captureDynamicCache() = DynamicCacheCheckpoint(
         prevCpuTicks, prevProcessCpuMs, prevWallMs, prevProcessCount,
         cachedStaticSystemInfo, cachedStaticCpuMetadata, cachedPrimaryThermalZoneFile,
-        cachedPrimaryThermalZoneType, cachedThermalZoneEntries, thermalZoneProbeDone,
+        cachedPrimaryThermalZoneType, cachedThermalZoneEntries, thermalZoneProbeDone, lastThermalProbeAtMs,
         lastRamDetails, lastRamDetailsAtMs, lastCoresSnapshot, lastCoresAtMs,
         lastPrimaryStorage, lastSecondaryStorage, lastSecondaryStorageAtMs,
         lastThermalZones, lastFullThermalScanAtMs, lastThermalHeadroom, lastThermalHeadroomAttemptAtMs,
@@ -147,6 +149,7 @@ class SystemTelemetryRepository(private val context: Context) {
         cachedStaticSystemInfo = before.staticSystem; cachedStaticCpuMetadata = before.staticCpu
         cachedPrimaryThermalZoneFile = before.primaryZoneFile; cachedPrimaryThermalZoneType = before.primaryZoneType
         cachedThermalZoneEntries = before.thermalZoneEntries; thermalZoneProbeDone = before.thermalProbeDone
+        lastThermalProbeAtMs = before.thermalProbeAt
         lastRamDetails = before.ramDetails; lastRamDetailsAtMs = before.ramDetailsAt
         lastCoresSnapshot = before.cores; lastCoresAtMs = before.coresAt
         lastPrimaryStorage = before.primaryStorage; lastSecondaryStorage = before.secondaryStorage
@@ -822,7 +825,9 @@ class SystemTelemetryRepository(private val context: Context) {
         nowMs: Long,
         forceRefresh: Boolean
     ): ThermalSnapshot {
-        if (!thermalZoneProbeDone) {
+        val rediscover = !thermalZoneProbeDone || (scanAllZones &&
+            !cacheIsCurrent(lastThermalProbeAtMs, nowMs, 60_000L, false))
+        if (rediscover) {
             val discovered = mutableListOf<Pair<String, File>>()
             try {
                 val thermalDir = File("/sys/class/thermal")
@@ -845,6 +850,11 @@ class SystemTelemetryRepository(private val context: Context) {
             } catch (_: Exception) {
             }
             cachedThermalZoneEntries = discovered
+            cachedPrimaryThermalZoneFile = null
+            cachedPrimaryThermalZoneType = null
+            lastThermalZones = emptyList()
+            lastFullThermalScanAtMs = null
+            lastThermalProbeAtMs = nowMs
             discovered.firstOrNull { (type, _) ->
                 val lower = type.lowercase(Locale.ROOT)
                 lower.contains("cpu") || lower.contains("soc") || lower.contains("tsens") || lower.contains("ap")
