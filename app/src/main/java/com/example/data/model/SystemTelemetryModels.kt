@@ -38,7 +38,8 @@ data class RamSnapshot(
     val activeProcesses: List<ProcessRamInfo> = emptyList(),
     val processVisibilityNote: String = "",
     // Transitional flag: a complete, validated pair from one source was collected.
-    val usageAvailable: Boolean = false
+    val usageAvailable: Boolean = false,
+    val usageSource: MetricSource? = null
 )
 
 @Immutable
@@ -182,7 +183,9 @@ data class SystemOverviewState(
     val lastUpdatedMillis: Long = 0L,
     // Failures observed at the collector boundary; missing data alone is not access denial.
     val collectionIssues: Map<TelemetrySubsystem, MetricIssue> = emptyMap(),
-    val sampleTimes: SampleTimes? = null
+    val sampleTimes: SampleTimes? = null,
+    val ramSeries: HistoryChartProjection? = null,
+    val cpuSeries: HistoryChartProjection? = null
 )
 
 enum class DiagnosticStatus {

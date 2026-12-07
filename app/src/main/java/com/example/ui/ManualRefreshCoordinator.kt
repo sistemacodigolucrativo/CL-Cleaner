@@ -21,7 +21,8 @@ internal class ManualRefreshCoordinator(
     initialForeground: Boolean,
     private val collect: suspend (TelemetryScope) -> SystemOverviewState,
     private val publish: (SystemOverviewState) -> Unit,
-    private val recordFailure: (Exception) -> Unit
+    private val recordFailure: (Exception) -> Unit,
+    private val publicationGate: SnapshotPublicationGate? = null
 ) {
     private var telemetryScope = initialScope
     private var foreground = initialForeground
@@ -49,16 +50,24 @@ internal class ManualRefreshCoordinator(
         activeToken = token
         val requestedScope = telemetryScope
         val next = scope.launch(start = CoroutineStart.LAZY) {
+            val publicationToken = publicationGate?.begin()
             try {
                 val snapshot = collect(requestedScope)
                 currentCoroutineContext().ensureActive()
-                if (activeToken === token) publish(snapshot)
+                if (activeToken === token) {
+                    if (publicationToken == null) publish(snapshot)
+                    else publicationGate?.publishIfCurrent(publicationToken) { publish(snapshot) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
-                if (activeToken === token) recordFailure(e)
+                if (activeToken === token) {
+                    if (publicationToken == null) recordFailure(e)
+                    else publicationGate?.publishIfCurrent(publicationToken) { recordFailure(e) }
+                }
             } finally {
+                if (publicationToken != null) publicationGate?.finish(publicationToken)
                 if (activeToken === token) {
                     activeToken = null
                     job = null

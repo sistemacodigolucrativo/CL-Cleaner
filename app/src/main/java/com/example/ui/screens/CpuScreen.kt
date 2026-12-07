@@ -97,18 +97,19 @@ fun CpuScreen(
             item {
                 KernelCard {
                     SectionHeader(
-                        title = "Utilização da CPU em Tempo Real",
+                        title = "Histórico de utilização global da CPU",
                         icon = Icons.AutoMirrored.Rounded.ShowChart
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     RealtimeLineChart(
                         values = state.cpuHistory,
+                        temporal = state.cpuSeries,
                         lineColor = ext.electricBlue,
                         secondaryColor = ext.cyanAccent,
-                        emptyMessage = if (cpu.usagePercent == null) {
-                            "Leitura contínua indisponível devido a restrições do kernel."
+                        emptyMessage = if (cpu.usageSourceLabel != "Kernel /proc/stat" || cpu.usagePercent == null) {
+                            "Leitura de utilização global indisponível."
                         } else {
-                            "A recolher amostras de utilização CPU..."
+                            "A recolher amostras de utilização global..."
                         }
                     )
                 }

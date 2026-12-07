@@ -381,6 +381,7 @@ fun DashboardScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     RealtimeLineChart(
                         values = state.ramHistory,
+                        temporal = state.ramSeries,
                         lineColor = ext.cyanAccent,
                         secondaryColor = ext.electricBlue
                     )

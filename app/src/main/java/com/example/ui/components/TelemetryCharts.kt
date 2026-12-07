@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.data.model.HistoryChartProjection
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalKernelXColors
 import kotlin.math.cos
@@ -201,8 +202,13 @@ fun RealtimeLineChart(
     lineColor: Color = LocalKernelXColors.current.cyanAccent,
     secondaryColor: Color = LocalKernelXColors.current.electricBlue,
     emptyMessage: String = "A recolher amostras em tempo real...",
-    unitSuffix: String = "%"
+    unitSuffix: String = "%",
+    temporal: HistoryChartProjection? = null
 ) {
+    if (temporal != null) {
+        TemporalPercentChart(temporal, modifier, lineColor, emptyMessage, unitSuffix)
+        return
+    }
     val ext = LocalKernelXColors.current
     val stats = remember(values) {
         if (values.isEmpty()) Triple(0, 0, 0)
@@ -329,6 +335,62 @@ fun RealtimeLineChart(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+        }
+    }
+}
+
+
+/** Draw only within contiguous segments; no interpolation across missing samples or source changes. */
+@Composable
+private fun TemporalPercentChart(
+    data: HistoryChartProjection,
+    modifier: Modifier,
+    lineColor: Color,
+    emptyMessage: String,
+    unitSuffix: String
+) {
+    val grid = LocalKernelXColors.current.gridLine
+    Column(modifier = modifier) {
+        if (data.lastSample == null) {
+            Box(Modifier.fillMaxWidth().height(132.dp), contentAlignment = Alignment.Center) {
+                Text(emptyMessage, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else {
+            Spacer(Modifier.fillMaxWidth().height(136.dp).drawWithCache {
+                val inset = 10.dp.toPx()
+                val w = (size.width - 2 * inset).coerceAtLeast(1f)
+                val h = (size.height - 2 * inset).coerceAtLeast(1f)
+                val paths = data.segments.map { segment ->
+                    segment.map { point -> Offset(inset + w * point.xFraction,
+                        inset + h * (1f - point.value / 100f)) }
+                }
+                val stroke = 2.4.dp.toPx()
+                val gridStroke = 1.dp.toPx()
+                val radius = 3.5.dp.toPx()
+                onDrawBehind {
+                    repeat(5) { i ->
+                        val y = inset + h * i / 4f
+                        drawLine(grid.copy(alpha = 0.5f), Offset(inset, y), Offset(inset + w, y), gridStroke)
+                    }
+                    paths.forEach { points ->
+                        points.zipWithNext().forEach { (a, b) ->
+                            drawLine(lineColor, a, b, strokeWidth = stroke, cap = StrokeCap.Round)
+                        }
+                        if (points.size == 1) drawCircle(lineColor, radius, points.first())
+                    }
+                    val last = paths.lastOrNull()?.lastOrNull()
+                    if (last != null) drawCircle(lineColor, radius, last)
+                }
+            })
+            Text("Histórico • ${data.sourceLabel ?: "Fonte não identificada"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Mín: ${data.minimum?.roundToInt() ?: "N/D"}$unitSuffix", style = MaterialTheme.typography.labelSmall)
+                Text("Última: ${data.lastSample.value.roundToInt()}$unitSuffix", style = MaterialTheme.typography.labelSmall, color = lineColor)
+                Text("Máx: ${data.maximum?.roundToInt() ?: "N/D"}$unitSuffix", style = MaterialTheme.typography.labelSmall)
             }
         }
     }
