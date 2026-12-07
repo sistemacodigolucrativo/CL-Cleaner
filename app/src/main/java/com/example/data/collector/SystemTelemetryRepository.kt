@@ -1293,6 +1293,8 @@ class SystemTelemetryRepository(private val context: Context) {
             if (diagnosticReport != null) {
                 appendLine()
                 appendLine("[DIAGNÓSTICO GERAL — SCORE ${diagnosticReport.healthScorePercent}/100]")
+                appendLine("Diagnóstico executado em: ${formatExecutionTime(diagnosticReport.timestampMillis)}")
+                appendLine("Resultado da última execução; não é uma avaliação em tempo real.")
                 diagnosticReport.checks.forEach {
                     appendLine("- [${it.status.name}] ${it.title}: ${it.measuredValue} (${it.detail})")
                 }
@@ -1300,6 +1302,8 @@ class SystemTelemetryRepository(private val context: Context) {
             if (benchmarkResult != null) {
                 appendLine()
                 appendLine("[BENCHMARK DE DESEMPENHO]")
+                appendLine("Benchmark executado em: ${formatExecutionTime(benchmarkResult.executedAtMillis)}")
+                appendLine("Resultado da última execução; não é uma leitura em tempo real.")
                 appendLine("Score Total: ${benchmarkResult.totalScore} pts")
                 appendLine("CPU: ${benchmarkResult.cpuScore} pts (${benchmarkResult.cpuDurationMs} ms, ${benchmarkResult.cpuOpsPerSecond} ops/s)")
                 appendLine("Memória: ${String.format(Locale.US, "%.1f", benchmarkResult.memoryBandwidthMbPerSec)} MB/s")
@@ -1309,6 +1313,10 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine(appContext.getString(R.string.project_credit))
         }
     }
+
+    private fun formatExecutionTime(timeMillis: Long): String =
+        if (timeMillis > 0L) SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(timeMillis))
+        else "Não disponível"
 
     private fun isPrime(n: Int): Boolean {
         if (n < 2) return false
