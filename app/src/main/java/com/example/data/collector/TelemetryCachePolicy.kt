@@ -92,6 +92,16 @@ internal fun storageAtPublication(storage: StorageSnapshot, nowMs: Long): Storag
     )
 }
 
+/** Time to the next storage expiry; no timer is needed when no reading is current. */
+internal fun nextStorageExpiryDelay(storage: StorageSnapshot, nowMs: Long): Long? {
+    val readings = listOfNotNull(storage.internalReading as? MetricReading.Available<*>) +
+        storage.volumes.mapNotNull { it.usageReading }
+    return readings.mapNotNull { reading ->
+        if (reading.currentValueAt(nowMs) == null) null
+        else reading.validForMs - (nowMs - reading.sampledAt.elapsedRealtimeMs)
+    }.minOrNull()
+}
+
 internal fun thermalAtPublication(thermal: ThermalSnapshot, zones: List<TimedThermalZone>,
                                   primaryKey: String?, headroom: TimedHeadroom?, batteryTemp: Float?,
                                   batterySampleAtMs: Long, nowMs: Long, ttlMs: Long): ThermalSnapshot {

@@ -614,8 +614,9 @@ private fun KernelScaffold(
         ) {
             composable(KernelDestination.OVERVIEW.route) {
                 val systemState by viewModel.systemState.collectAsStateWithLifecycle()
+                val currentStorage = rememberCurrentStorage(systemState.storage)
                 DashboardScreen(
-                    state = systemState,
+                    state = systemState.copy(storage = currentStorage),
                     isMonitoringPaused = isPaused,
                     onNavigateToRam = navToRam,
                     onNavigateToCpu = navToCpu,
@@ -635,7 +636,8 @@ private fun KernelScaffold(
             }
             composable(KernelDestination.STORAGE.route) {
                 val systemState by viewModel.systemState.collectAsStateWithLifecycle()
-                StorageScreen(state = systemState)
+                val currentStorage = rememberCurrentStorage(systemState.storage)
+                StorageScreen(state = systemState.copy(storage = currentStorage))
             }
             composable(KernelDestination.BATTERY.route) {
                 val systemState by viewModel.systemState.collectAsStateWithLifecycle()

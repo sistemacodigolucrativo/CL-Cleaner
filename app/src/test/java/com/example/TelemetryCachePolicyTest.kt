@@ -13,6 +13,7 @@ import com.example.data.collector.headroomAfterCancellation
 import com.example.data.collector.ramDetailsAtPublication
 import com.example.data.collector.cpuAtPublication
 import com.example.data.collector.storageAtPublication
+import com.example.data.collector.nextStorageExpiryDelay
 import com.example.data.collector.thermalAtPublication
 import com.example.data.model.CpuCoreInfo
 import com.example.data.model.CpuSnapshot
@@ -137,6 +138,29 @@ class TelemetryCachePolicyTest {
         assertEquals(0L, expired.internalTotalBytes)
         assertTrue(expired.volumes.isEmpty())
         assertNotNull(expired.internalReading)
+    }
+
+    @Test fun storageExpiryTimerUsesOriginalTimeAndStopsAfterExpiry() {
+        val sample = requireNotNull(StorageCapacitySample.create(100L, 50L,
+            MetricInstance.StorageVolume("primary"), MetricSampleTime(100L, 1000L), 1000L))
+        val state = StorageSnapshot(internalTotalBytes = 100L, internalAvailableBytes = 50L,
+            internalUsedBytes = 50L, internalUsedPercent = 50f, usageAvailable = true,
+            internalReading = sample.usage, volumes = listOf(sample.toVolume("Data", "/data", true)))
+        assertEquals(1000L, nextStorageExpiryDelay(state, 100L) ?: -1L)
+        assertEquals(1L, nextStorageExpiryDelay(state, 1099L) ?: -1L)
+        assertNull(nextStorageExpiryDelay(state, 1100L))
+        assertNull(nextStorageExpiryDelay(state, 99L))
+        assertFalse(storageAtPublication(state, 1100L).usageAvailable)
+        assertTrue(storageAtPublication(state, 1100L).volumes.isEmpty())
+
+        val secondary = requireNotNull(StorageCapacitySample.create(200L, 80L,
+            MetricInstance.StorageVolume("secondary"), MetricSampleTime(200L, 1100L), 2000L))
+        val withSecondary = state.copy(volumes = state.volumes + secondary.toVolume("Other", "/other", false))
+        assertEquals(1L, nextStorageExpiryDelay(withSecondary, 1099L) ?: -1L)
+        val afterPrimaryExpiry = storageAtPublication(withSecondary, 1100L)
+        assertFalse(afterPrimaryExpiry.usageAvailable)
+        assertEquals(listOf("Other"), afterPrimaryExpiry.volumes.map { it.name })
+        assertEquals(1100L, nextStorageExpiryDelay(withSecondary, 1100L) ?: -1L)
     }
 
     @Test fun thermalAndHeadroomCannotExpireWhileOtherCollectorsRun() {
