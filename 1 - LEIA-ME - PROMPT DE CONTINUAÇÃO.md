@@ -1,5 +1,11 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Atualização de continuidade — CI do teste integrado concluído (07/12/2026)
+
+A [execução 47654421478](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47654421478), tentativa 1, commit `3620061b0700d4fdab153e690f7be845e7ead5bc`, concluiu com SUCCESS; job 146097465082 e suas etapas, incluindo testes unitários/lint, build e emulador de 16 KB, foram aprovados. Logs registram cinco grupos de runtime PASS e rede sintética PASS (12 requisições). Artefatos: evidências 15990211633 e APK de homologação 15990231052. A execução dos testes individuais não foi inspecionada neste checkpoint; consultar os relatórios antes de afirmar contagens ou resultado específico do teste integrado.
+
+Comparação GitHub entre o commit testado e `8031087333cf969e87dc7ccacac1410efd6e0a1b` mostra um commit posterior exclusivamente em arquivos Markdown. O resultado não conclui a ET-01.04: continuam pendentes a verificação individual do teste, a validade temporal das métricas globais e em pausa, cenários de cancelamento e a ordenação concorrente. Contagem formal permanece ET-01 3/6 e plano 3/44, sem homologação física ou formal. Não presumir publicação, merge ou release.
+
 ## Checkpoint ET-01.04 — cancelamento validado em CI e teste integrado em execução (06/12/2026)
 
 Este checkpoint prevalece sobre estados anteriores; histórico preservado. Titular autorizou continuidade da ET-01.
