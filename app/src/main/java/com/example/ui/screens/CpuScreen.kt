@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.model.SystemOverviewState
+import com.example.data.model.MetricReading
 import com.example.ui.components.CircularTelemetryGauge
 import com.example.ui.components.KernelCard
 import com.example.ui.components.LinearMetricBar
@@ -36,6 +37,7 @@ import com.example.ui.components.TelemetrySpecRow
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalKernelXColors
 import kotlin.math.roundToInt
+import java.util.Locale
 
 @Composable
 fun CpuScreen(
@@ -61,7 +63,7 @@ fun CpuScreen(
                     SectionHeader(
                         title = "Processador (CPU)",
                         icon = Icons.Rounded.DeveloperBoard,
-                        badgeText = "${cpu.coreCount} NÚCLEOS"
+                        badgeText = "${cpu.coreCount} DISP. APP"
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(
@@ -70,7 +72,7 @@ fun CpuScreen(
                     ) {
                         CircularTelemetryGauge(
                             progress = cpu.usagePercent,
-                            title = "CARGA CPU",
+                            title = "CPU GLOBAL",
                             centerValueText = cpu.usagePercent?.let { "${it.roundToInt()}%" } ?: "N/D",
                             subtitleText = cpu.architecture,
                             size = 136.dp,
@@ -117,6 +119,31 @@ fun CpuScreen(
 
             item {
                 KernelCard {
+                    SectionHeader(title = "Métricas independentes da CPU", icon = Icons.Rounded.Speed)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    fun loadLabel(reading: MetricReading<Double>?): String =
+                        (reading as? MetricReading.Available<Double>)?.value?.let { String.format(Locale.US, "%.2f", it) }
+                            ?: "Não disponível"
+                    TelemetrySpecRow("Carga média 1 min", loadLabel(cpu.loadAverageOne))
+                    TelemetrySpecRow("Carga média 5 min", loadLabel(cpu.loadAverageFive))
+                    TelemetrySpecRow("Carga média 15 min", loadLabel(cpu.loadAverageFifteen))
+                    Text("Load average (/proc/loadavg): média de tarefas, não é percentagem de CPU.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val own = (cpu.processUsageReading as? MetricReading.Available<Float>)?.value
+                    TelemetrySpecRow("CPU deste processo", own?.let { String.format(Locale.US, "%.1f%%", it) } ?: "Não disponível")
+                    val window = cpu.processWindowMs
+                    if (own != null && window != null) {
+                        Text("Janela: $window ms • capacidade normalizada a ${cpu.processProcessorCount} processadores disponíveis ao app.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TelemetrySpecRow("Topologia descoberta", cpu.topologySourceLabel)
+                    TelemetrySpecRow("IDs identificados", cpu.cores.joinToString(", ") { it.coreIndex.toString() }.ifBlank { "Não disponível" })
+                }
+            }
+
+            item {
+                KernelCard {
                     SectionHeader(
                         title = "Unidade Gráfica (GPU)",
                         icon = Icons.Rounded.Layers,
@@ -140,7 +167,7 @@ fun CpuScreen(
                     val anyFreqAvailable = cpu.cores.any { it.currentFreqKhz != null || it.maxFreqKhz != null }
                     if (!anyFreqAvailable) {
                         Text(
-                            text = "As frequências em /sys/devices/system/cpu/ estão protegidas pelas políticas SELinux deste dispositivo.",
+                            text = "Frequências não obtidas nesta leitura; a fonte pode estar ausente, restrita ou expirada.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -163,8 +190,8 @@ fun CpuScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             StatusBadge(
-                                text = if (core.isOnline) "ONLINE" else "OFFLINE",
-                                color = if (core.isOnline) ext.cyberGreen else ext.amberAlert
+                                text = if (!core.onlineKnown) "DESCONHECIDO" else if (core.isOnline) "ONLINE" else "OFFLINE",
+                                color = if (core.onlineKnown && core.isOnline) ext.cyberGreen else ext.amberAlert
                             )
                         }
                         Text(
@@ -177,9 +204,10 @@ fun CpuScreen(
                         )
                     }
 
-                    val ratioPct = (core.utilizationRatio ?: 0f) * 100f
-                    if (core.currentFreqKhz != null && core.maxFreqKhz != null) {
+                    val ratioPct = core.utilizationRatio?.times(100f)
+                    if (ratioPct != null) {
                         Spacer(modifier = Modifier.height(8.dp))
+                        Text("Posição na escala de frequência (não utilização)", style = MaterialTheme.typography.labelSmall)
                         LinearMetricBar(progressPercent = ratioPct, heightDp = 7)
                     }
 

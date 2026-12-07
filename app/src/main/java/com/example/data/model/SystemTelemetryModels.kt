@@ -48,15 +48,16 @@ data class CpuCoreInfo(
     val currentFreqKhz: Long?,
     val minFreqKhz: Long?,
     val maxFreqKhz: Long?,
-    val isOnline: Boolean
+    val isOnline: Boolean,
+    val onlineKnown: Boolean = true
 ) {
     val utilizationRatio: Float?
         get() {
             val cur = currentFreqKhz ?: return null
             val max = maxFreqKhz ?: return null
-            val min = minFreqKhz ?: 0L
-            if (max <= min) return null
-            return ((cur - min).toFloat() / (max - min).toFloat()).coerceIn(0f, 1f)
+            val min = minFreqKhz ?: return null
+            if (min < 0L || max <= min || cur !in min..max) return null
+            return ((cur - min).toDouble() / (max - min).toDouble()).toFloat()
         }
 }
 
@@ -78,7 +79,15 @@ data class CpuSnapshot(
     val usagePercent: Float? = null,
     val usageSourceLabel: String = "A recolher...",
     val cores: List<CpuCoreInfo> = emptyList(),
-    val gpu: GpuInfo = GpuInfo()
+    val gpu: GpuInfo = GpuInfo(),
+    val globalUsageReading: MetricReading<Float>? = null,
+    val loadAverageOne: MetricReading<Double>? = null,
+    val loadAverageFive: MetricReading<Double>? = null,
+    val loadAverageFifteen: MetricReading<Double>? = null,
+    val processUsageReading: MetricReading<Float>? = null,
+    val processWindowMs: Long? = null,
+    val processProcessorCount: Int? = null,
+    val topologySourceLabel: String = "Não disponível"
 )
 
 @Immutable

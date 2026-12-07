@@ -88,7 +88,9 @@ internal fun SystemOverviewState.currentAt(now: Long): SystemOverviewState {
     val memory = if (live) ramDetailsAtPublication(ram, t.details, now, RAM_DETAILS_CACHE_TTL_MS)
         else RamSnapshot(processVisibilityNote = "Leitura expirada. Atualize o painel.")
     val processor = cpuAtPublication(cpu, t.cores, now, CORE_FREQ_CACHE_TTL_MS).let {
-        if (live) it else it.copy(usagePercent = null, usageSourceLabel = "Leitura expirada")
+        if (live) it else it.copy(usagePercent = null, usageSourceLabel = "Leitura expirada",
+            globalUsageReading = null, loadAverageOne = null, loadAverageFive = null,
+            loadAverageFifteen = null, processUsageReading = null, processWindowMs = null)
     }
     val power = if (live) battery else BatterySnapshot(statusLabel = "Leitura expirada")
     val disk = storageAtPublication(storage, now)
