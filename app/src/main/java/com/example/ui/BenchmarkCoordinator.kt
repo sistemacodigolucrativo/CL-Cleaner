@@ -52,9 +52,9 @@ internal class BenchmarkCoordinator(
             }
 
             mutableState.value = BenchmarkUiState.Completed(result)
+            if (!canRefresh()) return@launch
+            val publicationToken = publicationGate?.begin()
             try {
-                if (!canRefresh()) return@launch
-                val publicationToken = publicationGate?.begin()
                 val snapshot = collect()
                 currentCoroutineContext().ensureActive()
                 if (canRefresh()) {
@@ -66,6 +66,8 @@ internal class BenchmarkCoordinator(
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
                 recordRefreshFailure(e)
+            } finally {
+                if (publicationToken != null) publicationGate?.finish(publicationToken)
             }
         }
         job = next

@@ -11,6 +11,13 @@ internal class SnapshotPublicationGate {
 
     fun begin(): Token = Token().also { current = it }
 
+    // Polling cannot supersede an explicit request already collecting.
+    fun beginPeriodic(): Token? = if (current == null) begin() else null
+
+    fun finish(token: Token) {
+        if (current === token) current = null
+    }
+
     fun invalidate() {
         current = null
     }
