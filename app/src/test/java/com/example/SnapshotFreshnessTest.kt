@@ -45,4 +45,17 @@ class SnapshotFreshnessTest {
         assertEquals(39f, reduced.currentAt(3999L).thermal.deviceTempCelsius)
         assertNull(reduced.currentAt(4000L).thermal.deviceTempCelsius)
     }
+
+    @Test fun batteryThermalFallbackExpiresAtItsOwnDeadlineWithoutNewEmission() {
+        val raw = SystemOverviewState(
+            battery = BatterySnapshot(levelPercent = 73, temperatureCelsius = 44f),
+            sampleTimes = SampleTimes(started = 1000L)
+        )
+        assertEquals(1L, raw.nextExpiry(3999L))
+        assertEquals(44f, raw.currentAt(3999L).thermal.deviceTempCelsius)
+        val expired = raw.currentAt(4000L)
+        assertNull(expired.thermal.deviceTempCelsius)
+        assertEquals(73, expired.battery.levelPercent)
+        assertEquals(7000L, expired.nextExpiry(4000L))
+    }
 }

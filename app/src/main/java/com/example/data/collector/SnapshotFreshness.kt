@@ -116,6 +116,8 @@ internal fun SystemOverviewState.nextExpiry(now: Long): Long? {
     }
     sampleTimes?.let {
         add(it.started, LIVE_MS)
+        // The thermal battery fallback expires sooner than the battery's own reading.
+        if (battery.temperatureCelsius != null) add(it.started, THERMAL_FULL_SCAN_TTL_MS)
         add(it.details, RAM_DETAILS_CACHE_TTL_MS)
         add(it.cores, CORE_FREQ_CACHE_TTL_MS)
         add(it.headroom, THERMAL_FULL_SCAN_TTL_MS)
