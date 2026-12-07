@@ -362,7 +362,12 @@ class SystemTelemetryRepository(private val context: Context) {
             buffersBytes = procMem["Buffers"],
             activeProcesses = processes,
             processVisibilityNote = processNote,
-            usageAvailable = pair != null
+            usageAvailable = pair != null,
+            usageSource = when {
+                pair == null -> null
+                frameworkPair != null -> MetricSource.ACTIVITY_MANAGER
+                else -> MetricSource.PROC_MEMINFO
+            }
         )
         if (needFreshDetails) {
             lastRamDetails = snapshot

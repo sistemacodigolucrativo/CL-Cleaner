@@ -130,11 +130,29 @@ def verify_initial_launch():
         (OUT / "initial-launch-failure.txt").write_text(
             f"{first_error}\nPackages: {sorted(packages)}\n", encoding="utf-8")
         launcher = "com.google.android.apps.nexuslauncher"
-        # Do not recover a recorded app crash, including a native process crash.
+        # A system dialog may obscure the resumed app. Recover only the explicitly
+        # identified unrelated Pixel Launcher ANR observed in CI 47871774357.
+        events = adb("logcat", "-b", "events", "-d")
+        anrs = [line for line in events.splitlines() if "am_anr" in line]
+        (OUT / "initial-launch-anrs.txt").write_text("\n".join(anrs), encoding="utf-8")
         app_crash = PKG in crashes
-        if launcher not in packages or PKG in packages or app_crash:
+        app_anr = any(PKG in line for line in anrs)
+        launcher_dialog = any(n.get("package") == "android"
+                              and n.get("resource-id") == "android:id/alertTitle"
+                              and n.get("text") == "Pixel Launcher isn't responding" for n in nodes)
+        target_resumed = any(PKG + "/com.example.MainActivity" in line
+                             for line in activity.splitlines() if "ResumedActivity" in line)
+        if PKG in packages or app_crash or app_anr:
             raise
-        print("Initial launch interrupted at Android launcher; one bounded retry.", flush=True)
+        if launcher_dialog and target_resumed:
+            close = [bounds(n) for n in nodes if n.get("package") == "android"
+                     and n.get("resource-id") == "android:id/aerr_close" and bounds(n)]
+            assert len(close) == 1, "Unrelated launcher dialog could not be identified safely"
+            b = close[0]
+            shell("input", "tap", str((b[0]+b[2])//2), str((b[1]+b[3])//2))
+        elif launcher not in packages:
+            raise
+        print("Initial launch interrupted by Android launcher; one bounded retry.", flush=True)
         time.sleep(2)
         launch()
         node, _ = wait_find("Visão Geral", top=True)
@@ -143,6 +161,9 @@ def verify_initial_launch():
         retry_crashes = adb("logcat", "-b", "crash", "-d")
         (OUT / "retry-launch-crashes.txt").write_text(retry_crashes, encoding="utf-8")
         assert PKG not in retry_crashes, "Target app crash recorded during launch retry"
+        retry_anrs = [line for line in adb("logcat", "-b", "events", "-d").splitlines() if "am_anr" in line]
+        (OUT / "retry-launch-anrs.txt").write_text("\n".join(retry_anrs), encoding="utf-8")
+        assert not any(PKG in line for line in retry_anrs), "Target app ANR recorded during launch retry"
 
 def navigate(title):
     tap("Abrir menu de navegação")

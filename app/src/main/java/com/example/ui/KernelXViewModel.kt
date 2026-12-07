@@ -2,6 +2,7 @@ package com.example.ui
 
 import android.app.Application
 import android.net.Uri
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.collector.SystemTelemetryRepository
@@ -19,6 +20,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +78,19 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
     private val _activeTelemetryScope = MutableStateFlow(TelemetryScope.OVERVIEW)
     private val _isForeground = MutableStateFlow(true)
+    // All producers publish on the ViewModel main context, through one shared gate.
+    private val publicationGate = SnapshotPublicationGate()
+    private val history = SnapshotHistoryCoordinator()
+
+    private fun publishSnapshot(snapshot: SystemOverviewState) {
+        val now = SystemClock.elapsedRealtime()
+        val accepted = history.accept(snapshot, now)
+        _systemState.value = if (_isMonitoringPaused.value) history.breakSeries(accepted, now) else accepted
+    }
+
+    private fun breakHistory() {
+        _systemState.value = history.breakSeries(_systemState.value, SystemClock.elapsedRealtime())
+    }
 
     private val _diagnosticState = MutableStateFlow<DiagnosticUiState>(DiagnosticUiState.Idle)
     val diagnosticState: StateFlow<DiagnosticUiState> = _diagnosticState.asStateFlow()
@@ -84,9 +99,11 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         scope = viewModelScope,
         run = telemetryRepo::runFullBenchmark,
         collect = { telemetryRepo.collectSnapshot(scope = _activeTelemetryScope.value, forceRefresh = true) },
-        publishSnapshot = { _systemState.value = it },
+        publishSnapshot = ::publishSnapshot,
         recordBenchmarkFailure = { errorReport.record(LocalErrorReport.Operation.BENCHMARK, it) },
-        recordRefreshFailure = { errorReport.record(LocalErrorReport.Operation.REFRESH, it) }
+        recordRefreshFailure = { errorReport.record(LocalErrorReport.Operation.REFRESH, it) },
+        publicationGate = publicationGate,
+        canRefresh = { _isForeground.value && _activeTelemetryScope.value != TelemetryScope.STATIC }
     )
     val benchmarkState: StateFlow<BenchmarkUiState> = benchmarks.state
 
@@ -112,8 +129,9 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         initialScope = _activeTelemetryScope.value,
         initialForeground = _isForeground.value,
         collect = { telemetryScope -> telemetryRepo.collectSnapshot(scope = telemetryScope, forceRefresh = true) },
-        publish = { _systemState.value = it },
-        recordFailure = { errorReport.record(LocalErrorReport.Operation.REFRESH, it) }
+        publish = ::publishSnapshot,
+        recordFailure = { errorReport.record(LocalErrorReport.Operation.REFRESH, it) },
+        publicationGate = publicationGate
     )
     private var initialBurstDone = false
 
@@ -138,6 +156,24 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    private fun pollingAllowed(scope: TelemetryScope): Boolean =
+        _isForeground.value && !_isMonitoringPaused.value &&
+            _activeTelemetryScope.value == scope && scope != TelemetryScope.STATIC
+
+    private suspend fun collectPeriodic(scope: TelemetryScope) {
+        if (!pollingAllowed(scope)) return
+        val token = publicationGate.beginPeriodic() ?: return
+        try {
+            val snapshot = telemetryRepo.collectSnapshot(scope = scope)
+            currentCoroutineContext().ensureActive()
+            if (pollingAllowed(scope)) publicationGate.publishIfCurrent(token) {
+                publishSnapshot(snapshot)
+            }
+        } finally {
+            publicationGate.finish(token)
+        }
+    }
+
     private fun startSmartTelemetryLoop() {
         viewModelScope.launch {
             val intervalFlow = preferences.map { it.samplingIntervalMs.coerceIn(750L, 5000L) }.distinctUntilChanged()
@@ -158,26 +194,28 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
                     try {
                     // Immediate sample for the newly active foreground/scope
-                    _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
+                    collectPeriodic(cfg.scope)
 
                     // Second fast delta sample on first startup so CPU % from /proc/stat appears immediately
                     if (!initialBurstDone) {
                         initialBurstDone = true
                         delay(350L)
                         if (currentCoroutineContext().isActive) {
-                            _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
+                            collectPeriodic(cfg.scope)
                         }
                     }
 
                     while (currentCoroutineContext().isActive) {
                         delay(cfg.intervalMs)
                         if (currentCoroutineContext().isActive) {
-                            _systemState.value = telemetryRepo.collectSnapshot(scope = cfg.scope)
+                            collectPeriodic(cfg.scope)
                         }
                     }
                     } catch (e: CancellationException) { throw e }
                     catch (e: Exception) {
                         errorReport.record(LocalErrorReport.Operation.MONITORING, e)
+                        publicationGate.invalidate()
+                        breakHistory()
                         _isMonitoringPaused.value = true
                     }
                 }
@@ -186,12 +224,16 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
 
     fun setActiveTelemetryScope(scope: TelemetryScope) {
         if (_activeTelemetryScope.value == scope) return
+        publicationGate.invalidate()
+        breakHistory()
         manualRefresh.updateContext(scope, _isForeground.value)
         _activeTelemetryScope.value = scope
     }
 
     fun setAppForeground(inForeground: Boolean) {
         if (_isForeground.value == inForeground) return
+        publicationGate.invalidate()
+        breakHistory()
         manualRefresh.updateContext(_activeTelemetryScope.value, inForeground)
         _isForeground.value = inForeground
     }
@@ -201,6 +243,8 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun toggleMonitoringPaused() {
+        publicationGate.invalidate()
+        breakHistory()
         _isMonitoringPaused.value = !_isMonitoringPaused.value
     }
 
@@ -208,19 +252,24 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
         if (_diagnosticState.value is DiagnosticUiState.Running) return
         viewModelScope.launch {
             _diagnosticState.value = DiagnosticUiState.Running
+            val token = publicationGate.begin()
             try {
             val latest = telemetryRepo.collectSnapshot(
                 scope = TelemetryScope.DIAGNOSTICS,
                 forceRefresh = true,
                 includeGpu = true
             )
-            _systemState.value = latest
+            currentCoroutineContext().ensureActive()
+            publicationGate.publishIfCurrent(token) { publishSnapshot(latest) }
             val report = telemetryRepo.runFullDiagnostics(latest)
+            currentCoroutineContext().ensureActive()
             _diagnosticState.value = DiagnosticUiState.Completed(report)
             } catch (e: CancellationException) { _diagnosticState.value = DiagnosticUiState.Idle; throw e }
             catch (e: Exception) {
                 errorReport.record(LocalErrorReport.Operation.DIAGNOSTICS, e)
                 _diagnosticState.value = DiagnosticUiState.Error
+            } finally {
+                publicationGate.finish(token)
             }
         }
     }
