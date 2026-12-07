@@ -1,5 +1,9 @@
 [Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
 
+## Ciclo PMCE 003 — F01 / L02-L03 — 07/12/2026
+
+Decisão provisória: histórico de snapshots efetivamente publicados (não resultados rejeitados), 48 eventos por série; CPU global limitada a /proc/stat; origem da RAM preservada, renderização segmentada por identidade e tempo. Polling não supersede operação explícita; liberação de token no finally sem apagar token alheio. Manter transição de campos legados até migração dos consumidores. Recuperação de falha inicial externa exclusivamente em emulador descartável, sem tolerar ANR/crash do aplicativo. Ver [20](20%20-%20PROGRESSO%20DO%20PROJETO.md#ciclo-pmce-003--f01--l02-l03--07122026); aprovação definitiva pendente de CI integrado.
+
 ## Ciclo PMCE 002 — F01 / L02 — 07/12/2026
 
 Decisão provisória de preparação: separar a validade de consumidores da integração ET-01.05; manter histórico e gate em WIP, usando identidade quantidade/origem/instância/qualidade, tempo monotônico original, separação explícita de lacunas e gate compartilhado de publicação. Preparar por último pedido, invalidando contexto em pausa/navegação/segundo plano. Revisar possível supressão de refresh por coleta periódica e concorrência real antes de aceite. Resultados do benchmark preservados mesmo se atualização posterior não puder publicar. Resultados de diagnóstico/benchmark passados devem indicar data e natureza histórica. Não constitui aprovação definitiva, nem mudança de requisitos. Evidências, limites e retomada no [documento 20](20%20-%20PROGRESSO%20DO%20PROJETO.md).

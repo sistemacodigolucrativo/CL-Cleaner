@@ -1,5 +1,11 @@
 [Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
 
+## Ciclo PMCE 003 — F01 / L02-L03 — 07/12/2026
+
+Conferir tentativa 2 do CI 47871774357 (mesmo SHA), artefatos e cobertura. Após gate .04, rever diff e transferir os blobs do candidato `8882bb9978e9a06960d27f977abd32bc711c0c4f` sobre o HEAD atual de correcoes, preservando documentação e demais alterações; nunca mover ref para trás nem usar merge indiscriminado. CI da revisão integrada obrigatório; conferir cenários de concorrência, cancelamento, lacunas e UI (inclusive CPU numérica), diagnóstico/relatório, regressão das nove rotas, relatório unitário, lint, runtime e artefatos. Fechar .04/.05/.06 e L02/L03/F01 somente com evidência suficiente. ET-02/03/04 não liberadas.
+
+Evidências e limitações no [documento 20](20%20-%20PROGRESSO%20DO%20PROJETO.md). Candidato preservado em wip/f01-candidato; sem aceite da F01.
+
 ## Ciclo PMCE 002 — F01 / L02 — 07/12/2026
 
 - Revisão de produto `6e3bbdde425843cc19f96e88b8c2481ca021f629`: [run 47859798487](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47859798487) SUCCESS; job 146770506117, unitários/lint/build/16 KB e 6 grupos de runtime PASS (incluindo armazenamento em pausa), rede sintética 12 requisições PASS. Artefatos 16079647411 (evidências) e 16078481080 (APK candidato); logs consultados, XML individual não inspecionado neste ciclo. Sem aceite físico/formal.

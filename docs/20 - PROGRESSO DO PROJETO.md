@@ -2,6 +2,33 @@
 
 # Estado único de execução
 
+## Corte de 07/12/2026 — ciclo 003
+
+Última revisão com CI integrado aprovado: b4d9965, run 47867663829 tentativa 2 SUCCESS. Revisão oficial de produto: `88cdd85463445d227356c773e3f54fea7399f739`, run 47871774357 tentativa 1 bloqueada no emulador por ANR externo; tentativa 2 IN_PROGRESS (Preparar APK Release para homologação física). Candidato F01 integrado em WIP: `8882bb9978e9a06960d27f977abd32bc711c0c4f` (sem CI Android).
+
+| Escopo | Estado |
+|---|---|
+| F01 / L01 | ET-01.01–.03 fechadas conforme estado anterior. |
+| F01 / L02 | .04 integrada em correcoes, aceite pendente de runtime; .05 integração proposta no candidato isolado, sem CI. |
+| F01 / L03 | .06 aguarda gate integrado. |
+| F02–F04 | Dependências não satisfeitas. |
+| Achados | 0/25 encerrados; AT-24 transversal, AT-25 suspenso. |
+
+Progresso formal permanece 3/44 (6,82%), 1/12 lotes, 0/4 fases. Sem homologação física/formal ou release. Não contar trabalho WIP como fechado.
+
+## Ciclo PMCE 003 — F01 / L02-L03 — 07/12/2026
+
+- [Run 47867663829](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47867663829), SHA b4d996502f610490e00ca3195ba7c68444c19aba, tentativa 2, job 146803560800: SUCCESS. Artefato 16083283166 baixado e inspecionado: 115 unitários, 0 falhas/ignorados, 7/7 grupos runtime PASS e 12 requisições sintéticas PASS (logs). APK candidato 16081929716. Fixture de bateria e RAM observadas, porém CPU já constava "Não disponível" antes da pausa; não atribuir ao emulador teste de expiração de CPU numérica.
+- [Commit 88cdd85](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/88cdd85463445d227356c773e3f54fea7399f739), 5 arquivos: integrar a preparação .04, marcar data/natureza histórica de diagnóstico e benchmark e agendar também TTL de 3 s do fallback térmico de bateria. [Run 47871774357](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47871774357), tentativa 1, job 146812863343: 119 unitários, 0 falhas/ignorados; lint, build, 16 KB e rede sintética PASS, runtime FAILURE na inicialização. Artefato 16084515647 inspecionado: XMLs 013–015 mostram diálogo "Pixel Launcher isn't responding", pacote android; MainActivity do CL-Cleaner retomada em dumpsys, nenhum crash registrado no artefato. Os demais grupos ficaram BLOCKED; não inferir aceite. Retry do mesmo SHA solicitado com sucesso, job 146818104951, tentativa 2, última consulta IN_PROGRESS (Preparar APK Release para homologação física).
+
+[Candidato isolado wip/f01-candidato](https://github.com/sistemacodigolucrativo/CL-Cleaner/tree/wip/f01-candidato), SHA `8882bb9978e9a06960d27f977abd32bc711c0c4f`, filho direto de `88cdd85463445d227356c773e3f54fea7399f739`, 22 arquivos. Integração proposta: coleta aceita alimenta histórico RAM identificado (ActivityManager ou /proc/meminfo) e CPU global exclusivamente /proc/stat, lacunas por ausência, pausa e mudança de contexto/fonte, tempo original, máximo 48 eventos por série, gráficos segmentados em quatro consumidores com rótulo histórico e não "Atual". Gate único para quatro produtores, tokens liberados em finally, polling não supersede coleta explícita; resultados de benchmark preservados. Inclui 19 testes JUnit/Robolectric propostos (4 histórico, 1 adaptador, 3 projeção, 6 gate, 3 coordenador, 2 UI). Teste UI de CPU numérica por fixture, não medição física. Teste de lançamento mantém o gate e recupera uma única vez apenas diálogo externo de Pixel Launcher explicitamente identificado, se app retomado e sem ANR/crash registrado do app; não altera workflow ou seus gatilhos. Código reconciliado com ET-01.04 sem merge de branches antigas. Testes locais executados neste ciclo: Kotlin/JVM, gate (blob 5f17785f2831a251983c1ecab30e2c0af6ce6b0e), histórico (35e7797720912f96214999ab307a2dbee2983580), projeção (6ff3cf227f5f6ec314a83c75e4652af287d74129) e coordenador (c8def6619182e946ee0a5ea1d9b9049c09d8111d); hashes exatos comparados, harness PASS; projeção/coordenador exercitados com modelos e adaptador de validade substitutos, sem Android/Compose/JUnit. Nenhuma aprovação integrada atribuída ao candidato.
+
+Conferir tentativa 2 do CI 47871774357 (mesmo SHA), artefatos e cobertura. Após gate .04, rever diff e transferir os blobs do candidato `8882bb9978e9a06960d27f977abd32bc711c0c4f` sobre o HEAD atual de correcoes, preservando documentação e demais alterações; nunca mover ref para trás nem usar merge indiscriminado. CI da revisão integrada obrigatório; conferir cenários de concorrência, cancelamento, lacunas e UI (inclusive CPU numérica), diagnóstico/relatório, regressão das nove rotas, relatório unitário, lint, runtime e artefatos. Fechar .04/.05/.06 e L02/L03/F01 somente com evidência suficiente. ET-02/03/04 não liberadas.
+
+Verificação de continuidade PMCE: trabalho .04 integrado; alternativas independentes de .05 e testes .06 preparadas; sem lote adicional liberado; CI Android necessário antes da promoção; ambiente local sem SDK/Gradle e Git remoto direto sem DNS, harness JVM executado. Candidato preservado, não perder o trabalho; sem alterações de main/produção. Não registrar .04 ou F01 concluída enquanto o gate estiver pendente. Decisão de manter candidato isolado e correção do teste externo limitada ao laboratório, sem reduzir o gate.
+
+---
+
 ## Corte de 07/12/2026 — ciclo 002
 
 Última revisão de produto comprovada: `6e3bbdd`, CI 47859798487 SUCCESS. Última revisão de testes em correcoes: `b4d996502f610490e00ca3195ba7c68444c19aba`, CI 47867663829 tentativa 1 FAILURE por hierarquia UI indisponível, retry tentativa 2 em andamento no emulador. Sem homologação física ou aceite formal.
@@ -37,6 +64,7 @@ Contagem iniciada na adoção, sem reconstruir ciclos anteriores. O total é o n
 |---|---|---|---|---|---|---|---|---|
 | 001 · 07/12/2026 · documentação PMCE | 0 | 0 | 0 | 0 | Nenhum no escopo | 0 | Escopo documental atendido | F01 / L02 / ET-01.04, conferir diferenças e validade por consumidor |
 | 002 · 07/12/2026 · desenvolvimento F01/L02 | 0 | 2 (ET-01.04; ET-01.05 preparo isolado) | 0 | 1 (F01) | CI tentativa 1 falhou; tentativa 2 em andamento; SDK/Gradle local indisponível | 0 | Gate externo pendente; preparação independente preservada | Conferir run 47867663829, revisar wip/et01-04-consumidores, depois ET-01.05/06 |
+| 003 · 07/12/2026 · fechamento F01 | 0 | 2 (ET-01.04/05) | 0 | 1 (F01) | CI 51 tentativa 1 bloqueada por ANR externo; tentativa 2 IN_PROGRESS (Preparar APK Release para homologação física); sem SDK/Gradle local | 0 | Candidato integrado isolado; gate Android pendente | Conferir run 47871774357; revisar e integrar wip/f01-candidato, CI do SHA integrado e fechar ET-01.06 |
 
 Informar quantidade e IDs distintos quando aplicável. Contar apenas avanços do ciclo. Uma ET trabalhada que termina aberta entra em parciais, uma fechada entra apenas em concluídas. Registrar reaberturas no estado. Fase percorrida exige trabalho efetivo e pode continuar aberta. Identificar bloqueio e condição de liberação. Contar pedidos de decisão ou ação humana, excluindo informes. Vincular provas já registradas.
 
