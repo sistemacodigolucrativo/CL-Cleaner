@@ -1,5 +1,11 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Continuidade ET-01 — segunda tentativa aprovada (07/12/2026)
+
+[Run 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), tentativa 2, job 146606179841, SHA `fb91a0f04bc089825d9e869b3d89e1d94cd04f06`: SUCCESS nas 20 etapas. Artefato 16057002772 inspecionado: 111 testes unitários, zero falhas, zero ignorados; `cancelled repository collection restores previously published caches` passou. Runtime 5/5, incluindo nove rotas e diagnóstico, e rede sintética 12 requisições PASS. APK de homologação 16057366300; sem homologação física/formal. Falha da tentativa 1 e crash do ambiente permanecem registrados separadamente; não se provou sua causa raiz. Resultados não demonstram todos os cenários de cancelamento nem resolvem validade temporal individual e concorrência.
+
+Desde o SHA testado, HEAD da correcoes recebeu somente alterações ao prompt de continuidade (confirmar novo HEAD e comparação antes de integrar). ET-01.04 continua em andamento; ET-01.05 possui proposta isolada não integrada e não testada na branch `wip/et01-05-publicacao`; ET-01.06 pendente. Progresso formal 3/6 e plano 3/44. Sem merge, release ou publicação.
+
 ## Preparação isolada ET-01.05 — controle de publicação (07/12/2026)
 
 Branch [wip/et01-05-publicacao](https://github.com/sistemacodigolucrativo/CL-Cleaner/tree/wip/et01-05-publicacao), HEAD `cb325904c0d7711b09446267db73b78c38def341`, criada a partir de `fecebfe1a5bb9afd9b265f913e38cabe605caf0d`. Inclui `SnapshotPublicationGate` e três testes definidos para pedidos sobrepostos, invalidação de contexto e publicação única. Preparação NÃO integrada à branch correcoes, NÃO compilada e NÃO executada: não protege o ViewModel enquanto desconectada.
