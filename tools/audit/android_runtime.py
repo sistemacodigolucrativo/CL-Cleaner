@@ -198,6 +198,62 @@ def storage_freshness():
     tap("Retomar monitorização")
     wait_find("OCUPADO", exact=False, timeout=40)
 
+def telemetry_freshness():
+    # This test runs only on the disposable emulator guarded by SERIAL and setup().
+    # Establish a known battery fixture, observe actual readings before expiry,
+    # then change screens and background/restore without resuming collection.
+    ram_badges = ("ESTÁVEL", "ATENÇÃO", "CRÍTICO", "MEMÓRIA BAIXA")
+
+    def wait_ram_current(timeout=40):
+        deadline = time.monotonic() + timeout
+        while True:
+            nodes = ui()
+            if any(match(n, badge) for n in nodes for badge in ram_badges):
+                return
+            assert time.monotonic() < deadline, "RAM current reading not observed"
+            time.sleep(1)
+
+    try:
+        shell("dumpsys", "battery", "set", "level", "73")
+        navigate("Bateria")
+        tap("Retomar monitorização")
+        wait_find("73%", timeout=40)
+        navigate("Memória RAM")
+        wait_ram_current()
+        navigate("Processador (CPU)")
+        wait_find("Fonte da medição:", exact=False, timeout=40)
+        # Some kernels do not expose global CPU load; preserve that distinction.
+        source, _ = find("Fonte da medição:", exact=False)
+        (OUT / "cpu-source-before-pause.txt").write_text(
+            source.get("text", "") + " " + source.get("content-desc", ""),
+            encoding="utf-8")
+        navigate("Bateria")
+        wait_find("73%", timeout=40)
+        tap("Pausar monitorização")
+        shell("input", "keyevent", "KEYCODE_HOME")
+        time.sleep(12)
+        launch()
+        wait_find("Bateria", top=True)
+        wait_find("LEITURA EXPIRADA", timeout=30)
+        nodes = ui()
+        assert not any(match(n, "73%") for n in nodes), "Expired battery percentage visible"
+        assert any(match(n, "N/D") for n in nodes), "Battery absence not visible"
+        navigate("Memória RAM")
+        nodes = ui()
+        assert not any(match(n, badge) for n in nodes for badge in ram_badges), \
+            "Expired RAM still classified as current"
+        assert any(match(n, "N/D") for n in nodes), "RAM absence not visible"
+        navigate("Processador (CPU)")
+        wait_find("Fonte da medição: Leitura expirada", timeout=30)
+        navigate("Bateria")
+        shell("dumpsys", "battery", "set", "level", "74")
+        tap("Retomar monitorização")
+        wait_find("74%", timeout=40)
+        navigate("Memória RAM")
+        wait_ram_current()
+    finally:
+        shell("dumpsys", "battery", "reset")
+
 def diagnostics():
     navigate("Diagnóstico")
     tap("Executar Diagnóstico Geral")
@@ -273,6 +329,7 @@ def backup():
 record("install_launch_16kb", setup)
 if results[0]["status"] == "PASS":
     for name, fn in (("nine_routes", routes), ("storage_freshness_pause_resume", storage_freshness),
+                     ("telemetry_freshness_pause_background_resume", telemetry_freshness),
                      ("diagnostics_benchmark_share_cancel", diagnostics),
                      ("privacy_dialog", privacy), ("manual_backup_picker_cancel_reset", backup)):
         # Recover clean activity state after an earlier failure, preserving app preferences.
@@ -287,7 +344,7 @@ if results[0]["status"] == "PASS":
             print("Restart warning: " + str(e), flush=True)
         record(name, fn)
 else:
-    for name in ("nine_routes", "storage_freshness_pause_resume", "diagnostics_benchmark_share_cancel", "privacy_dialog", "manual_backup_picker_cancel_reset"):
+    for name in ("nine_routes", "storage_freshness_pause_resume", "telemetry_freshness_pause_background_resume", "diagnostics_benchmark_share_cancel", "privacy_dialog", "manual_backup_picker_cancel_reset"):
         results.append({"test": name, "status": "BLOCKED", "detail": "Installation or 16 KB environment failed"})
 (OUT / "runtime-results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
 sys.exit(0 if all(r["status"] == "PASS" for r in results) else 1)
