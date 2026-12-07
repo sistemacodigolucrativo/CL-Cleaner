@@ -1,5 +1,11 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## ET-01.04 — expiração visual de armazenamento em validação (07/12/2026)
+
+O candidato [ca77bdd](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484) reavalia idade das leituras de armazenamento exibidas em Visão Geral e Armazenamento, inclusive quando a coleta está pausada: dados vencidos são omitidos no limite do TTL original, com volumes independentes. A verificação agenda a próxima expiração e só opera enquanto o ciclo de vida está STARTED; retomada reavalia os tempos. O estado original e relatório continuam separados. Inclui teste unitário definido para limite, relógio regressivo e expiração independente de volumes; `git diff --check` local passou. Kotlin/Android e testes novos não foram executados localmente.
+
+[Run 47835889538](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47835889538), SHA `ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484`, em andamento na consulta: verificar resultado, relatório individual, lifecycle/pausa, emulador, tentativa e artefatos. Testes unitários dos cálculos não demonstram sozinhos o comportamento Compose ou background; acrescentar validação focal. A mudança não cobre validade por métrica de RAM global, CPU, bateria, diagnóstico ou relatório completo, nem ordenação concorrente. ET-01.04 não concluída; ET-01.05/06 pendentes. Progresso formal 3/6 e 3/44; sem homologação física/formal ou publicação.
+
 ## Atualização ET-01 — validação e continuidade (07/12/2026)
 
 [Run 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), tentativa 2, job 146606179841, SHA `fb91a0f04bc089825d9e869b3d89e1d94cd04f06`: SUCCESS nas 20 etapas. Evidência 16057002772 inspecionada: 111 testes unitários, zero falhas ou ignorados; teste integrado de rollback aprovado. Runtime 5/5; rede sintética 12 requisições PASS. APK 16057366300 destinado à homologação; sem homologação física ou formal. Tentativa 1 falhou em navegação/diagnóstico com erros do sistema do emulador registrados; a causa raiz não foi confirmada.
