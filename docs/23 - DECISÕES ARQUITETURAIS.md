@@ -1,5 +1,11 @@
 [Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
 
+## Ciclo PMCE 007 — integração dos lotes restantes da F02 — 07/12/2026
+
+**L04 / ET-02.01–.05 — gate técnico aprovado:** [CI 54](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47886212387), job 146863876645, SHA 1a92a7aeed4e9a1730912b65dfc1c0c79aa09432, SUCCESS; artefato 16092145550 baixado e inspecionado (relatório HTML de unitários: 153 testes, 0 falhas, 0 ignorados; sete grupos runtime PASS); APK candidato 16088578922; logs confirmam lint, builds, ELF/APK 16 KB e 12 requisições de rede sintética PASS. Evidência cpu-source-before-pause.txt: "/proc/stat indisponível ou restrito", comportamento esperado; testes determinísticos cobrem delta e métricas independentes, não confundir com medição numérica física. L04 fechado tecnicamente nessa revisão; reexecutar regressão no candidato posterior.
+
+L05/L06 integrados na correcoes em 1b5bea9c572012b3b011a6d44db99a1677912077; gates Android/físico pendentes. Sem novo run, consultar documento 20 ciclo 007 para evidência e instruções. Progresso 11/44, 4/12, 1/4. F02 não concluída. Requisitos e matriz originais preservados.
+
 ## Atualização de execução — ciclo PMCE 006 (07/12/2026)
 
 F01: gate técnico integrado ET-01.01–.06 / L01–L03 aprovado no [CI 52](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47877465026), SHA 062f7c3bec5e378811207276a683a9e59a209956, artefato 16086474097, 141 testes/0 falhas/0 ignorados, 7/7 grupos runtime PASS e 12 requisições de rede PASS. Autoriza iniciar L04/L05/L06. Não equivale a homologação física, distribuição, ou encerramento automático de achados AT. Progresso técnico 6/44, 3/12, 1/4.

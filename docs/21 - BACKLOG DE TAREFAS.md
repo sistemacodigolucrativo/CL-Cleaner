@@ -1,5 +1,11 @@
 [Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
 
+## Ciclo PMCE 007 — integração dos lotes restantes da F02 — 07/12/2026
+
+**L04 / ET-02.01–.05 — gate técnico aprovado:** [CI 54](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47886212387), job 146863876645, SHA 1a92a7aeed4e9a1730912b65dfc1c0c79aa09432, SUCCESS; artefato 16092145550 baixado e inspecionado (relatório HTML de unitários: 153 testes, 0 falhas, 0 ignorados; sete grupos runtime PASS); APK candidato 16088578922; logs confirmam lint, builds, ELF/APK 16 KB e 12 requisições de rede sintética PASS. Evidência cpu-source-before-pause.txt: "/proc/stat indisponível ou restrito", comportamento esperado; testes determinísticos cobrem delta e métricas independentes, não confundir com medição numérica física. L04 fechado tecnicamente nessa revisão; reexecutar regressão no candidato posterior.
+
+L05/L06 integrados na correcoes em 1b5bea9c572012b3b011a6d44db99a1677912077; gates Android/físico pendentes. Sem novo run, consultar documento 20 ciclo 007 para evidência e instruções. Progresso 11/44, 4/12, 1/4. F02 não concluída. Requisitos e matriz originais preservados.
+
 ## Ciclo PMCE 006 — gate F01 e integração F02 — 07/12/2026
 
 **F01 — gate técnico concluído (ET-01.05 e .06; L02 e L03):** [CI 47877465026](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47877465026), run 52, job 146832916169, SHA 062f7c3bec5e378811207276a683a9e59a209956, SUCCESS. Artefato 16086474097 baixado e inspecionado: relatório HTML :app:testDebugUnitTest com 141 testes, 0 falhas, 0 ignorados; audit/runtime/runtime-results.json 7/7 PASS (install_launch_16kb, nine_routes, storage_freshness_pause_resume, telemetry_freshness_pause_background_resume, diagnostics_benchmark_share_cancel, privacy_dialog, manual_backup_picker_cancel_reset). Logs confirmam build, lint, ELF/APK 16 KB, 12 requisições sintéticas de rede PASS. APK candidato 16084574593. Testes específicos de histórico/gate/consumidores e CPU numérica por fixture constam no relatório. Aceite técnico da fundação e liberação dos lotes L04/L05/L06 conforme matriz 31; não equivale a homologação física, aceite formal do produto, aprovação de distribuição ou fechamento individual de todos os achados AT.
@@ -59,8 +65,8 @@ Retomada: verificar resultado e logs da tentativa 2 do run 47867663829; distingu
 Selecionar continuamente o trabalho conforme o [PMCE · documento 18](18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md#pmce). A numeração indica prioridade e dependências. Se um item estiver bloqueado, manter sua condição de liberação em 20 e avaliar o restante da fila, inclusive preparação posterior.
 
 1. F01. Gate técnico concluído no CI 52, SHA 062f7c3; preservar evidências, homologação física/formal separada.
-2. F02 L04. Conferir CI 54 (47886212387), SHA 1a92a7a, logs/artefato, fechar ET-02.01–.05 somente com evidência suficiente.
-3. F02 L05/L06. Revisar e reconciliar wip/f02-l05-integracao @ de4ebd2 e wip/f02-l06-integracao @ 8adf7f8 sobre HEAD atual, preservando correção de teste e documentação; executar gates Android e física dirigida conforme matriz.
+2. F02 L04. Gate técnico aprovado no CI 54, SHA 1a92a7a; revalidar regressão no candidato integrado.
+3. F02 L05/L06. Código integrado, candidato 1b5bea9. Conferir novo CI na correcoes; se ausente, iniciar workflow manualmente pelo titular. Inspecionar testes e runtime, corrigir falhas, validar física dirigida (doc 16), fechar ET-03.06/ET-04.05 somente com evidência.
 4. Seguir 19 e 31 até L12. Tratar cada falha como item aberto com evidência, responsável e condição de desbloqueio em 20. Manter pendências externas e de produto anteriores no inventário abaixo até resolução explícita.
 
 > O documento 18 rege os ciclos. Os documentos 19, 20 e 31 regem dependências, progresso e rastreabilidade. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/21%20-%20BACKLOG%20DE%20TAREFAS.md).
