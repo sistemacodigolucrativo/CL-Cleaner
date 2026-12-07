@@ -755,84 +755,64 @@ class SystemTelemetryRepository(private val context: Context) {
     }
 
     private fun collectBatterySnapshot(): BatterySnapshot {
-        val intent = try {
-            appContext.registerReceiver(null, batteryIntentFilter)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null
-        }
+        val intent = try { appContext.registerReceiver(null, batteryIntentFilter) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
         val bm = batteryManager
+        fun property(id: Int): Int? = try {
+            bm?.getIntProperty(id)?.takeUnless { it == Int.MIN_VALUE }
+        } catch (cancelled: CancellationException) { throw cancelled }
+          catch (_: Exception) { null }
+        fun extra(key: String): Int? = intent?.takeIf { it.hasExtra(key) }
+            ?.getIntExtra(key, Int.MIN_VALUE)?.takeUnless { it == Int.MIN_VALUE }
 
-        if (intent == null) {
-            val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                ?.takeIf { it in 0..100 }
-            return BatterySnapshot(levelPercent = cap)
-        }
-
-        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).roundToInt().coerceIn(0, 100) else null
-
-        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-            status == BatteryManager.BATTERY_STATUS_FULL
-
+        val level = batteryLevelPercent(extra(BatteryManager.EXTRA_LEVEL), extra(BatteryManager.EXTRA_SCALE))
+            ?: property(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+        val status = extra(BatteryManager.EXTRA_STATUS)
         val statusLabel = when (status) {
             BatteryManager.BATTERY_STATUS_CHARGING -> "A carregar"
             BatteryManager.BATTERY_STATUS_DISCHARGING -> "Em descarga"
             BatteryManager.BATTERY_STATUS_FULL -> "Carga completa"
             BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Não está a carregar"
-            else -> "Desconhecido"
+            BatteryManager.BATTERY_STATUS_UNKNOWN -> "Desconhecido"
+            else -> "Não disponível"
         }
-
-        val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
-        val chargeSource = when (plugged) {
-            BatteryManager.BATTERY_PLUGGED_AC -> "Adaptador AC"
-            BatteryManager.BATTERY_PLUGGED_USB -> "Porta USB"
-            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Carregamento Sem Fios"
-            BatteryManager.BATTERY_PLUGGED_DOCK -> "Base / Dock"
-            else -> if (isCharging) "Fonte externa" else "Bateria"
+        val plugged = extra(BatteryManager.EXTRA_PLUGGED)
+        val pluggedTypes = listOf(BatteryManager.BATTERY_PLUGGED_AC to "Adaptador AC",
+            BatteryManager.BATTERY_PLUGGED_USB to "Porta USB",
+            BatteryManager.BATTERY_PLUGGED_WIRELESS to "Carregamento Sem Fios",
+            BatteryManager.BATTERY_PLUGGED_DOCK to "Base / Dock")
+        val mask = pluggedTypes.fold(0) { acc, (flag, _) -> acc or flag }
+        val source = when {
+            plugged == null || plugged < 0 -> "Não disponível"
+            plugged == 0 -> "Sem alimentação externa"
+            (plugged and mask.inv()) != 0 -> "Fonte externa não identificada"
+            else -> pluggedTypes.filter { (flag, _) -> (plugged and flag) != 0 }.joinToString(" + ") { it.second }
         }
-
-        val tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
-        val tempCelsius = if (tempRaw != Int.MIN_VALUE && tempRaw > -500 && tempRaw < 2000) {
-            tempRaw / 10f
-        } else null
-
-        val voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1).takeIf { it > 0 }
-
-        val health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)
+        val temp = batteryBroadcastCelsius(extra(BatteryManager.EXTRA_TEMPERATURE))
+            ?.takeIf { it > -50.0 && it < 200.0 }?.toFloat()
+        val health = extra(BatteryManager.EXTRA_HEALTH)
         val healthLabel = when (health) {
             BatteryManager.BATTERY_HEALTH_GOOD -> "Boa"
             BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Sobreaquecimento"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Degradada / Sem carga"
+            BatteryManager.BATTERY_HEALTH_DEAD -> "Falha: bateria reportada como morta"
             BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Sobretensão"
             BatteryManager.BATTERY_HEALTH_COLD -> "Fria"
             BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Falha não especificada"
+            BatteryManager.BATTERY_HEALTH_UNKNOWN -> "Desconhecida"
             else -> "Não disponível"
         }
-
-        val tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() }
-        val currentNow = try {
-            bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-                ?.takeIf { it != Int.MIN_VALUE && it != 0 }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            null
-        }
-
         return BatterySnapshot(
-            levelPercent = pct,
-            isCharging = isCharging,
+            levelPercent = level,
+            isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING,
             statusLabel = statusLabel,
-            chargeSource = chargeSource,
-            temperatureCelsius = tempCelsius,
-            voltageMv = voltageMv,
+            chargeSource = source,
+            temperatureCelsius = temp,
+            voltageMv = batteryVoltageMillivolts(extra(BatteryManager.EXTRA_VOLTAGE)),
             healthLabel = healthLabel,
-            technology = tech,
-            currentNowUa = currentNow
+            technology = intent?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() },
+            currentNowUa = batteryCurrentMicroamps(property(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)),
+            statusCode = status, healthCode = health, pluggedCode = plugged
         )
     }
 
@@ -848,6 +828,8 @@ class SystemTelemetryRepository(private val context: Context) {
                 val thermalDir = File("/sys/class/thermal")
                 if (thermalDir.exists() && thermalDir.isDirectory && thermalDir.canRead()) {
                     thermalDir.listFiles { f -> f.name.startsWith("thermal_zone") }
+                        ?.filter { thermalZoneIdentity(it.name) != null }
+                        ?.sortedBy { it.name.removePrefix("thermal_zone").toIntOrNull() ?: Int.MAX_VALUE }
                         ?.take(16)
                         ?.forEach { zoneDir ->
                             val type = File(zoneDir, "type").takeIf { it.canRead() }
@@ -878,11 +860,11 @@ class SystemTelemetryRepository(private val context: Context) {
 
         fun readZone(type: String, tempFile: File): TimedThermalZone? {
             val rawTemp = readLongFromFile(tempFile.absolutePath) ?: return null
-            // Conversion and final sensor identity remain in ET-03.
-            val celsius = if (rawTemp > 1000L || rawTemp < -1000L) rawTemp / 1000f else rawTemp.toFloat()
-            if (celsius !in -30f..130f) return null
+            // Linux thermal-zone temp is millidegrees Celsius; use the source contract.
+            val celsius = thermalSysfsCelsius(rawTemp)?.takeIf { it in -30.0..130.0 }?.toFloat() ?: return null
+            val id = thermalZoneIdentity(tempFile.parentFile?.name.orEmpty()) ?: return null
             return TimedThermalZone(tempFile.absolutePath,
-                ThermalZoneReading(type = type, temperatureCelsius = celsius), SystemClock.elapsedRealtime())
+                ThermalZoneReading(type = type, temperatureCelsius = celsius, id = id), SystemClock.elapsedRealtime())
         }
 
         if (shouldReadAllZones) {
@@ -901,8 +883,13 @@ class SystemTelemetryRepository(private val context: Context) {
         }
 
         val pm = powerManager
+        val statusCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm != null) {
+            try { pm.currentThermalStatus }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { null }
+        } else null
         val thermalStatusLabel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm != null) {
-            when (pm.currentThermalStatus) {
+            when (statusCode) {
                 PowerManager.THERMAL_STATUS_NONE -> "Normal"
                 PowerManager.THERMAL_STATUS_LIGHT -> "Moderada"
                 PowerManager.THERMAL_STATUS_MODERATE -> "Elevada"
@@ -922,8 +909,7 @@ class SystemTelemetryRepository(private val context: Context) {
         if (headroomAttempted && pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             lastThermalHeadroomAttemptAtMs = SystemClock.elapsedRealtime()
             try {
-                val h = pm.getThermalHeadroom(0)
-                if (h.isFinite() && h >= 0f) {
+                validThermalHeadroom(pm.getThermalHeadroom(0))?.let { h ->
                     lastThermalHeadroom = TimedHeadroom(h, SystemClock.elapsedRealtime())
                 }
             } catch (cancelled: CancellationException) {
@@ -958,7 +944,8 @@ class SystemTelemetryRepository(private val context: Context) {
             tempSource = tempSource,
             thermalStatusLabel = thermalStatusLabel,
             thermalHeadroom = headroom,
-            zones = resolvedZones
+            zones = resolvedZones,
+            statusCode = statusCode
         )
         return snapshot
     }
@@ -1323,7 +1310,9 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("Nível: ${state.battery.levelPercent?.let { "$it%" } ?: "Não disponível"} (${state.battery.statusLabel})")
             appendLine("Temperatura Bateria: ${state.battery.temperatureCelsius?.let { String.format(Locale.US, "%.1f °C", it) } ?: "Não disponível"}")
             appendLine("Tensão: ${state.battery.voltageMv?.let { "$it mV" } ?: "Não disponível"}")
-            appendLine("Saúde: ${state.battery.healthLabel}")
+            appendLine("Saúde: ${state.battery.healthLabel} (estado informado pelo Android; não é desgaste)")
+            appendLine("Corrente instantânea: ${state.battery.currentNowUa?.let { "$it µA" } ?: "Não disponível"}")
+            appendLine("Estado térmico oficial: ${state.thermal.thermalStatusLabel}")
             appendLine("Temperatura Dispositivo: ${state.thermal.deviceTempCelsius?.let { String.format(Locale.US, "%.1f °C (%s)", it, state.thermal.tempSource) } ?: "Não disponível"}")
             if (diagnosticReport != null) {
                 appendLine()

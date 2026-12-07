@@ -88,7 +88,7 @@ fun BatteryScreen(
                             TelemetrySpecRow("Estado", batt.statusLabel)
                             TelemetrySpecRow("Fonte de Energia", batt.chargeSource)
                             TelemetrySpecRow(
-                                "Saúde",
+                                "Saúde informada pelo Android",
                                 batt.healthLabel,
                                 valueColor = if (batt.healthLabel == "Boa") ext.cyberGreen else null
                             )
@@ -121,6 +121,8 @@ fun BatteryScreen(
                             String.format(Locale.US, "%.0f mA", ma)
                         }
                     )
+                    Text("Corrente positiva: entrada de carga; negativa: descarga. Saúde categórica não mede desgaste.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TelemetrySpecRow("Tecnologia", batt.technology)
                 }
             }
@@ -134,7 +136,7 @@ fun BatteryScreen(
                         badgeColor = when (thermal.thermalStatusLabel) {
                             "Normal" -> ext.cyberGreen
                             "Moderada", "Elevada" -> ext.amberAlert
-                            "Severa", "Crítica", "Emergência" -> ext.crimsonCrit
+                            "Severa", "Crítica", "Emergência", "Corte Térmico" -> ext.crimsonCrit
                             else -> ext.cyanAccent
                         }
                     )
@@ -159,16 +161,12 @@ fun BatteryScreen(
                         badgeText = "${thermal.zones.size} sensores"
                     )
                 }
-                items(thermal.zones, key = { it.type }) { zone ->
+                items(thermal.zones, key = { it.id ?: it.type }) { zone ->
                     KernelCard {
                         TelemetrySpecRow(
-                            label = zone.type,
+                            label = zone.id?.let { "${zone.type} ($it)" } ?: zone.type,
                             value = String.format(Locale.US, "%.1f °C", zone.temperatureCelsius),
-                            valueColor = when {
-                                zone.temperatureCelsius >= 55f -> ext.crimsonCrit
-                                zone.temperatureCelsius >= 43f -> ext.amberAlert
-                                else -> ext.cyanAccent
-                            }
+                            valueColor = ext.cyanAccent
                         )
                     }
                 }
@@ -176,7 +174,7 @@ fun BatteryScreen(
                 item {
                     KernelCard {
                         Text(
-                            text = "As zonas térmicas detalhadas do kernel (/sys/class/thermal) não estão acessíveis neste dispositivo devido a restrições SELinux.",
+                            text = "Não há zonas térmicas atuais disponíveis; a fonte pode estar ausente, restrita ou expirada.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
