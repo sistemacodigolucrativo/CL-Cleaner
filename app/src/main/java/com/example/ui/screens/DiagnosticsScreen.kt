@@ -290,6 +290,7 @@ fun DiagnosticsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     RealtimeLineChart(
                         values = state.ramHistory,
+                        temporal = state.ramSeries,
                         lineColor = ext.cyanAccent,
                         secondaryColor = ext.electricBlue
                     )
