@@ -2,12 +2,14 @@
 
 # Fila por dependência
 
+Selecionar continuamente o trabalho conforme o [PMCE · documento 18](18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md#pmce). A numeração indica prioridade e dependências. Se um item estiver bloqueado, manter sua condição de liberação em 20 e avaliar o restante da fila, inclusive preparação posterior.
+
 1. L02. Conferir o diff desde a evidência de 20. Inventariar validade por origem e consumidor. Completar RAM global, CPU, bateria, status, diagnóstico e relatório. Expirar mesmo sem nova emissão. Testar limite temporal, erro, navegação, segundo plano e retorno. Não duplicar o teste de armazenamento já integrado.
 2. Após validar .04, integrar .05. Inspecionar existência e diferenças de wip/et01-05-publicacao e eventual d022c1a local. Não depender da sua disponibilidade nem importar em bloco. Reproduzir a intenção se ausente. Preservar tempo da fonte e lacunas no histórico. Impedir publicação tardia entre coleta periódica, manual, benchmark e diagnóstico. Testar cancelamento e inversão determinística de respostas.
 3. L03. Executar o fechamento integrado da fundação. Liberar L04–06 conforme matriz. Preparar fixtures, medições de referência e dispositivos antecipadamente.
 4. Seguir 19 e 31 até L12. Tratar cada falha como item aberto com evidência, responsável e condição de desbloqueio em 20. Manter pendências externas e de produto anteriores no inventário abaixo até resolução explícita.
 
-> Para execução e progresso prevalecem os documentos 19, 20 e 31. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/21%20-%20BACKLOG%20DE%20TAREFAS.md).
+> O documento 18 rege os ciclos. Os documentos 19, 20 e 31 regem dependências, progresso e rastreabilidade. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/21%20-%20BACKLOG%20DE%20TAREFAS.md).
 
 
 ---

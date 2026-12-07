@@ -19,6 +19,8 @@ A prioridade acompanha os bloqueios indicados. Dentro de cada lote aplicar teste
 | F04 L11 Dispositivos e regressão | Preparar aparelhos cedo. Após ET-08.01 executar físico em paralelo à compatibilidade. Consolidar após ambos | Evidência física dirigida e comparação de desempenho sem regressões pendentes |
 | F04 L12 Encerramento | Após L10/11 | Auditar cobertura, decisões e pendências, reconciliar documentos e registrar aceite formal separadamente. Pendência suspensa exige disposição explícita. Publicação depende de autorização própria |
 
-> Para execução e progresso prevalecem os documentos 19, 20 e 31. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md).
+Aplicar o [PMCE · documento 18](18%20-%20PLANO%20DE%20IMPLEMENTA%C3%87%C3%83O.md#pmce) ao percorrer esta matriz. A liberação ocorre por dependência comprovada, inclusive entre fases. O fechamento formal continua sujeito a todos os critérios.
+
+> O documento 18 rege os ciclos. Os documentos 19, 20 e 31 regem dependências, progresso e rastreabilidade. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md).
 
 [Arquivo da transição](../docs/historico/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md). Para navegar pelos links originais use a versão anterior acima.
