@@ -1,5 +1,11 @@
 [Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md)
 
+## Atualização de execução — ciclo PMCE 006 (07/12/2026)
+
+F01: gate técnico integrado ET-01.01–.06 / L01–L03 aprovado no [CI 52](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47877465026), SHA 062f7c3bec5e378811207276a683a9e59a209956, artefato 16086474097, 141 testes/0 falhas/0 ignorados, 7/7 grupos runtime PASS e 12 requisições de rede PASS. Autoriza iniciar L04/L05/L06. Não equivale a homologação física, distribuição, ou encerramento automático de achados AT. Progresso técnico 6/44, 3/12, 1/4.
+
+F02: L04 integrado em correcoes (4a68a8f, correção de asserção 1a92a7a); CI 53 falhou em uma asserção JUnit sem delta, artefato 16089466342, e CI 54 [47886212387](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47886212387) em validação no emulador na última consulta. L05 e L06 candidatos isolados em wip/f02-l05-integracao @ de4ebd2 e wip/f02-l06-integracao @ 8adf7f8; preservar e reconciliar arquivos compartilhados, sem promover sem revisão/CI e evidência aplicável. Nenhum gate F02 fechado. Requisitos e matriz originais permanecem válidos. Estado e evidências detalhadas no documento 20, ciclo 006.
+
 ## Especificação preservada
 
 Continuam vigentes requisitos, limites, autorizações e critérios técnicos abaixo. A sequência operacional passa a seguir 19 e 31. O estado vigente fica em 20.
