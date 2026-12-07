@@ -60,6 +60,8 @@ import com.example.ui.components.StatusBadge
 import com.example.ui.components.TelemetrySpecRow
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalKernelXColors
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 @Composable
@@ -113,6 +115,13 @@ fun DiagnosticsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (diagnosticState is DiagnosticUiState.Completed) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        TelemetrySpecRow("Último diagnóstico", formatExecutionTime(diagnosticState.report.timestampMillis))
+                        Text("Resultado da última execução; não é uma avaliação em tempo real.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     if (diagnosticState is DiagnosticUiState.Error) Text("Não foi possível concluir. Consulte Definições → Relatório de erro.")
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
@@ -260,6 +269,10 @@ fun DiagnosticsScreen(
                     if (benchmarkState is BenchmarkUiState.Completed) {
                         val res = benchmarkState.result
                         Spacer(modifier = Modifier.height(14.dp))
+                        TelemetrySpecRow("Último benchmark", formatExecutionTime(res.executedAtMillis))
+                        Text("Resultado da última execução; não é uma leitura em tempo real.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                         TelemetrySpecRow("Score Global", "${res.totalScore} pts", valueColor = ext.cyanAccent)
                         TelemetrySpecRow("CPU Multi-Core", "${res.cpuScore} pts (${res.cpuDurationMs} ms)")
                         TelemetrySpecRow("Operações CPU", "${res.cpuOpsPerSecond} ops/s")
@@ -433,3 +446,7 @@ fun DiagnosticsScreen(
         }
     }
 }
+
+private fun formatExecutionTime(timeMillis: Long): String =
+    if (timeMillis > 0L) SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(timeMillis))
+    else "Não disponível"
