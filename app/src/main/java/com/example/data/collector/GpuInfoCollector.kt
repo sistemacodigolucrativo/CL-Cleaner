@@ -31,7 +31,12 @@ object GpuInfoCollector {
         var display: EGLDisplay? = null
         var context: EGLContext? = null
         var surface: EGLSurface? = null
+        var initialized = false
+        var madeCurrent = false
         return try {
+            // Do not replace or release a context that belongs to the caller.
+            val existing = EGL14.eglGetCurrentContext()
+            if (existing != null && existing != EGL14.EGL_NO_CONTEXT) return readCurrentRenderer()
             display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
             if (display == null || display == EGL14.EGL_NO_DISPLAY) {
                 return GpuInfo(available = false)
@@ -40,6 +45,7 @@ object GpuInfoCollector {
             if (!EGL14.eglInitialize(display, version, 0, version, 1)) {
                 return GpuInfo(available = false)
             }
+            initialized = true
 
             val configAttribs = intArrayOf(
                 EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
@@ -80,30 +86,16 @@ object GpuInfoCollector {
                 return GpuInfo(available = false)
             }
 
-            val vendor = GLES20.glGetString(GLES20.GL_VENDOR)?.takeIf { it.isNotBlank() }
-            val renderer = GLES20.glGetString(GLES20.GL_RENDERER)?.takeIf { it.isNotBlank() }
-            val glVersion = GLES20.glGetString(GLES20.GL_VERSION)?.takeIf { it.isNotBlank() }
-
-            val evidence = rendererEvidence(renderer, contextCurrent = true)
-            GpuInfo(
-                vendor = vendor,
-                renderer = renderer,
-                version = glVersion,
-                available = evidence != RendererEvidence.UNAVAILABLE,
-                rendererEvidenceLabel = when (evidence) {
-                    RendererEvidence.UNAVAILABLE -> "Não disponível"
-                    RendererEvidence.SOFTWARE_INDICATED -> "Renderizador indica software"
-                    RendererEvidence.REPORTED_RENDERER -> "Renderizador reportado pelo contexto EGL"
-                }
-            )
+            madeCurrent = true
+            readCurrentRenderer()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             GpuInfo(available = false)
         } finally {
             try {
-                if (display != null && display != EGL14.EGL_NO_DISPLAY) {
-                    EGL14.eglMakeCurrent(
+                if (initialized && display != null && display != EGL14.EGL_NO_DISPLAY) {
+                    if (madeCurrent) EGL14.eglMakeCurrent(
                         display,
                         EGL14.EGL_NO_SURFACE,
                         EGL14.EGL_NO_SURFACE,
@@ -120,5 +112,24 @@ object GpuInfoCollector {
             } catch (_: Throwable) {
             }
         }
+    }
+
+    private fun readCurrentRenderer(): GpuInfo {
+        val vendor = GLES20.glGetString(GLES20.GL_VENDOR)?.takeIf { it.isNotBlank() }
+        val renderer = GLES20.glGetString(GLES20.GL_RENDERER)?.takeIf { it.isNotBlank() }
+        val glVersion = GLES20.glGetString(GLES20.GL_VERSION)?.takeIf { it.isNotBlank() }
+
+        val evidence = rendererEvidence(renderer, contextCurrent = true)
+        return GpuInfo(
+            vendor = vendor,
+            renderer = renderer,
+            version = glVersion,
+            available = evidence != RendererEvidence.UNAVAILABLE,
+            rendererEvidenceLabel = when (evidence) {
+                RendererEvidence.UNAVAILABLE -> "Não disponível"
+                RendererEvidence.SOFTWARE_INDICATED -> "Renderizador indica software"
+                RendererEvidence.REPORTED_RENDERER -> "Renderizador reportado pelo contexto EGL"
+            }
+        )
     }
 }
