@@ -62,7 +62,10 @@ internal class ManualRefreshCoordinator(
                 throw e
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
-                if (activeToken === token) recordFailure(e)
+                if (activeToken === token) {
+                    if (publicationToken == null) recordFailure(e)
+                    else publicationGate?.publishIfCurrent(publicationToken) { recordFailure(e) }
+                }
             } finally {
                 if (publicationToken != null) publicationGate?.finish(publicationToken)
                 if (activeToken === token) {

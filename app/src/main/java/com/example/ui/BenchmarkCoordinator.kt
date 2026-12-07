@@ -65,7 +65,10 @@ internal class BenchmarkCoordinator(
                 throw e
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
-                recordRefreshFailure(e)
+                if (canRefresh()) {
+                    if (publicationToken == null) recordRefreshFailure(e)
+                    else publicationGate?.publishIfCurrent(publicationToken) { recordRefreshFailure(e) }
+                }
             } finally {
                 if (publicationToken != null) publicationGate?.finish(publicationToken)
             }

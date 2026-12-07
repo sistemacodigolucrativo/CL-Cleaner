@@ -169,6 +169,17 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
             if (pollingAllowed(scope)) publicationGate.publishIfCurrent(token) {
                 publishSnapshot(snapshot)
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            // Only the current polling request can pause monitoring on failure.
+            // A superseded request must not invalidate an explicit operation.
+            if (pollingAllowed(scope)) publicationGate.publishIfCurrent(token) {
+                errorReport.record(LocalErrorReport.Operation.MONITORING, e)
+                breakHistory()
+                _isMonitoringPaused.value = true
+            }
         } finally {
             publicationGate.finish(token)
         }
@@ -192,7 +203,6 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
                         return@collectLatest
                     }
 
-                    try {
                     // Immediate sample for the newly active foreground/scope
                     collectPeriodic(cfg.scope)
 
@@ -210,13 +220,6 @@ class KernelXViewModel(application: Application) : AndroidViewModel(application)
                         if (currentCoroutineContext().isActive) {
                             collectPeriodic(cfg.scope)
                         }
-                    }
-                    } catch (e: CancellationException) { throw e }
-                    catch (e: Exception) {
-                        errorReport.record(LocalErrorReport.Operation.MONITORING, e)
-                        publicationGate.invalidate()
-                        breakHistory()
-                        _isMonitoringPaused.value = true
                     }
                 }
         }

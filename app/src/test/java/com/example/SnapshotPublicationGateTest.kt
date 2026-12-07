@@ -9,6 +9,8 @@ import com.example.data.model.SystemOverviewState
 import com.example.data.model.TelemetryScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -105,5 +107,57 @@ class SnapshotPublicationGateTest {
         gate.finish(explicit)
         val next = requireNotNull(gate.beginPeriodic())
         assertTrue(gate.publishIfCurrent(next) {})
+    }
+
+    @Test fun cancelledManualCannotReleaseNewerGeneration() = runTest {
+        val gate = SnapshotPublicationGate()
+        val release = CompletableDeferred<Unit>()
+        val published = mutableListOf<String>()
+        val manual = ManualRefreshCoordinator(this, TelemetryScope.RAM, true,
+            { withContext(NonCancellable) { release.await(); SystemOverviewState(overallSummary = "old") } },
+            { published += it.overallSummary }, { throw AssertionError(it) }, gate)
+        manual.refresh()
+        runCurrent()
+        gate.invalidate()
+        manual.updateContext(TelemetryScope.STATIC, false)
+        val newer = gate.begin()
+        release.complete(Unit)
+        runCurrent()
+        assertTrue(gate.publishIfCurrent(newer) { published += "new" })
+        assertEquals(listOf("new"), published)
+    }
+
+    @Test fun supersededManualFailureDoesNotConsumeNewerGeneration() = runTest {
+        val gate = SnapshotPublicationGate()
+        val release = CompletableDeferred<Unit>()
+        val failures = mutableListOf<Exception>()
+        val manual = ManualRefreshCoordinator(this, TelemetryScope.RAM, true,
+            { release.await(); throw IllegalStateException("old") },
+            { error("unexpected snapshot") }, { failures += it }, gate)
+        manual.refresh()
+        runCurrent()
+        val newer = gate.begin()
+        release.complete(Unit)
+        runCurrent()
+        assertTrue(failures.isEmpty())
+        assertTrue(gate.publishIfCurrent(newer) {})
+    }
+
+    @Test fun supersededBenchmarkRefreshFailureDoesNotConsumeNewerGeneration() = runTest {
+        val gate = SnapshotPublicationGate()
+        val release = CompletableDeferred<Unit>()
+        val failures = mutableListOf<Exception>()
+        val expected = benchmarkResult()
+        val benchmark = BenchmarkCoordinator(this, { expected },
+            { release.await(); throw IllegalStateException("old") },
+            { error("unexpected snapshot") }, { throw AssertionError(it) }, { failures += it }, gate)
+        benchmark.start()
+        runCurrent()
+        val newer = gate.begin()
+        release.complete(Unit)
+        runCurrent()
+        assertTrue(failures.isEmpty())
+        assertEquals(BenchmarkUiState.Completed(expected), benchmark.state.value)
+        assertTrue(gate.publishIfCurrent(newer) {})
     }
 }
