@@ -1,5 +1,9 @@
 [Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
 
+## Ciclo PMCE 002 — F01 / L02 — 07/12/2026
+
+Decisão provisória de preparação: separar a validade de consumidores da integração ET-01.05; manter histórico e gate em WIP, usando identidade quantidade/origem/instância/qualidade, tempo monotônico original, separação explícita de lacunas e gate compartilhado de publicação. Preparar por último pedido, invalidando contexto em pausa/navegação/segundo plano. Revisar possível supressão de refresh por coleta periódica e concorrência real antes de aceite. Resultados do benchmark preservados mesmo se atualização posterior não puder publicar. Resultados de diagnóstico/benchmark passados devem indicar data e natureza histórica. Não constitui aprovação definitiva, nem mudança de requisitos. Evidências, limites e retomada no [documento 20](20%20-%20PROGRESSO%20DO%20PROJETO.md).
+
 ## Decisão de 07/12/2026
 
 Adotar quatro fases e doze lotes como organização do trabalho. Os 44 critérios continuam obrigatórios. A fila segue dependências reais e pode cruzar fases. Antecipar preparação e proteções de ET-07, mantendo aceite após ET-06.05. Assim ET-05 pode alimentar ET-06 sem esperar pelo fechamento de ET-07. Mudança reversível pela matriz 31. Preservar decisões anteriores de segurança, produto e autorização.
