@@ -1,5 +1,11 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Preparação isolada ET-01.05 — controle de publicação (07/12/2026)
+
+Branch [wip/et01-05-publicacao](https://github.com/sistemacodigolucrativo/CL-Cleaner/tree/wip/et01-05-publicacao), HEAD `cb325904c0d7711b09446267db73b78c38def341`, criada a partir de `fecebfe1a5bb9afd9b265f913e38cabe605caf0d`. Inclui `SnapshotPublicationGate` e três testes definidos para pedidos sobrepostos, invalidação de contexto e publicação única. Preparação NÃO integrada à branch correcoes, NÃO compilada e NÃO executada: não protege o ViewModel enquanto desconectada.
+
+Antes de usar, revisar semântica para polling, refresh manual, diagnóstico e benchmark, incluindo pausas, navegação, cancelamento, falha da requisição mais recente, ciclo de vida e ordem real da coleta sob mutex. Validar confinamento à thread principal e criar testes integrados por cada origem; não presumir que a classe isolada resolve essas corridas. ET-01.05 permanece bloqueada até gate ET-01.04 e validação por nova revisão.
+
 ## Continuidade ET-01 — falha no emulador e nova tentativa (07/12/2026)
 
 [Run 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), tentativa 1, job 146567414885, SHA `fb91a0f04bc089825d9e869b3d89e1d94cd04f06`: FAILURE em runtime. Relatório do artefato 16052515620: 111 testes unitários, 0 falhas, 0 ignorados; o teste ampliado de rollback passou. Build, lint e verificação estática 16 KB passaram; rede sintética 12 requisições PASS. Runtime 3/5: install_launch, privacy_dialog e manual_backup PASS; nine_routes e diagnostics FAIL por elementos não encontrados. Crash-log registra DeadSystemException em processos do sistema Android e timeout ao conectar UiAutomation. Isso indica interrupção do ambiente, mas não estabelece a causa raiz nem comprova ausência de regressão no app.
