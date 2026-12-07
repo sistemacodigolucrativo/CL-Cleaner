@@ -39,8 +39,8 @@ class CpuConsumerIntegrationTest {
         assertNull(accepted.cpu.usagePercent)
         assertEquals(SystemHealthStatus.NOT_EVALUATED, accepted.overallStatus)
         assertTrue(accepted.cpuHistory.isEmpty())
-        assertEquals(12.5, (accepted.cpu.loadAverageOne as MetricReading.Available).value)
-        assertEquals(25f, (accepted.cpu.processUsageReading as MetricReading.Available).value)
+        assertEquals(12.5, (accepted.cpu.loadAverageOne as MetricReading.Available).value, 0.0)
+        assertEquals(25f, (accepted.cpu.processUsageReading as MetricReading.Available).value, 0f)
         assertEquals(listOf(0, 4), accepted.cpu.cores.map { it.coreIndex })
         assertFalse(accepted.cpu.cores.first().onlineKnown)
     }
