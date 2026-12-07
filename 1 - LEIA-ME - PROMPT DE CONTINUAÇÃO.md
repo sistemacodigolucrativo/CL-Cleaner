@@ -1,5 +1,13 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Continuidade ET-01 — evidência individual e regressão ampliada (07/12/2026)
+
+O relatório do artefato 15990211633 da [execução 47654421478](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47654421478), SHA `3620061b0700d4fdab153e690f7be845e7ead5bc`, foi inspecionado: 111 testes, zero falhas e zero ignorados; KernelXTestSuite 28/28, incluindo `cancelled repository collection restores previously published caches` aprovado. Este caso cancela no ponto anterior à publicação após mutação efetiva, mas não cobre todos os momentos de cancelamento ou a corrida de publicação.
+
+O commit `fb91a0f04bc089825d9e869b3d89e1d94cd04f06` amplia a mesma verificação para indicadores de leitura, metadados e cópias dos buffers de histórico, além dos estados já testados. GPU e o controle de intervalo do headroom mantêm as exceções documentadas. [Execução 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), job 146567414885, estava em andamento na consulta: confirmar conclusão, relatórios e diferenças técnicas antes de prosseguir. Este teste adicional não fecha a ET-01.04 nem substitui testes de validade por métrica, cancelamento em outros pontos e concorrência.
+
+A preparação local de histórico de `d022c1a` foi localizada, mas continua não integrada e não validada; necessita revisão e conexão aos consumidores após o gate correspondente. ET-01 permanece 3/6 subetapas formalmente concluídas; sem homologação física ou formal.
+
 ## Atualização de continuidade — CI do teste integrado concluído (07/12/2026)
 
 A [execução 47654421478](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47654421478), tentativa 1, commit `3620061b0700d4fdab153e690f7be845e7ead5bc`, concluiu com SUCCESS; job 146097465082 e suas etapas, incluindo testes unitários/lint, build e emulador de 16 KB, foram aprovados. Logs registram cinco grupos de runtime PASS e rede sintética PASS (12 requisições). Artefatos: evidências 15990211633 e APK de homologação 15990231052. A execução dos testes individuais não foi inspecionada neste checkpoint; consultar os relatórios antes de afirmar contagens ou resultado específico do teste integrado.
