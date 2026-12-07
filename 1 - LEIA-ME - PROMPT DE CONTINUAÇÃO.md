@@ -1,5 +1,11 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Continuidade ET-01 — falha no emulador e nova tentativa (07/12/2026)
+
+[Run 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), tentativa 1, job 146567414885, SHA `fb91a0f04bc089825d9e869b3d89e1d94cd04f06`: FAILURE em runtime. Relatório do artefato 16052515620: 111 testes unitários, 0 falhas, 0 ignorados; o teste ampliado de rollback passou. Build, lint e verificação estática 16 KB passaram; rede sintética 12 requisições PASS. Runtime 3/5: install_launch, privacy_dialog e manual_backup PASS; nine_routes e diagnostics FAIL por elementos não encontrados. Crash-log registra DeadSystemException em processos do sistema Android e timeout ao conectar UiAutomation. Isso indica interrupção do ambiente, mas não estabelece a causa raiz nem comprova ausência de regressão no app.
+
+Solicitada reexecução dos jobs falhos da mesma run e SHA; job 146606179841 em andamento na consulta. Conferir número da tentativa, logs, resultado dos cinco grupos e relatório próprio; não combinar sucessos de tentativas como se fosse uma execução integral aprovada. Confirmar diferenças técnicas do HEAD antes de promover. ET-01.04 não está encerrada, ET-01.05/06 pendentes; progresso formal 3/6 e 3/44. Sem homologação física ou formal.
+
 ## Continuidade ET-01 — evidência individual e regressão ampliada (07/12/2026)
 
 O relatório do artefato 15990211633 da [execução 47654421478](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47654421478), SHA `3620061b0700d4fdab153e690f7be845e7ead5bc`, foi inspecionado: 111 testes, zero falhas e zero ignorados; KernelXTestSuite 28/28, incluindo `cancelled repository collection restores previously published caches` aprovado. Este caso cancela no ponto anterior à publicação após mutação efetiva, mas não cobre todos os momentos de cancelamento ou a corrida de publicação.
