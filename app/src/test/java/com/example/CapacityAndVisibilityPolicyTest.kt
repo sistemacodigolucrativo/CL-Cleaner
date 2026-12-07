@@ -37,4 +37,18 @@ class CapacityAndVisibilityPolicyTest {
         assertEquals(RendererEvidence.SOFTWARE_INDICATED, rendererEvidence("Google SwiftShader", true))
         assertEquals(RendererEvidence.REPORTED_RENDERER, rendererEvidence("Adreno", true))
     }
+
+    @Test fun unmountAndIdentityChangeInvalidateCachedVolume() {
+        assertTrue(reusableFilesystem(true, true, "fs-1", "fs-1", false))
+        assertFalse(reusableFilesystem(true, false, "fs-1", "fs-1", false))
+        assertFalse(reusableFilesystem(true, true, "fs-1", "fs-2", false))
+        assertFalse(reusableFilesystem(true, true, "fs-1", null, false))
+        assertFalse(reusableFilesystem(true, true, "fs-1", "fs-1", true))
+    }
+    @Test fun emulatedAliasRequiresExplicitBackingIdentity() {
+        assertTrue(isVerifiedEmulatedAlias(true, "a", "a"))
+        assertFalse(isVerifiedEmulatedAlias(true, null, null))
+        assertFalse(isVerifiedEmulatedAlias(true, "a", "b"))
+        assertFalse(isVerifiedEmulatedAlias(false, "a", "a"))
+    }
 }

@@ -49,3 +49,12 @@ internal fun rendererEvidence(renderer: String?, contextCurrent: Boolean): Rende
     return if (listOf("swiftshader", "llvmpipe", "softpipe", "software rasterizer").any { it in name })
         RendererEvidence.SOFTWARE_INDICATED else RendererEvidence.REPORTED_RENDERER
 }
+
+// Unknown identity cannot prove that an emulated path aliases /data.
+internal fun isVerifiedEmulatedAlias(emulated: Boolean, backingUuid: String?, dataUuid: String?): Boolean =
+    emulated && !backingUuid.isNullOrBlank() && backingUuid == dataUuid
+
+internal fun reusableFilesystem(external: Boolean, mounted: Boolean,
+                                previousKey: String?, currentKey: String?, aliasOfData: Boolean): Boolean =
+    (!external || (mounted && !aliasOfData)) &&
+        (previousKey == null || previousKey == currentKey)

@@ -38,8 +38,8 @@ class ThermalBatteryPolicyTest {
         assertNull(officialThermalSeverity(null))
     }
     @Test fun headroomCanExceedOneButCannotBeInvalid() {
-        assertEquals(1.4f, validThermalHeadroom(1.4f))
-        assertEquals(0f, validThermalHeadroom(0f))
+        assertEquals(1.4f, validThermalHeadroom(1.4f)!!, 0f)
+        assertEquals(0f, validThermalHeadroom(0f)!!, 0f)
         assertNull(validThermalHeadroom(Float.NaN))
         assertNull(validThermalHeadroom(Float.POSITIVE_INFINITY))
         assertNull(validThermalHeadroom(-0.1f))

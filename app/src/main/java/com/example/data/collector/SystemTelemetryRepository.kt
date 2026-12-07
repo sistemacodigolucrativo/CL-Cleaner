@@ -738,8 +738,9 @@ class SystemTelemetryRepository(private val context: Context) {
             volumes.addAll(secondary.filter { it.usageReading?.currentValueAt(publishedAt) != null })
         } else if (!forceRefresh && scanCurrent) {
             lastSecondaryStorage = lastSecondaryStorage.filter { volume ->
-                (!volume.external || (externalMounted(volume.path) && !isEmulatedAliasOfData(volume.path, dataDir))) &&
-                    (volume.filesystemKey == null || filesystemKey(volume.path) == volume.filesystemKey)
+                reusableFilesystem(volume.external, !volume.external || externalMounted(volume.path),
+                    volume.filesystemKey, filesystemKey(volume.path),
+                    volume.external && isEmulatedAliasOfData(volume.path, dataDir))
             }
             volumes.addAll(lastSecondaryStorage.mapNotNull { it.reusableStorageVolume(nowMs) })
         }
@@ -786,8 +787,10 @@ class SystemTelemetryRepository(private val context: Context) {
             val manager = appContext.getSystemService(Context.STORAGE_SERVICE) as? android.os.storage.StorageManager
                 ?: return false
             val file = File(path)
-            manager.getStorageVolume(file)?.isEmulated == true &&
-                manager.getUuidForPath(file) == manager.getUuidForPath(dataDir)
+            isVerifiedEmulatedAlias(
+                manager.getStorageVolume(file)?.isEmulated == true,
+                manager.getUuidForPath(file)?.toString(),
+                manager.getUuidForPath(dataDir)?.toString())
         } catch (cancelled: CancellationException) { throw cancelled }
           catch (_: Exception) { false }
     }
