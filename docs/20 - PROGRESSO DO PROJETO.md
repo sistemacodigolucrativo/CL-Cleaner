@@ -1,5 +1,11 @@
 # 20 — PROGRESSO DO PROJETO
 
+## ET-01.04 — correção aprovada e teste visual específico em execução (07/12/2026)
+
+[Run 47835889538](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47835889538), job 146686572908, SHA `ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484`, SUCCESS nas 20 etapas. Evidência 16067478840 inspecionada: 112 testes, zero falhas/ignorados, incluindo `storageExpiryTimerUsesOriginalTimeAndStopsAfterExpiry`; cinco grupos de runtime PASS. APK 16067951545, candidato a homologação; não há homologação física ou formal. A verificação focal de UI/lifecycle não estava presente nesse run.
+
+Após verificar que o HEAD divergia apenas em Markdown, foi integrado o teste visual em `86cf7e7d2e57cfe089e993df64c60d93df83f7c3`. O script prepara leitura real, pausa, aguarda o TTL, exige N/D e retoma. [Run 47838941177](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47838941177) estava em andamento ao registrar; inspecionar grupo específico `storage_freshness_pause_resume`, os demais grupos, relatórios e tentativa. Não declarar aprovado antes do resultado, nem inferir validação física ou de ciclo de vida completo. Pendências de RAM global, CPU, bateria, concorrência e demais critérios persistem; ET-01.04 não encerrada, 3/6 e 3/44 formalmente concluídos.
+
 ## ET-01.04 — expiração visual de armazenamento em validação (07/12/2026)
 
 O candidato [ca77bdd](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484) reavalia idade das leituras de armazenamento exibidas em Visão Geral e Armazenamento, inclusive quando a coleta está pausada: dados vencidos são omitidos no limite do TTL original, com volumes independentes. A verificação agenda a próxima expiração e só opera enquanto o ciclo de vida está STARTED; retomada reavalia os tempos. O estado original e relatório continuam separados. Inclui teste unitário definido para limite, relógio regressivo e expiração independente de volumes; `git diff --check` local passou. Kotlin/Android e testes novos não foram executados localmente.
