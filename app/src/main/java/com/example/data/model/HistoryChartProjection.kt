@@ -1,13 +1,14 @@
 package com.example.data.model
 
-internal data class HistoryChartPoint(val elapsedMs: Long, val xFraction: Float, val value: Float)
+data class HistoryChartPoint(val elapsedMs: Long, val xFraction: Float, val value: Float)
 
 /** A chart consumes only one explicitly selected identity; gaps and other identities split paths. */
-internal data class HistoryChartProjection(
+data class HistoryChartProjection(
     val segments: List<List<HistoryChartPoint>>,
     val minimum: Float?,
     val maximum: Float?,
-    val lastSample: HistoryChartPoint?
+    val lastSample: HistoryChartPoint?,
+    val sourceLabel: String? = null
 )
 
 /** The x-axis uses elapsed time, not sample index. lastSample is historical, never a freshness claim. */
