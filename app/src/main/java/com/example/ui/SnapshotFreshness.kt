@@ -10,24 +10,24 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.example.data.collector.nextStorageExpiryDelay
-import com.example.data.collector.storageAtPublication
-import com.example.data.model.StorageSnapshot
+import com.example.data.collector.nextExpiry
+import com.example.data.collector.currentAt
+import com.example.data.model.SystemOverviewState
 import kotlinx.coroutines.delay
 
-/** Expire displayed storage readings even when no new snapshot arrives. */
+/** Expire displayed snapshot readings even when no new snapshot arrives. */
 @Composable
-internal fun rememberCurrentStorage(storage: StorageSnapshot): StorageSnapshot {
+internal fun rememberCurrentSnapshot(snapshot: SystemOverviewState): SystemOverviewState {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var current by remember(storage, lifecycle) {
-        mutableStateOf(storageAtPublication(storage, SystemClock.elapsedRealtime()))
+    var current by remember(snapshot, lifecycle) {
+        mutableStateOf(snapshot.currentAt(SystemClock.elapsedRealtime()))
     }
-    LaunchedEffect(storage, lifecycle) {
+    LaunchedEffect(snapshot, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 val now = SystemClock.elapsedRealtime()
-                current = storageAtPublication(storage, now)
-                val wait = nextStorageExpiryDelay(storage, now) ?: break
+                current = snapshot.currentAt(now)
+                val wait = snapshot.nextExpiry(now) ?: break
                 delay(wait.coerceAtLeast(1L))
             }
         }

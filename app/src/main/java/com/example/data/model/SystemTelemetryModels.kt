@@ -156,6 +156,17 @@ data class AndroidSystemInfo(
     val javaVmVersion: String = ""
 )
 
+/** Monotonic acquisition times. Zone indices avoid exposing collector paths. */
+@Immutable
+data class SampleTimes(
+    val started: Long,
+    val details: Long? = null,
+    val cores: Long? = null,
+    val zones: List<Long> = emptyList(),
+    val primary: Int = -1,
+    val headroom: Long? = null
+)
+
 @Immutable
 data class SystemOverviewState(
     val ram: RamSnapshot = RamSnapshot(),
@@ -170,7 +181,8 @@ data class SystemOverviewState(
     val overallSummary: String = "A inicializar telemetria...",
     val lastUpdatedMillis: Long = 0L,
     // Failures observed at the collector boundary; missing data alone is not access denial.
-    val collectionIssues: Map<TelemetrySubsystem, MetricIssue> = emptyMap()
+    val collectionIssues: Map<TelemetrySubsystem, MetricIssue> = emptyMap(),
+    val sampleTimes: SampleTimes? = null
 )
 
 enum class DiagnosticStatus {

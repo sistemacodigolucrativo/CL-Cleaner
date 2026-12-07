@@ -12,10 +12,9 @@ import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
 import com.example.R
+import com.example.data.model.SampleTimes
 import com.example.data.model.AndroidSystemInfo
 import com.example.data.model.BatterySnapshot
-import com.example.data.model.CheckSeverity
-import com.example.data.model.assessHealth
 import com.example.data.model.validUsagePair
 import com.example.data.model.BenchmarkResult
 import com.example.data.model.CpuCoreInfo
@@ -36,7 +35,6 @@ import com.example.data.model.MetricSampleTime
 import com.example.data.model.MetricSource
 import com.example.data.model.reusableStorageVolume
 import com.example.data.model.StorageVolumeInfo
-import com.example.data.model.SystemHealthStatus
 import com.example.data.model.SystemOverviewState
 import com.example.data.model.TelemetryScope
 import com.example.data.model.TelemetrySubsystem
@@ -254,7 +252,6 @@ class SystemTelemetryRepository(private val context: Context) {
             appendContiguousSample(cpuHistoryBuffer, cpu.usagePercent, MAX_HISTORY)
             lastCpuHistoryList = cpuHistoryBuffer.toList()
 
-            val (healthStatus, summary) = evaluateSystemHealth(ram, cpu, storage, battery, thermal)
 
             beforePublicationForTest?.invoke()
             SystemOverviewState(
@@ -266,11 +263,14 @@ class SystemTelemetryRepository(private val context: Context) {
                 systemInfo = systemInfo,
                 ramHistory = lastRamHistoryList,
                 cpuHistory = lastCpuHistoryList,
-                overallStatus = healthStatus,
-                overallSummary = summary,
                 lastUpdatedMillis = System.currentTimeMillis(),
-                collectionIssues = collectionIssues
-            )
+                collectionIssues = collectionIssues,
+                sampleTimes = validThermalZones(lastThermalZones, publicationTimeMs, THERMAL_FULL_SCAN_TTL_MS).let { zones ->
+                    SampleTimes(nowMs, lastRamDetailsAtMs, lastCoresAtMs, zones.map { it.sampledAtMs },
+                        zones.indexOfFirst { it.key == cachedPrimaryThermalZoneFile?.absolutePath },
+                        lastThermalHeadroom?.sampledAtMs)
+                }
+            ).currentAt(SystemClock.elapsedRealtime())
             }
         }
     }
@@ -989,77 +989,8 @@ class SystemTelemetryRepository(private val context: Context) {
         return built
     }
 
-    private fun evaluateSystemHealth(
-        ram: RamSnapshot,
-        cpu: CpuSnapshot,
-        storage: StorageSnapshot,
-        battery: BatterySnapshot,
-        thermal: ThermalSnapshot
-    ): Pair<SystemHealthStatus, String> {
-        val criticalReasons = mutableListOf<String>()
-        val warningReasons = mutableListOf<String>()
-        fun critical(reason: String): CheckSeverity {
-            criticalReasons.add(reason)
-            return CheckSeverity.CRITICAL
-        }
-        fun warning(reason: String): CheckSeverity {
-            warningReasons.add(reason)
-            return CheckSeverity.WARNING
-        }
-
-        val ramCheck = when {
-            ram.lowMemory -> critical("Android indica pressão crítica de memória")
-            !ram.usageAvailable -> null
-            ram.usagePercent >= 92f -> critical("RAM em pressão crítica (${ram.usagePercent.roundToInt()}%)")
-            ram.usagePercent >= 80f -> warning("Utilização elevada de RAM (${ram.usagePercent.roundToInt()}%)")
-            else -> CheckSeverity.NORMAL
-        }
-        val storageCheck = when {
-            !storage.usageAvailable -> null
-            storage.internalUsedPercent >= 95f -> critical("Armazenamento quase esgotado (${storage.internalUsedPercent.roundToInt()}%)")
-            storage.internalUsedPercent >= 85f -> warning("Pouco espaço disponível em disco")
-            else -> CheckSeverity.NORMAL
-        }
-
-        // Keep the existing temperature thresholds in this transitional evaluator.
-        // A battery-only temperature cannot establish normal system thermal status.
-        // ET-03 will replace legacy source labels and thermal heuristics.
-        val temp = (thermal.deviceTempCelsius ?: battery.temperatureCelsius)?.takeIf { it.isFinite() }
-        val batteryOnly = thermal.deviceTempCelsius == null || thermal.tempSource.startsWith("Sensor da Bateria")
-        val tempLabel = if (batteryOnly) "Temperatura da bateria" else "Temperatura do sensor"
-        val thermalCheck = when {
-            thermal.thermalStatusLabel in listOf("Crítica", "Emergência", "Corte Térmico") ->
-                critical("Android indica estado térmico ${thermal.thermalStatusLabel}")
-            temp != null && temp >= 52f -> critical("$tempLabel crítica (${String.format(Locale.US, "%.1f", temp)} °C)")
-            thermal.thermalStatusLabel in listOf("Elevada", "Severa") ->
-                warning("Android indica estado térmico ${thermal.thermalStatusLabel}")
-            temp != null && temp >= 43f -> warning("$tempLabel elevada (${String.format(Locale.US, "%.1f", temp)} °C)")
-            thermal.thermalStatusLabel == "Normal" -> CheckSeverity.NORMAL
-            thermal.thermalStatusLabel == "Moderada" -> warning("Android indica estado térmico moderado")
-            else -> null
-        }
-        // The legacy alternatives measure other quantities, not global CPU utilization.
-        val globalCpu = cpu.usagePercent?.takeIf {
-            cpu.usageSourceLabel == "Kernel /proc/stat" && it.isFinite() && it in 0f..100f
-        }
-        val cpuCheck = when {
-            globalCpu == null -> null
-            globalCpu >= 90f -> warning("Carga elevada da CPU (${globalCpu.roundToInt()}%)")
-            else -> CheckSeverity.NORMAL
-        }
-        val assessment = assessHealth(listOf(ramCheck, storageCheck, thermalCheck, cpuCheck))
-        val coverage = "Verificações disponíveis: ${assessment.assessed}/${assessment.expected}."
-        val summary = when (assessment.status) {
-            SystemHealthStatus.CRITICAL -> criticalReasons.joinToString(" • ") + ". " + coverage
-            SystemHealthStatus.WARNING -> warningReasons.joinToString(" • ") + ". " + coverage
-            SystemHealthStatus.NOT_EVALUATED -> "Sem medições suficientes para avaliar o sistema. " + coverage
-            SystemHealthStatus.PARTIAL -> "Avaliação parcial: existem medições indisponíveis. " + coverage
-            SystemHealthStatus.OPTIMAL -> "Sem alertas nas verificações disponíveis. " + coverage
-        }
-        return assessment.status to summary
-    }
-
     suspend fun runFullDiagnostics(state: SystemOverviewState): DiagnosticReport = withContext(Dispatchers.IO) {
+        val state = state.currentAt(SystemClock.elapsedRealtime())
         val checks = mutableListOf<DiagnosticCheckItem>()
 
         val ramStatus = when {
@@ -1307,6 +1238,7 @@ class SystemTelemetryRepository(private val context: Context) {
         val dateStr = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             .format(Date(System.currentTimeMillis()))
         val reportElapsedMs = SystemClock.elapsedRealtime()
+        val state = state.currentAt(reportElapsedMs)
         val storageCurrent = reportStorageIsCurrent(state.storage.usageAvailable, state.storage.internalReading, reportElapsedMs)
         return buildString {
             appendLine("=== CL-Cleaner — RELATÓRIO DE ENGENHARIA DO SISTEMA ===")
@@ -1413,11 +1345,8 @@ class SystemTelemetryRepository(private val context: Context) {
 
     companion object {
         private const val MAX_HISTORY = 24
-        private const val RAM_DETAILS_CACHE_TTL_MS = 2_000L
-        private const val CORE_FREQ_CACHE_TTL_MS = 1_200L
         private const val STORAGE_ACTIVE_TTL_MS = 4_000L
         private const val STORAGE_BACKGROUND_TTL_MS = 10_000L
-        private const val THERMAL_FULL_SCAN_TTL_MS = 3_000L
         private val WHITESPACE_REGEX = Regex("\\s+")
 
         fun formatBytes(bytes: Long): String {

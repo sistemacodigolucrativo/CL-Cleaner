@@ -613,10 +613,9 @@ private fun KernelScaffold(
                 .padding(innerPadding)
         ) {
             composable(KernelDestination.OVERVIEW.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
-                val currentStorage = rememberCurrentStorage(systemState.storage)
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
                 DashboardScreen(
-                    state = systemState.copy(storage = currentStorage),
+                    state = systemState,
                     isMonitoringPaused = isPaused,
                     onNavigateToRam = navToRam,
                     onNavigateToCpu = navToCpu,
@@ -627,31 +626,30 @@ private fun KernelScaffold(
                 )
             }
             composable(KernelDestination.RAM.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
                 RamScreen(state = systemState)
             }
             composable(KernelDestination.CPU.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
                 CpuScreen(state = systemState)
             }
             composable(KernelDestination.STORAGE.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
-                val currentStorage = rememberCurrentStorage(systemState.storage)
-                StorageScreen(state = systemState.copy(storage = currentStorage))
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
+                StorageScreen(state = systemState)
             }
             composable(KernelDestination.BATTERY.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
                 BatteryScreen(state = systemState)
             }
             composable(KernelDestination.SYSTEM.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
                 AndroidSystemScreen(
                     state = systemState,
                     onShowMessage = onShowMessage
                 )
             }
             composable(KernelDestination.DIAGNOSTICS.route) {
-                val systemState by viewModel.systemState.collectAsStateWithLifecycle()
+                val systemState = rememberCurrentSnapshot(viewModel.systemState.collectAsStateWithLifecycle().value)
                 val diagnosticState by viewModel.diagnosticState.collectAsStateWithLifecycle()
                 val benchmarkState by viewModel.benchmarkState.collectAsStateWithLifecycle()
                 DiagnosticsScreen(
