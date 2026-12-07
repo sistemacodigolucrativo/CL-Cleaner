@@ -1072,13 +1072,7 @@ class SystemTelemetryRepository(private val context: Context) {
         )
 
         val battTemp = state.battery.temperatureCelsius
-        val battStatus = when {
-            state.battery.healthLabel == "Sobreaquecimento" || (battTemp != null && battTemp >= 48f) -> DiagnosticStatus.CRITICAL
-            battTemp != null && battTemp >= 42f -> DiagnosticStatus.WARNING
-            state.battery.levelPercent == null -> DiagnosticStatus.UNAVAILABLE
-            state.battery.levelPercent <= 15 && !state.battery.isCharging -> DiagnosticStatus.WARNING
-            else -> DiagnosticStatus.PASS
-        }
+        val battStatus = batteryAssessment(state.battery)
         checks.add(
             DiagnosticCheckItem(
                 id = "battery_check",
@@ -1094,12 +1088,7 @@ class SystemTelemetryRepository(private val context: Context) {
         )
 
         val devTemp = state.thermal.deviceTempCelsius
-        val thermalStatus = when {
-            devTemp == null && state.thermal.thermalStatusLabel.contains("Não disponível") -> DiagnosticStatus.UNAVAILABLE
-            (devTemp != null && devTemp >= 50f) || state.thermal.thermalStatusLabel in listOf("Crítica", "Emergência", "Corte Térmico") -> DiagnosticStatus.CRITICAL
-            (devTemp != null && devTemp >= 43f) || state.thermal.thermalStatusLabel in listOf("Elevada", "Severa") -> DiagnosticStatus.WARNING
-            else -> DiagnosticStatus.PASS
-        }
+        val thermalStatus = systemThermalAssessment(state.thermal)
         checks.add(
             DiagnosticCheckItem(
                 id = "thermal_check",
