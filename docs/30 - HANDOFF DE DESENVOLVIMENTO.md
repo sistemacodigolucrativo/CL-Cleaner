@@ -1,5 +1,11 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## ET-01.04 — expiração visual validada em emulador (07/12/2026)
+
+[Run 47838941177](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47838941177), tentativa 1, job 146697167015, SHA `86cf7e7d2e57cfe089e993df64c60d93df83f7c3`: SUCCESS nas 20 etapas. Artefato 16070090099 inspecionado: 112 testes unitários, zero falhas/ignorados, incluindo teste de limite e expiração independente. Runtime 6/6 PASS, inclusive `storage_freshness_pause_resume`: leitura de armazenamento atual, pausa, expiração e nova leitura após retomada; rede sintética 12 requisições PASS. APK 16067009029 candidato de homologação; não substitui homologação física/formal. Confirmar HEAD e diff técnico antes de integrar novo lote.
+
+O resultado cobre a expiração de armazenamento nas telas de Visão Geral/Armazenamento no emulador e o cenário específico na tela de armazenamento; não cobre individualmente RAM global, CPU, bateria, status/diagnóstico, corrida de publicação ou todos os cenários de lifecycle e cancelamento. ET-01.04 continua em andamento; ET-01.05/06 pendentes. Progresso formal 3/6 e 3/44, sem merge ou publicação.
+
 ## ET-01.04 — correção aprovada e teste visual específico em execução (07/12/2026)
 
 [Run 47835889538](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47835889538), job 146686572908, SHA `ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484`, SUCCESS nas 20 etapas. Evidência 16067478840 inspecionada: 112 testes, zero falhas/ignorados, incluindo `storageExpiryTimerUsesOriginalTimeAndStopsAfterExpiry`; cinco grupos de runtime PASS. APK 16067951545, candidato a homologação; não há homologação física ou formal. A verificação focal de UI/lifecycle não estava presente nesse run.
