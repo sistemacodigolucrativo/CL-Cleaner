@@ -77,4 +77,16 @@ class StorageCapacitySampleTest {
         assertEquals(a.usage.value, b.usage.value, 0f)
         assertNotEquals(a.usage, b.usage)
     }
+
+    @Test fun reservedFreeSpaceDoesNotCountAsOccupied() {
+        val time = MetricSampleTime(1L, 0L)
+        val sample = requireNotNull(StorageCapacitySample.create(1000L, 300L, primary, time, 4000L, 400L))
+        val volume = sample.toVolume("Data", "/data", true)
+        assertEquals(600L, volume.usedBytes)
+        assertEquals(300L, volume.availableBytes)
+        assertEquals(400L, volume.freeBytes)
+        assertEquals(100L, volume.reservedFreeBytes)
+        assertEquals(60f, volume.usedPercent, 0f)
+        assertNull(StorageCapacitySample.create(1000L, 300L, primary, time, 4000L, 200L))
+    }
 }

@@ -101,7 +101,12 @@ data class StorageVolumeInfo(
     val usedPercent: Float,
     val isPrimary: Boolean,
     // Original sample time and cache provenance; null only for legacy/test snapshots.
-    val usageReading: MetricReading.Available<Float>? = null
+    val usageReading: MetricReading.Available<Float>? = null,
+    val freeBytes: Long? = null,
+    val reservedFreeBytes: Long? = null,
+    // Local filesystem identity only; not an installation/device ID or export value.
+    val filesystemKey: String? = null,
+    val external: Boolean = false
 )
 
 @Immutable
@@ -113,7 +118,9 @@ data class StorageSnapshot(
     val volumes: List<StorageVolumeInfo> = emptyList(),
     // A failed or invalid StatFs sample must not count as a normal reading.
     val usageAvailable: Boolean = false,
-    val internalReading: MetricReading<Float>? = null
+    val internalReading: MetricReading<Float>? = null,
+    val internalFreeBytes: Long? = null,
+    val internalReservedFreeBytes: Long? = null
 )
 
 @Immutable

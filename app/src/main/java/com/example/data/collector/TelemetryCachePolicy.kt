@@ -99,6 +99,8 @@ internal fun storageAtPublication(storage: StorageSnapshot, nowMs: Long): Storag
         internalAvailableBytes = if (current) storage.internalAvailableBytes else 0L,
         internalUsedPercent = if (current) storage.internalUsedPercent else 0f,
         usageAvailable = current,
+        internalFreeBytes = storage.internalFreeBytes.takeIf { current },
+        internalReservedFreeBytes = storage.internalReservedFreeBytes.takeIf { current },
         volumes = storage.volumes.filter { volume ->
             (!volume.isPrimary || current) && volume.usageReading?.currentValueAt(nowMs) != null
         }

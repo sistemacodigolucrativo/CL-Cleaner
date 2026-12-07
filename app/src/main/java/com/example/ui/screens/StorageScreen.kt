@@ -57,7 +57,7 @@ fun StorageScreen(
             item {
                 KernelCard {
                     SectionHeader(
-                        title = "Armazenamento Interno",
+                        title = "Armazenamento Interno (/data)",
                         icon = Icons.Rounded.SdStorage,
                         badgeText = storage.internalUsedPercent.takeIf { storage.usageAvailable }?.let { "${it.roundToInt()}% OCUPADO" } ?: "N/D"
                     )
@@ -75,7 +75,9 @@ fun StorageScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             TelemetrySpecRow("Capacidade Total", storage.internalTotalBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) })
                             TelemetrySpecRow("Espaço Utilizado", storage.internalUsedBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyanAccent)
-                            TelemetrySpecRow("Espaço Disponível", storage.internalAvailableBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyberGreen)
+                            TelemetrySpecRow("Espaço Disponível ao App", storage.internalAvailableBytes.takeIf { storage.usageAvailable }?.let { formatBytes(it) }, valueColor = ext.cyberGreen)
+                            TelemetrySpecRow("Livre total", storage.internalFreeBytes?.let { formatBytes(it) })
+                            TelemetrySpecRow("Livre reservado", storage.internalReservedFreeBytes?.let { formatBytes(it) })
                             TelemetrySpecRow("Ocupação", storage.internalUsedPercent.takeIf { storage.usageAvailable }?.let { String.format(java.util.Locale.US, "%.1f%%", it) })
                         }
                     }
@@ -133,7 +135,7 @@ fun StorageScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "Livre: ${formatBytes(vol.availableBytes)} / ${formatBytes(vol.totalBytes)}",
+                            text = "Disponível ao app: ${formatBytes(vol.availableBytes)}",
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontWeight = FontWeight.Medium
@@ -141,6 +143,9 @@ fun StorageScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
+                    TelemetrySpecRow("Total do filesystem", formatBytes(vol.totalBytes))
+                    TelemetrySpecRow("Livre total", vol.freeBytes?.let { formatBytes(it) })
+                    TelemetrySpecRow("Livre reservado", vol.reservedFreeBytes?.let { formatBytes(it) })
                 }
             }
 

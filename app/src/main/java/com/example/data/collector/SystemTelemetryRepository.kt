@@ -652,7 +652,7 @@ class SystemTelemetryRepository(private val context: Context) {
             var issue = MetricIssue.INVALID_VALUE
             val raw = try {
                 val stat = StatFs(dataDir.path)
-                stat.totalBytes to stat.availableBytes
+                filesystemCapacity(stat.totalBytes, stat.freeBytes, stat.availableBytes)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: SecurityException) {
@@ -663,7 +663,7 @@ class SystemTelemetryRepository(private val context: Context) {
                 null
             }
             val fresh = StorageCapacitySample.create(
-                raw?.first, raw?.second, primaryIdentity, sampledAt, ttl
+                raw?.totalBytes, raw?.availableToAppBytes, primaryIdentity, sampledAt, ttl, raw?.freeBytes
             )
             if (fresh == null) {
                 missing = MetricReading.Missing(
@@ -680,6 +680,7 @@ class SystemTelemetryRepository(private val context: Context) {
         }
 
         val primaryVolume = primary?.toVolume("Armazenamento Interno (/data)", dataDir.path, true)
+            ?.copy(filesystemKey = filesystemKey(dataDir.path))
         val volumes = mutableListOf<StorageVolumeInfo>()
         primaryVolume?.let { volumes.add(it) }
 
@@ -692,31 +693,31 @@ class SystemTelemetryRepository(private val context: Context) {
             lastSecondaryStorageAtMs = null
             val scanStartedAt = SystemClock.elapsedRealtime()
             val secondary = mutableListOf<StorageVolumeInfo>()
-            fun readVolume(name: String, path: String, localKey: String): StorageVolumeInfo? {
+            fun readVolume(name: String, path: String, localKey: String, external: Boolean = false): StorageVolumeInfo? {
                 val sampledAt = MetricSampleTime(SystemClock.elapsedRealtime(), System.currentTimeMillis())
+                if (external && !externalMounted(path)) return null
                 val raw = safeStatFs(path) ?: return null
+                val key = filesystemKey(path)
                 return StorageCapacitySample.create(
-                    raw.first, raw.second, MetricInstance.StorageVolume(localKey),
-                    sampledAt, STORAGE_ACTIVE_TTL_MS
-                )?.toVolume(name, path, false)
+                    raw.totalBytes, raw.availableToAppBytes, MetricInstance.StorageVolume(key ?: localKey),
+                    sampledAt, STORAGE_ACTIVE_TTL_MS, raw.freeBytes
+                )?.toVolume(name, path, false)?.copy(filesystemKey = key, external = external)
             }
             val rootDir = Environment.getRootDirectory()
-            readVolume("Partição do Sistema (/system)", rootDir.path, "system-root")?.let { secondary.add(it) }
+            fun addDistinct(volume: StorageVolumeInfo) {
+                if (volume.filesystemKey == null || (volumes + secondary).none { it.filesystemKey == volume.filesystemKey })
+                    secondary.add(volume)
+            }
+            readVolume("Partição do Sistema (/system)", rootDir.path, "system-root")?.let { addDistinct(it) }
             try {
                 val extDirs = appContext.getExternalFilesDirs(null)
                 extDirs.forEachIndexed { idx, file ->
                     if (file != null && file.exists()) {
-                        // Identity/deduplication of mounted volumes will be revisited in ET-04.03.
-                        // Slot keys are opaque, local to this discovery, not device identifiers.
                         val volume = readVolume(
                             if (idx == 0) "Volume Externo Principal" else "Volume Externo #${idx + 1}",
-                            file.path, "external-slot-$idx"
+                            file.path, "external-slot-$idx", external = true
                         )
-                        if (volume != null && (volumes + secondary).none {
-                                it.totalBytes == volume.totalBytes && it.availableBytes == volume.availableBytes
-                            }) {
-                            secondary.add(volume)
-                        }
+                        volume?.let { addDistinct(it) }
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -729,6 +730,10 @@ class SystemTelemetryRepository(private val context: Context) {
             val publishedAt = SystemClock.elapsedRealtime()
             volumes.addAll(secondary.filter { it.usageReading?.currentValueAt(publishedAt) != null })
         } else if (!forceRefresh && scanCurrent) {
+            lastSecondaryStorage = lastSecondaryStorage.filter { volume ->
+                (!volume.external || externalMounted(volume.path)) &&
+                    (volume.filesystemKey == null || filesystemKey(volume.path) == volume.filesystemKey)
+            }
             volumes.addAll(lastSecondaryStorage.mapNotNull { it.reusableStorageVolume(nowMs) })
         }
         // If the collection itself exceeded validity, do not publish an expired primary.
@@ -744,20 +749,35 @@ class SystemTelemetryRepository(private val context: Context) {
                 (!it.isPrimary || usableVolume != null) && it.usageReading?.currentValueAt(publishedAt) != null
             },
             usageAvailable = usablePrimary != null,
-            internalReading = primary?.usage ?: missing
+            internalReading = primary?.usage ?: missing,
+            internalFreeBytes = usableVolume?.freeBytes,
+            internalReservedFreeBytes = usableVolume?.reservedFreeBytes
         )
     }
 
-    private fun safeStatFs(path: String): Pair<Long, Long>? {
+    private fun safeStatFs(path: String): FilesystemCapacity? {
         return try {
             val stat = StatFs(path)
-            stat.totalBytes to stat.availableBytes
+            filesystemCapacity(stat.totalBytes, stat.freeBytes, stat.availableBytes)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             null
         }
     }
+
+    // st_dev identifies a filesystem locally, not a physical storage device.
+    // Do not infer identity from capacity or sum these logical partitions.
+    private fun filesystemKey(path: String): String? = try {
+        "fs-${android.system.Os.stat(path).st_dev}"
+    } catch (cancelled: CancellationException) { throw cancelled }
+      catch (_: Exception) { null }
+
+    private fun externalMounted(path: String): Boolean = try {
+        Environment.getExternalStorageState(File(path)) in
+            setOf(Environment.MEDIA_MOUNTED, Environment.MEDIA_MOUNTED_READ_ONLY)
+    } catch (cancelled: CancellationException) { throw cancelled }
+      catch (_: Exception) { false }
 
     private fun collectBatterySnapshot(): BatterySnapshot {
         val intent = try {
@@ -1315,6 +1335,9 @@ class SystemTelemetryRepository(private val context: Context) {
             appendLine("Capacidade: ${if (storageCurrent) formatBytes(state.storage.internalTotalBytes) else "Não disponível ou desatualizado"}")
             appendLine("Utilizado: ${if (storageCurrent) "${formatBytes(state.storage.internalUsedBytes)} (${state.storage.internalUsedPercent.roundToInt()}%)" else "Não disponível ou desatualizado"}")
             appendLine("Disponível: ${if (storageCurrent) formatBytes(state.storage.internalAvailableBytes) else "Não disponível ou desatualizado"}")
+            appendLine("Escopo: partição /data; disponível ao app não é todo o espaço livre.")
+            appendLine("Livre no filesystem: ${state.storage.internalFreeBytes?.takeIf { storageCurrent }?.let { formatBytes(it) } ?: "Não disponível"}")
+            appendLine("Livre reservado: ${state.storage.internalReservedFreeBytes?.takeIf { storageCurrent }?.let { formatBytes(it) } ?: "Não disponível"}")
             (state.storage.internalReading as? MetricReading.Available<*>)?.let { reading ->
                 val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(reading.sampledAt.wallTimeMs))
                 val status = when (reading.freshnessAt(reportElapsedMs)) {
@@ -1405,9 +1428,9 @@ class SystemTelemetryRepository(private val context: Context) {
             val mb = kb * 1024.0
             val gb = mb * 1024.0
             return when {
-                bytes >= gb -> String.format(Locale.US, "%.2f GB", bytes / gb)
-                bytes >= mb -> String.format(Locale.US, "%.1f MB", bytes / mb)
-                bytes >= kb -> String.format(Locale.US, "%.0f KB", bytes / kb)
+                bytes >= gb -> String.format(Locale.US, "%.2f GiB", bytes / gb)
+                bytes >= mb -> String.format(Locale.US, "%.1f MiB", bytes / mb)
+                bytes >= kb -> String.format(Locale.US, "%.0f KiB", bytes / kb)
                 else -> "$bytes B"
             }
         }
