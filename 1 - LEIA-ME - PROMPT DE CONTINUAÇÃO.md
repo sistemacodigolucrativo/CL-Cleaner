@@ -1,5 +1,9 @@
 # 1 - LEIA-ME - PROMPT DE CONTINUAÇÃO
 
+## Preparação de teste visual de pausa — ET-01.04 (07/12/2026)
+
+Branch [wip/et01-04-teste-storage](https://github.com/sistemacodigolucrativo/CL-Cleaner/tree/wip/et01-04-teste-storage), commit `d4a966029b596f12263d0988e70fb8d626440c4f`, baseada no candidato `ca77bdd`. Acrescenta ao smoke do emulador teste que primeiro exige ocupação atual, pausa, aguarda 12 segundos (superior ao TTL existente de 10 segundos), exige N/D e ausência de ocupação e retoma para obter valor novo. `python3 -m py_compile` e `git diff --check` passaram localmente; teste ainda não foi executado, nem integrado à correcoes. Revisar estabilidade, semântica da UI e verificar o resultado de `ca77bdd` antes de integrar; depois rodar CI por SHA novo. Não concluir validade temporal, ET-01.04 ou homologação por preparação.
+
 ## ET-01.04 — expiração visual de armazenamento em validação (07/12/2026)
 
 O candidato [ca77bdd](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/ca77bdd5b0f6f7a6330391806b05d2c5e3cc7484) reavalia idade das leituras de armazenamento exibidas em Visão Geral e Armazenamento, inclusive quando a coleta está pausada: dados vencidos são omitidos no limite do TTL original, com volumes independentes. A verificação agenda a próxima expiração e só opera enquanto o ciclo de vida está STARTED; retomada reavalia os tempos. O estado original e relatório continuam separados. Inclui teste unitário definido para limite, relógio regressivo e expiração independente de volumes; `git diff --check` local passou. Kotlin/Android e testes novos não foram executados localmente.
