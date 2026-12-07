@@ -1,5 +1,11 @@
 # 30 — HANDOFF DE DESENVOLVIMENTO
 
+## Atualização ET-01 — validação e continuidade (07/12/2026)
+
+[Run 47801195342](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47801195342), tentativa 2, job 146606179841, SHA `fb91a0f04bc089825d9e869b3d89e1d94cd04f06`: SUCCESS nas 20 etapas. Evidência 16057002772 inspecionada: 111 testes unitários, zero falhas ou ignorados; teste integrado de rollback aprovado. Runtime 5/5; rede sintética 12 requisições PASS. APK 16057366300 destinado à homologação; sem homologação física ou formal. Tentativa 1 falhou em navegação/diagnóstico com erros do sistema do emulador registrados; a causa raiz não foi confirmada.
+
+ET-01.04 permanece em andamento: validade temporal de métricas globais e em pausa, cenários de falha/cancelamento e concorrência ainda exigem análise e correção. ET-01.05 e 01.06 pendentes; 3/6 subetapas ET-01 e 3/44 no plano formalmente fechadas. Branch `wip/et01-05-publicacao` contém protótipo desconectado e não testado; não atribuir sua funcionalidade ao aplicativo. Consultar o [prompt de continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) e o HEAD remoto antes de prosseguir. Sem merge, release ou publicação.
+
 ## Checkpoint ET-01.04 — cancelamento validado em CI e teste integrado em execução (06/12/2026)
 
 Este checkpoint prevalece sobre estados anteriores; histórico preservado. Titular autorizou continuidade da ET-01.
