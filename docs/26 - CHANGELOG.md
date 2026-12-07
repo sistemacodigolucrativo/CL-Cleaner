@@ -1,3 +1,16 @@
+[Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
+
+## 07/12/2026 — reorganização documental
+
+Continuação centralizada em 20, execução em 19 e correspondência em 31. Sem mudança funcional ou nova homologação.
+
+> Para execução e progresso prevalecem os documentos 19, 20 e 31. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/26%20-%20CHANGELOG.md).
+
+
+---
+
+## Acervo anterior à reorganização
+
 # 26 — CHANGELOG
 
 ## Checkpoint ET-01.04 — cancelamento validado em CI e teste integrado em execução (06/12/2026)

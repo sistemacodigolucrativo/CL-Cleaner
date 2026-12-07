@@ -1,3 +1,16 @@
+[Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
+
+## Execução por lote
+
+Usar fluxos e orçamentos autorizados. Rodar testes focados durante implementação e suíte compartilhada na integração. Vincular resultados aos critérios em 31 e registrar provas em 20. Verificar conclusão, tentativa e conteúdo dos artefatos. Um job verde isolado não comprova cobertura física.
+
+> Para execução e progresso prevalecem os documentos 19, 20 e 31. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/28%20-%20CI-CD%20E%20GITHUB%20ACTIONS.md).
+
+
+---
+
+## Acervo anterior à reorganização
+
 # 28 — CI-CD E GITHUB ACTIONS
 
 ## Checkpoint ET-01.04 — cancelamento validado em CI e teste integrado em execução (06/12/2026)

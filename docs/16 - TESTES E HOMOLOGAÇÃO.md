@@ -1,3 +1,18 @@
+[Continuação](../1%20-%20LEIA-ME%20-%20PROMPT%20DE%20CONTINUA%C3%87%C3%83O.md) · [Roadmap](../docs/19%20-%20ROADMAP%20DE%20DESENVOLVIMENTO.md) · [Estado](../docs/20%20-%20PROGRESSO%20DO%20PROJETO.md) · [Fila](../docs/21%20-%20BACKLOG%20DE%20TAREFAS.md) · [Matriz](../docs/31%20-%20MATRIZ%20DE%20RASTREABILIDADE.md) · [Requisitos](../docs/40%20-%20PLANO%20TECNICO%20DE%20CORRECOES.md)
+
+## Protocolo integrado
+
+Para cada linha de 31 registrar em 20 ou evidência vinculada a entrada, resultado esperado e observado, aparelho/API, SHA, comando, tentativa e artefato. Separar implementado, testado, homologado e aceito. Falha, omissão ou ambiente indisponível mantém o requisito correspondente aberto. Reutilizar execução apenas com cobertura equivalente e revisão compatível. Repetir cenários impactados após mudanças. Proteger dados nos logs.
+
+Combinar fixtures determinísticas de sucesso, ausência, erro, limites e concorrência com integração de telas, emulador e aparelho real conforme 40. Comparar desempenho sob carga e condições equivalentes com referência anterior, orçamento e tolerâncias definidos antes da medição. Investigar regressões e repetir após correção. Sem referência comparável registrar inconclusivo.
+
+> Para execução e progresso prevalecem os documentos 19, 20 e 31. Instruções antigas de parada por etapa e retratos anteriores são históricos. Requisitos técnicos, pendências e restrições de autorização permanecem aplicáveis. [Versão anterior completa](https://github.com/sistemacodigolucrativo/CL-Cleaner/blob/baa0c18111cbd82b651d546955b50c4fba1a9c6c/docs/16%20-%20TESTES%20E%20HOMOLOGA%C3%87%C3%83O.md).
+
+
+---
+
+## Acervo anterior à reorganização
+
 # 16 — TESTES E HOMOLOGAÇÃO
 
 ## ET-01.04 — expiração visual validada em emulador (07/12/2026)
