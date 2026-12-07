@@ -670,11 +670,18 @@ class KernelXTestSuite {
         val repo = SystemTelemetryRepository(context)
         repo.collectSnapshot(scope = TelemetryScope.OVERVIEW, includeGpu = false)
         val names = listOf("prevCpuTotal", "prevCpuIdle", "prevProcessCpuMs", "prevWallMs",
+            "procStatReadable", "procLoadAvgReadable", "cachedStaticSystemInfo", "cachedStaticCpuMetadata",
+            "cachedPrimaryThermalZoneFile", "cachedPrimaryThermalZoneType", "cachedThermalZoneEntries",
+            "thermalZoneProbeDone", "ramHistoryBuffer", "cpuHistoryBuffer",
             "lastRamDetails", "lastRamDetailsAtMs", "lastCoresSnapshot", "lastCoresAtMs",
             "lastPrimaryStorage", "lastSecondaryStorage", "lastSecondaryStorageAtMs",
             "lastThermalZones", "lastFullThermalScanAtMs", "lastRamHistoryList", "lastCpuHistoryList")
         fun state(): List<Any?> = names.map { name ->
-            SystemTelemetryRepository::class.java.getDeclaredField(name).apply { isAccessible = true }.get(repo)
+            val value = SystemTelemetryRepository::class.java.getDeclaredField(name)
+                .apply { isAccessible = true }.get(repo)
+            // Copy mutable buffers: retaining the original object would make a later
+            // mutation invisible to the before/after comparison.
+            if (value is ArrayDeque<*>) value.toList() else value
         }
         val before = state()
         var hookReached = false
