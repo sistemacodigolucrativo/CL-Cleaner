@@ -2,6 +2,22 @@
 
 # Estado único de execução
 
+## Corte de 07/12/2026 — ciclo 004
+
+Progresso formal permanece 3/44 (6,82%), 1/12 lotes, 0/4 fases. F01: .01–.03 concluídas; .04 integrada em correcoes (88cdd85), gate CI 51 tentativa 2 IN_PROGRESS (Executar candidato em emulador Android de 16 KB); .05 candidato WIP atualizado em `5fe42f232626ff41321ee3b9f759e5fdcfd43d75`, sem CI Android; .06 depende de integração e gate. F02–F04 não liberadas. AT-25 suspenso.
+
+## Ciclo PMCE 004 — fechamento F01 — 07/12/2026
+
+Candidato WIP atualizado: [5fe42f2](https://github.com/sistemacodigolucrativo/CL-Cleaner/commit/5fe42f232626ff41321ee3b9f759e5fdcfd43d75), branch wip/f01-candidato, 22 arquivos em relação a 88cdd85. Revisão: falhas de coleta periódica/manual ou refresh pós-benchmark de gerações supersedidas não podem invalidar uma operação nova; somente o token vigente pode publicar falha de polling e pausar. Três testes JUnit adicionais preparados (cancelamento não cooperativo com gate compartilhado, falha manual atrasada, falha de refresh pós-benchmark atrasada), total 22 testes novos propostos no candidato; ainda não executados pelo Gradle.
+
+Validação local JVM executada neste ciclo com código real de SystemTelemetryModels, MetricReading, HealthCoverage, TelemetryCachePolicy, SnapshotFreshness, TemporalHistory, HistoryChartProjection, MetricHistoryAdapter, SnapshotHistoryCoordinator, SnapshotPublicationGate, ManualRefreshCoordinator e BenchmarkCoordinator. Hash Git de cada um conferido contra blob remoto. Apenas anotação Compose @Immutable substituída e declaração BenchmarkUiState reproduzida do ViewModel; fontes/coletas de teste determinísticas. Doze checks PASS: zero e CPU numérica, pausa, ausência, origem/grandeza, TTL térmico independente, expiração exata, prioridade do gate, inversão de quatro produtores, retorno cancelado sem afetar token novo, benchmark em background, falhas tardias de manual e refresh pós-benchmark. Coordenadores finais: blobs 968472d06c95eea9be75fca115735dfd0902a44b e 37676612165c8c985e44f6040adbe0efd36b8c7a. Comandos: kotlinc *.kt -cp kotlinx-coroutines-core-jvm.jar -include-runtime -d concurrency.jar; java -cp concurrency.jar:kotlinx-coroutines-core-jvm.jar ConcurrencyCheckKt; idem IntegratedCheckKt. Harness local /tmp/f01-real-004; não confundir com execução Android, Compose, JUnit ou validação física. O ViewModel e a interface não foram compilados neste ambiente.
+
+[CI 47871774357](https://github.com/sistemacodigolucrativo/CL-Cleaner/actions/runs/47871774357), SHA 88cdd85463445d227356c773e3f54fea7399f739, tentativa 2, job 146818104951, última consulta: IN_PROGRESS (Executar candidato em emulador Android de 16 KB). Não inferir aceite sem logs/artefatos. Aguardar gate .04; então transferir somente blobs do candidato atualizado sobre HEAD vigente da correcoes, testar CI do SHA integrado e fechar .05/.06 se evidências suficientes. Comparação confirma que diferença do HEAD oficial em relação a 88cdd85 é documental. Sem liberação de F02, sem alteração de main/publicação.
+
+Verificação de continuidade: atividades independentes executadas (revisão e correção de concorrência, testes com modelos reais). Integração depende da evidência externa conforme PMCE; não promover WIP sem gate. Ambiente local sem SDK/Gradle, Git direto falhou por DNS. Nenhum critério formal novo fechado. Preservar candidato e evidências; reavaliar a fila a cada resultado do CI.
+
+---
+
 ## Corte de 07/12/2026 — ciclo 003
 
 Última revisão com CI integrado aprovado: b4d9965, run 47867663829 tentativa 2 SUCCESS. Revisão oficial de produto: `88cdd85463445d227356c773e3f54fea7399f739`, run 47871774357 tentativa 1 bloqueada no emulador por ANR externo; tentativa 2 IN_PROGRESS (Preparar APK Release para homologação física). Candidato F01 integrado em WIP: `8882bb9978e9a06960d27f977abd32bc711c0c4f` (sem CI Android).
@@ -65,6 +81,7 @@ Contagem iniciada na adoção, sem reconstruir ciclos anteriores. O total é o n
 | 001 · 07/12/2026 · documentação PMCE | 0 | 0 | 0 | 0 | Nenhum no escopo | 0 | Escopo documental atendido | F01 / L02 / ET-01.04, conferir diferenças e validade por consumidor |
 | 002 · 07/12/2026 · desenvolvimento F01/L02 | 0 | 2 (ET-01.04; ET-01.05 preparo isolado) | 0 | 1 (F01) | CI tentativa 1 falhou; tentativa 2 em andamento; SDK/Gradle local indisponível | 0 | Gate externo pendente; preparação independente preservada | Conferir run 47867663829, revisar wip/et01-04-consumidores, depois ET-01.05/06 |
 | 003 · 07/12/2026 · fechamento F01 | 0 | 2 (ET-01.04/05) | 0 | 1 (F01) | CI 51 tentativa 1 bloqueada por ANR externo; tentativa 2 IN_PROGRESS (Preparar APK Release para homologação física); sem SDK/Gradle local | 0 | Candidato integrado isolado; gate Android pendente | Conferir run 47871774357; revisar e integrar wip/f01-candidato, CI do SHA integrado e fechar ET-01.06 |
+| 004 · 07/12/2026 · fechamento F01 | 0 | 1 (ET-01.05; gate .04/.06 pendente) | 0 | 1 (F01) | CI 51 tentativa 2 IN_PROGRESS (Executar candidato em emulador Android de 16 KB); sem SDK/Gradle local | 0 | Validação JVM real ampliada; candidato WIP protegido; gate externo pendente | Conferir CI 51; integrar 5fe42f2 após gate .04; executar CI integrado e fechar F01 |
 
 Informar quantidade e IDs distintos quando aplicável. Contar apenas avanços do ciclo. Uma ET trabalhada que termina aberta entra em parciais, uma fechada entra apenas em concluídas. Registrar reaberturas no estado. Fase percorrida exige trabalho efetivo e pode continuar aberta. Identificar bloqueio e condição de liberação. Contar pedidos de decisão ou ação humana, excluindo informes. Vincular provas já registradas.
 
