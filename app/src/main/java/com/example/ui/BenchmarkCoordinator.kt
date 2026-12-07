@@ -20,7 +20,9 @@ internal class BenchmarkCoordinator(
     private val collect: suspend () -> SystemOverviewState,
     private val publishSnapshot: (SystemOverviewState) -> Unit,
     private val recordBenchmarkFailure: (Exception) -> Unit,
-    private val recordRefreshFailure: (Exception) -> Unit
+    private val recordRefreshFailure: (Exception) -> Unit,
+    private val publicationGate: SnapshotPublicationGate? = null,
+    private val canRefresh: () -> Boolean = { true }
 ) {
     private val mutableState = MutableStateFlow<BenchmarkUiState>(BenchmarkUiState.Idle)
     val state = mutableState.asStateFlow()
@@ -51,9 +53,14 @@ internal class BenchmarkCoordinator(
 
             mutableState.value = BenchmarkUiState.Completed(result)
             try {
+                if (!canRefresh()) return@launch
+                val publicationToken = publicationGate?.begin()
                 val snapshot = collect()
                 currentCoroutineContext().ensureActive()
-                publishSnapshot(snapshot)
+                if (canRefresh()) {
+                    if (publicationToken == null) publishSnapshot(snapshot)
+                    else publicationGate?.publishIfCurrent(publicationToken) { publishSnapshot(snapshot) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
